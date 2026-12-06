@@ -52,6 +52,7 @@ def _text(name: str) -> str:
 
 
 class TestDistributionMetadata:
+    """Metadata the distribution must report once installed."""
 
     def test_version_resolves_from_the_distribution_name(self):
         """Test `__version__` reports the installed version, not `"unknown"`.
@@ -70,6 +71,7 @@ class TestDistributionMetadata:
 
 
 class TestGithubReleasePipeline:
+    """Release-pipeline properties whose loss would be silent."""
 
     def test_the_four_pipeline_jobs_are_present(self):
         """Test github-release runs the prepare/test/release/cleanup pipeline.
@@ -192,6 +194,7 @@ class TestGithubReleasePipeline:
 
 
 class TestReleaseRefHandoff:
+    """The release-ref contract between github-release and its consumers."""
 
     @pytest.mark.parametrize(
         "name, job",
