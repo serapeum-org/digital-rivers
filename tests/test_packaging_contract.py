@@ -164,7 +164,16 @@ class TestGithubReleasePipeline:
             data. Every expression must arrive via `env:`.
         """
         offenders = []
-        for name in ("github-release.yml", "pypi-release.yml"):
+        audited = (
+            "github-release.yml",
+            "pypi-release.yml",
+            # The one release workflow holding ACTIONS_DEPLOY_TOKEN, and so the one that least
+            # tolerates an interpolated value being read as shell source. tests.yml is
+            # deliberately absent: it interpolates ${{ matrix.environment }} into `run:` by design.
+            "github-pages-mkdocs.yml",
+            "pure-wheel-test.yml",
+        )
+        for name in audited:
             for job in _workflow(name)["jobs"].values():
                 for step in job.get("steps", []) or []:
                     if "${{" in str(step.get("run", "")):
