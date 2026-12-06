@@ -90,7 +90,7 @@ class TestCoelloEndToEndPipeline:
         """
         dem = pipeline["dem"]
         fd = pipeline["fd"]
-        fd_arr = fd.read_array()
+        fd_arr = fd.io.read_array()
         no_data_value = Dataset.default_no_data_value
         nan_in_original = np.isnan(dem.values)
         undefined_in_fd = fd_arr == no_data_value
@@ -106,7 +106,7 @@ class TestCoelloEndToEndPipeline:
             Accumulation under unit weights should never produce negative values
             for any valid cell.
         """
-        acc_arr = pipeline["acc"].read_array()
+        acc_arr = pipeline["acc"].io.read_array()
         no_val = pipeline["acc"].no_data_value[0] or 0
         valid = acc_arr != no_val
         assert (acc_arr[valid] >= 0).all(), "Found negative accumulation values"
@@ -121,7 +121,7 @@ class TestCoelloEndToEndPipeline:
             counted once as an upstream contributor somewhere).
         """
         dem = pipeline["dem"]
-        acc_arr = pipeline["acc"].read_array().astype(np.float64)
+        acc_arr = pipeline["acc"].io.read_array().astype(np.float64)
         no_val = pipeline["acc"].no_data_value[0] or 0
         valid = (acc_arr != no_val) & ~np.isnan(dem.values)
         n_valid = int(valid.sum())
@@ -137,8 +137,8 @@ class TestCoelloEndToEndPipeline:
             All cells flagged as stream cells in the StreamRaster must have
             HAND == 0 in the final HAND raster.
         """
-        sr_mask = pipeline["sr"].read_array().astype(bool)
-        hand_arr = pipeline["hand"].read_array()
+        sr_mask = pipeline["sr"].io.read_array().astype(bool)
+        hand_arr = pipeline["hand"].io.read_array()
         np.testing.assert_allclose(
             hand_arr[sr_mask],
             0.0,
@@ -154,7 +154,7 @@ class TestCoelloEndToEndPipeline:
             non-negative — the flow-path enforcement ensures water drops
             monotonically.
         """
-        hand_arr = pipeline["hand"].read_array()
+        hand_arr = pipeline["hand"].io.read_array()
         no_val = pipeline["hand"].no_data_value[0]
         valid = hand_arr != no_val
         assert (hand_arr[valid] >= -1e-4).all(), "Found negative HAND values"
@@ -168,7 +168,7 @@ class TestCoelloEndToEndPipeline:
         """
         gdf = pipeline["gdf"]
         # Crude check: at least one link emitted from any non-trivial stream.
-        sr_arr = pipeline["sr"].read_array()
+        sr_arr = pipeline["sr"].io.read_array()
         if sr_arr.sum() > 0:
             assert len(gdf) >= 1, "Vector network should not be empty"
 
@@ -191,8 +191,8 @@ class TestCoelloEndToEndPipeline:
             stream cell (the outlet under D8).
         """
         ordered = pipeline["sr"].order(method="strahler", flow_direction=pipeline["fd"])
-        order_arr = ordered.read_array()
-        sr_mask = pipeline["sr"].read_array().astype(bool)
+        order_arr = ordered.io.read_array()
+        sr_mask = pipeline["sr"].io.read_array().astype(bool)
         if not sr_mask.any():
             pytest.skip("no stream cells extracted at threshold=10")
         assert int(order_arr[sr_mask].max()) >= 1

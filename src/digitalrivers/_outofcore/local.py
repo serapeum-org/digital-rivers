@@ -115,7 +115,7 @@ def tiled_stencil(
         (tile_size, tile_size) if isinstance(tile_size, int) else tile_size
     )
     specs = plan_tiles(rows, cols, tile_rows, tile_cols, halo=depth)
-    out = Dataset.create_empty(
+    out = Dataset.create(
         rows,
         cols,
         geo_ref=GeoReference(geo=dataset.geotransform, epsg=dataset.epsg),

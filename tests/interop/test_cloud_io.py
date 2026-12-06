@@ -51,7 +51,7 @@ def test_tile_windows_are_readable_windows():
         geo_ref=GeoReference(top_left_corner=(0, 0), cell_size=1.0, epsg=4326),
     )
     for win in cloud_io.tile_windows(ds, tile_rows=3, tile_cols=3):
-        tile = np.asarray(ds.read_array(window=win))
+        tile = np.asarray(ds.io.read_array(window=win))
         expected = arr[
             win.row_off : win.row_off + win.rows,
             win.col_off : win.col_off + win.cols,
@@ -265,7 +265,8 @@ class TestWriteCogCompression:
             An explicit `Compression(compress=...)` leaves the level unset, so GDAL
             picks its own default. Guards the argument's meaning, not just its name.
         """
-        spy = mocker.spy(type(dataset), "to_cog")
+        # Spy on the `cog` accessor: pyramids 0.85 moved `to_cog` off the Dataset facade.
+        spy = mocker.spy(type(dataset.cog), "to_cog")
         cloud_io.write_cog(dataset, str(tmp_path / "level.tif"))
         passed = spy.call_args.kwargs["compression"]
         assert isinstance(

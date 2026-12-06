@@ -165,19 +165,19 @@ class MorphometryMixin:
         functional form applied to them.
         """
         if slope_deg is None:
-            slope_ratio = self.slope().read_array().astype(np.float64, copy=False)
+            slope_ratio = self.slope().io.read_array().astype(np.float64, copy=False)
             slope_deg_arr = np.degrees(
                 np.arctan(np.where(np.isfinite(slope_ratio), slope_ratio, 0.0))
             )
         else:
-            slope_deg_arr = slope_deg.read_array().astype(np.float64, copy=False)
+            slope_deg_arr = slope_deg.io.read_array().astype(np.float64, copy=False)
             no_val = slope_deg.no_data_value[0] if slope_deg.no_data_value else None
             if no_val is not None:
                 slope_deg_arr = np.where(slope_deg_arr == no_val, np.nan, slope_deg_arr)
 
         arr = area_slope_index(
             slope_deg_arr,
-            accumulation.read_array(),
+            accumulation.io.read_array(),
             self.geotransform[1],
             kind,
         )
@@ -238,7 +238,7 @@ class MorphometryMixin:
                 ...     ),
                 ...     no_data_value=-9999.0,
                 ... )
-                >>> tpi = DEM(ds.raster).tpi(window=3).read_array()
+                >>> tpi = DEM(ds.raster).tpi(window=3).io.read_array()
                 >>> bool(np.allclose(tpi, 0.0))
                 True
 
@@ -259,7 +259,7 @@ class MorphometryMixin:
                 ...     ),
                 ...     no_data_value=-9999.0,
                 ... )
-                >>> bool(DEM(ds.raster).tpi(window=3).read_array()[2, 2] > 0)
+                >>> bool(DEM(ds.raster).tpi(window=3).io.read_array()[2, 2] > 0)
                 True
         """
         z, focal_mean, _focal_sd = self._focal_window_stats(window)
@@ -304,7 +304,7 @@ class MorphometryMixin:
                 ...     no_data_value=-9999.0,
                 ... )
                 >>> bool(np.allclose(
-                ...     DEM(ds.raster).deviation_from_mean(window=3).read_array(), 0.0
+                ...     DEM(ds.raster).deviation_from_mean(window=3).io.read_array(), 0.0
                 ... ))
                 True
 
@@ -324,7 +324,7 @@ class MorphometryMixin:
                 ...     ),
                 ...     no_data_value=-9999.0,
                 ... )
-                >>> out = DEM(ds.raster).deviation_from_mean(window=3).read_array()
+                >>> out = DEM(ds.raster).deviation_from_mean(window=3).io.read_array()
                 >>> bool(out[2, 2] > 0)
                 True
         """
@@ -371,7 +371,7 @@ class MorphometryMixin:
                 ...     no_data_value=-9999.0,
                 ... )
                 >>> bool(np.allclose(
-                ...     DEM(ds.raster).elev_std(window=3).read_array(), 0.0
+                ...     DEM(ds.raster).elev_std(window=3).io.read_array(), 0.0
                 ... ))
                 True
 
@@ -391,7 +391,7 @@ class MorphometryMixin:
                 ...     ),
                 ...     no_data_value=-9999.0,
                 ... )
-                >>> sd = DEM(ds.raster).elev_std(window=3).read_array()
+                >>> sd = DEM(ds.raster).elev_std(window=3).io.read_array()
                 >>> bool((sd[:, 2] > 0).all())
                 True
         """
@@ -456,7 +456,7 @@ class MorphometryMixin:
                 ...     no_data_value=-9999.0,
                 ... )
                 >>> bool(np.allclose(
-                ...     DEM(ds.raster).curvature(kind="total").read_array(), 0.0
+                ...     DEM(ds.raster).curvature(kind="total").io.read_array(), 0.0
                 ... ))
                 True
 
@@ -477,8 +477,8 @@ class MorphometryMixin:
                 ...     no_data_value=-9999.0,
                 ... )
                 >>> dem = DEM(ds.raster)
-                >>> total = dem.curvature(kind="total").read_array()[2:-2, 2:-2]
-                >>> mean = dem.curvature(kind="mean").read_array()[2:-2, 2:-2]
+                >>> total = dem.curvature(kind="total").io.read_array()[2:-2, 2:-2]
+                >>> mean = dem.curvature(kind="mean").io.read_array()[2:-2, 2:-2]
                 >>> bool(np.allclose(mean, total / 2.0, atol=1e-5))
                 True
         """
@@ -519,7 +519,7 @@ class MorphometryMixin:
                 ...     no_data_value=-9999.0,
                 ... )
                 >>> bool(np.allclose(
-                ...     DEM(ds.raster).normal_vector_deviation(window=3).read_array(),
+                ...     DEM(ds.raster).normal_vector_deviation(window=3).io.read_array(),
                 ...     0.0, atol=1e-5,
                 ... ))
                 True
@@ -541,7 +541,7 @@ class MorphometryMixin:
                 ...     ),
                 ...     no_data_value=-9999.0,
                 ... )
-                >>> arr = DEM(ds.raster).normal_vector_deviation(window=3).read_array()
+                >>> arr = DEM(ds.raster).normal_vector_deviation(window=3).io.read_array()
                 >>> bool(np.allclose(arr[2:-2, 2:-2], 0.0, atol=1e-4))
                 True
         """
@@ -603,7 +603,7 @@ class MorphometryMixin:
                 ...     ),
                 ...     no_data_value=-9999.0,
                 ... )
-                >>> arr = DEM(ds.raster).openness(search_radius=2).read_array()
+                >>> arr = DEM(ds.raster).openness(search_radius=2).io.read_array()
                 >>> bool(np.allclose(arr, np.pi / 2.0, atol=1e-5))
                 True
 
@@ -624,7 +624,7 @@ class MorphometryMixin:
                 ...     ),
                 ...     no_data_value=-9999.0,
                 ... )
-                >>> arr = DEM(ds.raster).openness(search_radius=3).read_array()
+                >>> arr = DEM(ds.raster).openness(search_radius=3).io.read_array()
                 >>> bool(arr[2, 2] > arr[1, 2])
                 True
         """
@@ -703,7 +703,7 @@ class MorphometryMixin:
                 ...     ),
                 ...     no_data_value=-9999.0,
                 ... )
-                >>> arr = DEM(ds.raster).sky_view_factor(search_radius=2).read_array()
+                >>> arr = DEM(ds.raster).sky_view_factor(search_radius=2).io.read_array()
                 >>> bool(np.allclose(arr, 1.0, atol=1e-5))
                 True
 
@@ -724,7 +724,7 @@ class MorphometryMixin:
                 ...     ),
                 ...     no_data_value=-9999.0,
                 ... )
-                >>> arr = DEM(ds.raster).sky_view_factor(search_radius=2).read_array()
+                >>> arr = DEM(ds.raster).sky_view_factor(search_radius=2).io.read_array()
                 >>> bool(arr[2, 2] < 1.0)
                 True
         """
@@ -799,7 +799,7 @@ class MorphometryMixin:
                 ...     no_data_value=-9999.0,
                 ... )
                 >>> bool(np.allclose(
-                ...     DEM(ds.raster).ruggedness(window=3).read_array(), 0.0
+                ...     DEM(ds.raster).ruggedness(window=3).io.read_array(), 0.0
                 ... ))
                 True
 
@@ -820,7 +820,7 @@ class MorphometryMixin:
                 ...     ),
                 ...     no_data_value=-9999.0,
                 ... )
-                >>> tri = DEM(ds.raster).ruggedness(window=3).read_array()
+                >>> tri = DEM(ds.raster).ruggedness(window=3).io.read_array()
                 >>> bool(tri[2, 2] > 0 and tri[1, 2] > 0 and tri[3, 2] > 0)
                 True
         """

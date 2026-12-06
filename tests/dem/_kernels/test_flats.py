@@ -364,7 +364,7 @@ class TestCoelloFillThenResolve:
         filled = dem.fill_depressions(method="wang_liu")
         resolved = filled.resolve_flats(epsilon=1e-4)
         fd = resolved.flow_direction()
-        fd_arr = fd.read_array()
+        fd_arr = fd.io.read_array()
         no_data_value = Dataset.default_no_data_value
         nan_in_original = np.isnan(dem.values)
         undefined_in_fd = fd_arr == no_data_value

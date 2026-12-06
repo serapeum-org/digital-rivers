@@ -133,7 +133,7 @@ def plan_tiles(
 def read_tile(dataset, spec: TileSpec, full_rows: int, full_cols: int):
     """Read a tile's halo-expanded window and return `(array, core_slice)`.
 
-    Issues one bounded `Dataset.read_array(window=...)` over the halo window, expressed as the x-first
+    Issues one bounded `Dataset.io.read_array(window=...)` over the halo window, expressed as the x-first
     `Window` that `read_array` expects. The returned `core_slice` selects the tile's core back out of the
     halo-expanded `array`.
 
@@ -150,7 +150,7 @@ def read_tile(dataset, spec: TileSpec, full_rows: int, full_cols: int):
     r0, c0, r1, c1 = spec.halo_bounds(full_rows, full_cols)
     n_r, n_c = r1 - r0, c1 - c0
     window = Window(col_off=c0, row_off=r0, cols=n_c, rows=n_r)
-    arr = np.asarray(dataset.read_array(window=window))
+    arr = np.asarray(dataset.io.read_array(window=window))
     return arr, spec.core_slice(full_rows, full_cols)
 
 
@@ -174,7 +174,7 @@ def write_core(dataset, spec: TileSpec, core_array: np.ndarray) -> None:
     window = Window(
         col_off=spec.col_off, row_off=spec.row_off, cols=spec.n_cols, rows=spec.n_rows
     )
-    dataset.write_array(core_array, window=window)
+    dataset.io.write_array(core_array, window=window)
 
 
 def allocate_tiled_output(
@@ -210,7 +210,7 @@ def allocate_tiled_output(
     rows, cols = dem.rows, dem.columns
     nodata = dem.no_data_value[0] if dem.no_data_value else None
     specs = plan_tiles(rows, cols, tile_rows, tile_cols, halo=halo)
-    out = Dataset.create_empty(
+    out = Dataset.create(
         rows,
         cols,
         geo_ref=GeoReference(geo=dem.geotransform, epsg=dem.epsg),

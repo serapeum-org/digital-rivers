@@ -36,7 +36,7 @@ def test_min_area_drops_small_basins():
     fd = dem.flow_direction(method="d8")
     huge = 10_000_000  # nothing meets this threshold
     ws = fd.basins(min_area_cells=huge, merge_small="drop")
-    arr = ws.read_array()
+    arr = ws.io.read_array()
     assert (arr == 0).all() or arr.max() == 0
 
 
@@ -93,7 +93,7 @@ class TestMergeToNeighbour8Adjacency:
         dem = _make_dem(z)
         fd = dem.flow_direction(method="d8")
         ws = fd.basins(min_area_cells=2, merge_small="merge_to_neighbour")
-        arr = ws.read_array()
+        arr = ws.io.read_array()
         # The tiny basin's cell must end up labelled (non-zero); we don't
         # pin which adjacent basin wins because that depends on the D8
         # tie-breaking in flat areas, but we verify the merge happened.
@@ -110,7 +110,7 @@ class TestMergeToNeighbour8Adjacency:
         fd = dem.flow_direction(method="d8")
         # No crash on dilation clipping at the edge.
         ws = fd.basins(min_area_cells=3, merge_small="merge_to_neighbour")
-        arr = ws.read_array()
+        arr = ws.io.read_array()
         assert arr.shape == (5, 5)
 
     def test_min_area_zero_keeps_all_basins(self):

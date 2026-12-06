@@ -37,7 +37,7 @@ def test_single_pour_point_captures_chain():
     ws = fd.watershed(pts)
     assert type(ws) is WatershedRaster
     assert ws.basin_count == 1
-    arr = ws.read_array()
+    arr = ws.io.read_array()
     # Every cell in the chain (row 1) plus their upstream cells (rows 0 and 2)
     # is part of basin 1.
     assert (arr[1, :] == 1).all()
@@ -54,7 +54,7 @@ def test_two_pour_points_inner_outer():
     )
     ws = fd.watershed(pts, require_unique_basins=False)
     assert ws.basin_count == 2
-    arr = ws.read_array()
+    arr = ws.io.read_array()
     # Outer pour point (id=1) labels its cell.
     assert arr[1, 5] == 1
     # Inner pour point (id=2) labels its cell and any upstream cells; basin 2
@@ -71,7 +71,7 @@ def test_two_pour_points_unique_basins():
         crs=4326,
     )
     ws = fd.watershed(pts, require_unique_basins=True)
-    arr = ws.read_array()
+    arr = ws.io.read_array()
     # First-come-first-serve: the outlet wins its cell and the chain back to
     # the inner point's cell. The inner point and its upstream get basin 2.
     assert arr[1, 5] == 1
@@ -136,7 +136,7 @@ def test_outside_envelope_point_skipped():
     )
     ws = fd.watershed(pts)
     # Only one basin was created (the outside-envelope point was skipped).
-    arr = ws.read_array()
+    arr = ws.io.read_array()
     assert set(np.unique(arr)) - {0} == {1}
 
 

@@ -57,8 +57,8 @@ def test_native_cotat_matches_pure_python():
     dem = _make_dem(z)
     fd = dem.flow_direction(method="d8")
     acc = fd.accumulate()
-    fdir_arr = fd.read_array().astype(np.int32)
-    acc_arr = acc.read_array().astype(np.float64)
+    fdir_arr = fd.io.read_array().astype(np.int32)
+    acc_arr = acc.io.read_array().astype(np.float64)
     native = cotat_upscale_numba(
         fdir_arr,
         acc_arr,
@@ -68,7 +68,7 @@ def test_native_cotat_matches_pure_python():
         np.int32(-9999),
     )
     _, py_fd = fd.upscale(scale_factor=2, accumulation=acc)
-    np.testing.assert_array_equal(native, py_fd.read_array())
+    np.testing.assert_array_equal(native, py_fd.io.read_array())
 
 
 def test_native_cotat_via_upscale_dispatcher():

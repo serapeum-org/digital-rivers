@@ -37,7 +37,7 @@ def test_grid_min_picks_lowest_per_cell():
         aggregate="min",
         epsg=3857,
     )
-    arr = ds.read_array()
+    arr = ds.io.read_array()
     # Row 0 contains both cells; min in cell (0,0)=2, cell (0,1)=4.
     assert arr.shape == (1, 2)
     assert float(arr[0, 0]) == 2.0
@@ -57,7 +57,7 @@ def test_grid_max_picks_highest_per_cell():
         aggregate="max",
         epsg=3857,
     )
-    arr = ds.read_array()
+    arr = ds.io.read_array()
     assert float(arr[0, 0]) == 5.0
 
 
@@ -74,7 +74,7 @@ def test_grid_mean_averages_per_cell():
         aggregate="mean",
         epsg=3857,
     )
-    arr = ds.read_array()
+    arr = ds.io.read_array()
     assert float(arr[0, 0]) == 5.0
 
 
@@ -91,7 +91,7 @@ def test_grid_median_per_cell():
         aggregate="median",
         epsg=3857,
     )
-    arr = ds.read_array()
+    arr = ds.io.read_array()
     assert float(arr[0, 0]) == 5.0
 
 
@@ -109,7 +109,7 @@ def test_grid_empty_cells_get_nodata():
         aggregate="min",
         epsg=3857,
     )
-    arr = ds.read_array()
+    arr = ds.io.read_array()
     no_data = ds.no_data_value[0]
     # 3 of 4 cells should be no-data.
     assert (arr == no_data).sum() == 3
@@ -137,7 +137,7 @@ def test_grid_defaults_to_bounds_from_points():
     zs = np.array([1.0, 2.0])
     ds = grid_lidar_points(xs, ys, zs, cell_size=1.0, aggregate="min")
     # Bounds = (0,0,2,2) → 2x2 grid.
-    arr = ds.read_array()
+    arr = ds.io.read_array()
     assert arr.shape == (2, 2)
 
 
@@ -156,7 +156,7 @@ def test_grid_min_keeps_first_when_second_higher():
         aggregate="min",
         epsg=3857,
     )
-    arr = ds.read_array()
+    arr = ds.io.read_array()
     assert float(arr[0, 0]) == 1.0
 
 
@@ -174,7 +174,7 @@ def test_grid_max_keeps_first_when_second_lower():
         aggregate="max",
         epsg=3857,
     )
-    arr = ds.read_array()
+    arr = ds.io.read_array()
     assert float(arr[0, 0]) == 5.0
 
 
@@ -192,7 +192,7 @@ def test_grid_single_point_input():
         aggregate="min",
         epsg=3857,
     )
-    arr = ds.read_array()
+    arr = ds.io.read_array()
     assert arr.shape == (1, 1)
     assert float(arr[0, 0]) == 42.0
 
@@ -211,7 +211,7 @@ def test_grid_points_exactly_on_bounds_clipped_into_grid():
         aggregate="min",
         epsg=3857,
     )
-    arr = ds.read_array()
+    arr = ds.io.read_array()
     # Bounded grid is 1x2; the point (x=2, y=0) at the SE corner clips to
     # column 1 (the rightmost valid column).
     assert arr.shape == (1, 2)
@@ -249,7 +249,7 @@ def test_grid_dense_cell_aggregates_many_points():
         aggregate="mean",
         epsg=3857,
     )
-    arr = ds.read_array()
+    arr = ds.io.read_array()
     assert abs(float(arr[0, 0]) - float(zs.mean())) < 0.5
 
 
@@ -276,7 +276,7 @@ class TestInterpolationGridders:
             epsg=3857,
             idw_k=3,
         )
-        arr = ds.read_array()
+        arr = ds.io.read_array()
         assert arr.shape == (2, 2)
         assert np.isfinite(arr).all()
 
@@ -304,7 +304,7 @@ class TestInterpolationGridders:
             epsg=3857,
             idw_k=2,
         )
-        arr = ds.read_array()
+        arr = ds.io.read_array()
         assert abs(float(arr[0, 0]) - 42.0) < 1e-5
 
     def test_nn_takes_nearest_z(self):
@@ -326,7 +326,7 @@ class TestInterpolationGridders:
             aggregate="nn",
             epsg=3857,
         )
-        arr = ds.read_array()
+        arr = ds.io.read_array()
         assert float(arr[0, 0]) == 100.0
         assert float(arr[0, 1]) == 200.0
 
@@ -349,7 +349,7 @@ class TestInterpolationGridders:
             aggregate="tin",
             epsg=3857,
         )
-        arr = ds.read_array()
+        arr = ds.io.read_array()
         # The cell-centre (1, 1) is at the centroid of the triangle; the
         # interpolant should be 0+0+6 / 3 = 2.0 (linear interpolation).
         assert np.isfinite(arr).any()
@@ -373,7 +373,7 @@ class TestInterpolationGridders:
             aggregate="rbf",
             epsg=3857,
         )
-        arr = ds.read_array()
+        arr = ds.io.read_array()
         assert np.isfinite(arr).all()
 
     def test_count_aggregate_returns_density(self):
@@ -396,7 +396,7 @@ class TestInterpolationGridders:
             aggregate="count",
             epsg=3857,
         )
-        arr = ds.read_array()
+        arr = ds.io.read_array()
         assert float(arr[0, 0]) == 3.0
 
 

@@ -107,7 +107,7 @@ class PfafstetterMixin:
                 >>> acc = fd.accumulate()
                 >>> sr = acc.streams(threshold=1)
                 >>> ws = fd.subbasins_pfafstetter(acc, sr, level=1)
-                >>> arr = ws.read_array()
+                >>> arr = ws.io.read_array()
                 >>> codes = sorted({int(v) for v in np.unique(arr) if v != 0})
                 >>> bool(set(codes).issubset(set(range(1, 10))))
                 True
@@ -140,7 +140,7 @@ class PfafstetterMixin:
                 >>> acc = fd.accumulate()
                 >>> sr = acc.streams(threshold=1)
                 >>> ws = fd.subbasins_pfafstetter(acc, sr, level=2)
-                >>> arr = ws.read_array()
+                >>> arr = ws.io.read_array()
                 >>> codes = sorted({int(v) for v in np.unique(arr) if v != 0})
                 >>> bool(all(11 <= c <= 99 for c in codes))
                 True
@@ -196,9 +196,9 @@ class PfafstetterMixin:
         if not isinstance(streams, StreamRaster):
             raise ValueError("streams must be a StreamRaster instance")
 
-        fdir = self.read_array().astype(np.int32, copy=False)
-        acc = accumulation.read_array().astype(np.float64, copy=False)
-        stream_mask = streams.read_array().astype(bool, copy=False)
+        fdir = self.io.read_array().astype(np.int32, copy=False)
+        acc = accumulation.io.read_array().astype(np.float64, copy=False)
+        stream_mask = streams.io.read_array().astype(bool, copy=False)
         if not (fdir.shape == acc.shape == stream_mask.shape):
             raise ValueError(
                 f"Shape mismatch: fdir={fdir.shape}, "

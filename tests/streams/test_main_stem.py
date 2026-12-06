@@ -60,7 +60,7 @@ class TestStreamRasterMainStem:
         z = channel_z()
         dem, fd, sr = _build_pipeline(z, threshold=1)
         mask = sr.main_stem(fd)
-        sm = sr.read_array().astype(bool)
+        sm = sr.io.read_array().astype(bool)
         assert mask[sm].all(), "All stream cells must be on the main stem"
         assert not mask[~sm].any(), "Non-stream cells must be False"
 

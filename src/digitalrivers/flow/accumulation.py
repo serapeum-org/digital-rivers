@@ -81,7 +81,7 @@ def _resolve_envelope(
             ValueError: envelope shape (3, 3) does not match accumulation shape (2, 2)
     """
     if isinstance(envelope, Dataset):
-        arr = envelope.read_array()
+        arr = envelope.io.read_array()
         no_val = envelope.no_data_value[0] if envelope.no_data_value else None
         if no_val is not None:
             mask = np.isfinite(arr) & (arr != no_val)
@@ -218,7 +218,7 @@ class Accumulation(Dataset):
                 ... )
                 >>> wrapped = Accumulation.from_dataset(plain, routing="d8")
                 >>> plain_again = wrapped.to_dataset()
-                >>> plain_again.read_array().tolist()
+                >>> plain_again.io.read_array().tolist()
                 [[1.0, 2.0], [3.0, 4.0]]
                 >>> wrapped.to_dataset().access == wrapped.access
                 True
@@ -363,7 +363,7 @@ class Accumulation(Dataset):
                 ... )
                 >>> dem = DEM(ds.raster)
                 >>> sr = dem.flow_direction(method="d8").accumulate().streams(threshold=1)
-                >>> int(sr.read_array().sum()) >= 1
+                >>> int(sr.io.read_array().sum()) >= 1
                 True
 
             - Apply an envelope mask to exclude the first row from the result:
@@ -385,10 +385,10 @@ class Accumulation(Dataset):
                 ...     no_data_value=-9999.0,
                 ... )
                 >>> acc = DEM(ds.raster).flow_direction(method="d8").accumulate()
-                >>> env = np.ones(acc.read_array().shape, dtype=bool)
+                >>> env = np.ones(acc.io.read_array().shape, dtype=bool)
                 >>> env[0, :] = False
                 >>> sr = acc.streams(threshold=1, envelope=env)
-                >>> int(sr.read_array()[0, :].sum())
+                >>> int(sr.io.read_array()[0, :].sum())
                 0
         """
         from digitalrivers.streams.raster import StreamRaster
@@ -415,7 +415,7 @@ class Accumulation(Dataset):
             else:  # m2
                 cells_threshold = float(threshold) / cell_area_m2
 
-        acc_arr = self.read_array().astype(np.float64, copy=False)
+        acc_arr = self.io.read_array().astype(np.float64, copy=False)
         finite = np.isfinite(acc_arr)
         no_val = self.no_data_value[0] if self.no_data_value else None
         if no_val is not None:
@@ -428,7 +428,7 @@ class Accumulation(Dataset):
             valid = valid & env_mask
 
         if slope_dem is not None:
-            slope_arr = slope_dem.read_array().astype(np.float64, copy=False)
+            slope_arr = slope_dem.io.read_array().astype(np.float64, copy=False)
             if slope_arr.shape != acc_arr.shape:
                 raise ValueError(
                     f"slope_dem shape {slope_arr.shape} does not match "
@@ -580,10 +580,10 @@ class Accumulation(Dataset):
         else:
             r = int(radius_cells)
 
-        acc_arr = self.read_array().astype(np.float64, copy=False)
+        acc_arr = self.io.read_array().astype(np.float64, copy=False)
         no_val = self.no_data_value[0] if self.no_data_value else None
         if streams is not None:
-            stream_arr = streams.read_array().astype(bool, copy=False)
+            stream_arr = streams.io.read_array().astype(bool, copy=False)
             if stream_arr.shape != acc_arr.shape:
                 raise ValueError(
                     f"streams shape {stream_arr.shape} != accumulation shape "

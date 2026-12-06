@@ -90,8 +90,8 @@ class HydrologyMixin:
             )
 
         elev = self.values
-        fdir = flow_direction.read_array().astype(np.int32, copy=False)
-        stream_arr = streams.read_array().astype(bool, copy=False)
+        fdir = flow_direction.io.read_array().astype(np.int32, copy=False)
+        stream_arr = streams.io.read_array().astype(bool, copy=False)
         if not (elev.shape == fdir.shape == stream_arr.shape):
             raise ValueError(
                 f"Shape mismatch: dem={elev.shape}, flow_direction="
@@ -112,7 +112,7 @@ class HydrologyMixin:
         from scipy.ndimage import distance_transform_edt
 
         elev = self.values
-        stream_arr = streams.read_array().astype(bool, copy=False)
+        stream_arr = streams.io.read_array().astype(bool, copy=False)
         if elev.shape != stream_arr.shape:
             raise ValueError(
                 f"Shape mismatch: dem={elev.shape}, streams={stream_arr.shape}"

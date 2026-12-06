@@ -105,7 +105,7 @@ class TestTerrainAttributeStack:
             float32 raster with the DEM's grid. This locks both invariants
             in one place per surface.
         """
-        arr = bundle[key].read_array()
+        arr = bundle[key].io.read_array()
         assert arr.shape == bundle["shape"], f"{key} shape {arr.shape}"
         assert arr.dtype == np.float32, f"{key} dtype {arr.dtype}"
 
@@ -116,8 +116,8 @@ class TestTerrainAttributeStack:
             Both indices are positive at ridge cells and negative at pit
             cells; on a Gaussian hill the centre cell is a clear ridge.
         """
-        tpi = bundle["tpi"].read_array()
-        dev = bundle["dev"].read_array()
+        tpi = bundle["tpi"].io.read_array()
+        dev = bundle["dev"].io.read_array()
         centre = (7, 7)
         assert tpi[centre] > 0
         assert dev[centre] > 0
@@ -129,8 +129,8 @@ class TestTerrainAttributeStack:
             Both are absolute-value statistics; they cannot go negative
             for any real-valued input.
         """
-        sd = bundle["sd"].read_array()
-        rug = bundle["rug"].read_array()
+        sd = bundle["sd"].io.read_array()
+        rug = bundle["rug"].io.read_array()
         no_val = float(bundle["sd"].no_data_value[0])
         assert (sd[(sd != no_val) & np.isfinite(sd)] >= 0).all()
         assert (rug[(rug != no_val) & np.isfinite(rug)] >= 0).all()
@@ -143,8 +143,8 @@ class TestTerrainAttributeStack:
             `total = 2 * (D + E)`. Interior cells (away from the padded
             boundary) must satisfy `mean == total / 2`.
         """
-        total = bundle["total"].read_array()
-        mean = bundle["mean"].read_array()
+        total = bundle["total"].io.read_array()
+        mean = bundle["mean"].io.read_array()
         interior_total = total[2:-2, 2:-2]
         interior_mean = mean[2:-2, 2:-2]
         np.testing.assert_allclose(
@@ -160,7 +160,7 @@ class TestTerrainAttributeStack:
             On a smooth Gaussian hill, all second derivatives are finite,
             so the product of the two principal curvatures stays finite.
         """
-        arr = bundle["gaussian"].read_array()
+        arr = bundle["gaussian"].io.read_array()
         finite = arr[arr != -9999.0]
         assert np.isfinite(finite).all()
 
@@ -171,7 +171,7 @@ class TestTerrainAttributeStack:
             The angle is `acos(clip(cos_theta, -1, 1))`, so output is in
             `[0, π]` by construction.
         """
-        arr = bundle["normal_dev"].read_array()
+        arr = bundle["normal_dev"].io.read_array()
         finite = arr[(arr != -9999.0) & np.isfinite(arr)]
         assert (finite >= 0).all()
         assert (finite <= np.pi + 1e-6).all()
@@ -184,7 +184,7 @@ class TestTerrainAttributeStack:
             view in every direction — its positive openness should exceed
             (or match) the openness at a corner cell.
         """
-        pos = bundle["openness_pos"].read_array()
+        pos = bundle["openness_pos"].io.read_array()
         assert pos[7, 7] >= pos[0, 0] - 1e-5
 
     def test_openness_neg_higher_in_basin_neighbourhood(self, bundle):
@@ -195,7 +195,7 @@ class TestTerrainAttributeStack:
             cells in the foothills surrounded by lower terrain on most
             sides report larger negative openness than the centre peak.
         """
-        neg = bundle["openness_neg"].read_array()
+        neg = bundle["openness_neg"].io.read_array()
         # Peak cell has nothing below it within the search radius in 8 dirs;
         # its negative openness is low. Corner cells see the hill rising in
         # one direction and flat surrounds elsewhere; they're intermediate.
@@ -208,7 +208,7 @@ class TestTerrainAttributeStack:
             SVF = mean of `(1 - sin(horizon_angle))` across 8 azimuths.
             Each term lies in `[0, 1]`, so the mean does too.
         """
-        svf = bundle["svf"].read_array()
+        svf = bundle["svf"].io.read_array()
         finite = svf[(svf != -9999.0) & np.isfinite(svf)]
         assert (finite >= 0).all()
         assert (finite <= 1.0 + 1e-6).all()
@@ -220,6 +220,6 @@ class TestTerrainAttributeStack:
             Cells in the foothills look up at the hill in at least one
             azimuth, so their SVF < 1 (some sky is occluded).
         """
-        svf = bundle["svf"].read_array()
+        svf = bundle["svf"].io.read_array()
         # At least one cell should be below the flat-terrain ceiling.
         assert (svf < 0.999).any()

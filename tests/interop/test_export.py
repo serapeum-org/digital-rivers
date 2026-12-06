@@ -167,7 +167,7 @@ class TestWriteHecRas:
 
         path = str(tmp_path / "dem.tif")
         write_hec_ras(grid, path)
-        arr = Dataset.read_file(path).read_array()
+        arr = Dataset.read_file(path).io.read_array()
         assert np.allclose(
             arr, grid.values
         ), f"Raster values differ from the grid:\n{arr}\nvs\n{grid.values}"
@@ -178,7 +178,7 @@ class TestWriteHecRas:
 
         path = str(tmp_path / "dem.tif")
         write_hec_ras(grid, path)
-        arr = Dataset.read_file(path).read_array()
+        arr = Dataset.read_file(path).io.read_array()
         assert arr.dtype == np.float32, f"Expected float32, got {arr.dtype}"
 
 

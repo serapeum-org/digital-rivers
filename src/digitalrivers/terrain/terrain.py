@@ -56,7 +56,7 @@ class Terrain(Dataset):
             ...     no_data_value=-9999.0,
             ... )
             >>> terrain = Terrain(ds.raster)
-            >>> terrain.roughness().read_array().shape
+            >>> terrain.roughness().io.read_array().shape
             (3, 3)
 
             ```
@@ -216,7 +216,7 @@ class Terrain(Dataset):
                             Metadata: {}
                             File: ...
                 <BLANKLINE>
-                >>> print(color_relief.band_color)
+                >>> print(color_relief.bands.band_color)
                 {0: 'red', 1: 'green', 2: 'blue', 3: 'alpha'}
 
                 ```
@@ -256,7 +256,7 @@ class Terrain(Dataset):
             dst = gdal.DEMProcessing(path, self.raster, "color-relief", options=options)
 
         color_relief = Dataset(dst, access="write")
-        color_relief.band_color = {0: "red", 1: "green", 2: "blue", 3: "alpha"}
+        color_relief.bands.band_color = {0: "red", 1: "green", 2: "blue", 3: "alpha"}
         return color_relief
 
     def hill_shade(
@@ -452,7 +452,7 @@ class Terrain(Dataset):
         else:
             hill_shade = Dataset(hill_shades[0], access="write")
 
-        hill_shade.band_color = {0: "gray_index"}
+        hill_shade.bands.band_color = {0: "gray_index"}
 
         return hill_shade
 
@@ -788,7 +788,7 @@ class Terrain(Dataset):
                 ...     no_data_value=-9999.0,
                 ... )
                 >>> roughness = Terrain(ds.raster).roughness()
-                >>> roughness.read_array().shape
+                >>> roughness.io.read_array().shape
                 (4, 4)
 
                 ```
@@ -860,7 +860,7 @@ class Terrain(Dataset):
                 ...     no_data_value=-9999.0,
                 ... )
                 >>> tpi = Terrain(ds.raster).tpi()
-                >>> tpi.read_array().shape
+                >>> tpi.io.read_array().shape
                 (4, 4)
 
                 ```
@@ -939,7 +939,7 @@ class Terrain(Dataset):
                 ...     no_data_value=-9999.0,
                 ... )
                 >>> tri = Terrain(ds.raster).tri()
-                >>> tri.read_array().shape
+                >>> tri.io.read_array().shape
                 (4, 4)
 
                 ```
@@ -1041,7 +1041,7 @@ class Terrain(Dataset):
                 >>> vs = Terrain(ds.raster).viewshed(
                 ...     observer_x=0.5, observer_y=-0.5,
                 ... )
-                >>> vs.read_array().shape
+                >>> vs.io.read_array().shape
                 (4, 4)
 
                 ```

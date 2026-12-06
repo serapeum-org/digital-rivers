@@ -43,7 +43,7 @@ class TestTiledSlope:
     @pytest.mark.parametrize("tile", [(15, 19), (5, 5), (4, 7), (8, 8)])
     def test_tiled_equals_whole_array(self, seed, tile):
         arr = _terrain(seed)
-        whole = np.asarray(_dem(arr).slope(engine="in_memory").read_array()).astype(
+        whole = np.asarray(_dem(arr).slope(engine="in_memory").io.read_array()).astype(
             np.float32
         )
         with tempfile.TemporaryDirectory() as tmp:
@@ -51,7 +51,7 @@ class TestTiledSlope:
                 engine="tiled", out_path=os.path.join(tmp, "s.tif"), tile_size=tile
             )
             try:
-                got = np.asarray(out.read_array()).astype(np.float32)
+                got = np.asarray(out.io.read_array()).astype(np.float32)
                 np.testing.assert_allclose(got, whole, rtol=1e-6)
             finally:
                 out.close()
@@ -62,10 +62,10 @@ class TestTiledSlope:
 
     def test_auto_small_is_in_memory_identical(self):
         arr = _terrain(3)
-        auto = np.asarray(_dem(arr).slope(engine="auto").read_array()).astype(
+        auto = np.asarray(_dem(arr).slope(engine="auto").io.read_array()).astype(
             np.float32
         )
-        in_mem = np.asarray(_dem(arr).slope(engine="in_memory").read_array()).astype(
+        in_mem = np.asarray(_dem(arr).slope(engine="in_memory").io.read_array()).astype(
             np.float32
         )
         np.testing.assert_array_equal(auto, in_mem)

@@ -102,7 +102,7 @@ class TestPhase2PipelineInvariants:
         """Every snapped pour point must land in a labelled watershed cell."""
         ws = pipeline["watershed"]
         snapped = pipeline["snapped"]
-        labels = ws.read_array()
+        labels = ws.io.read_array()
         geo = ws.geotransform
         for _, row in snapped.iterrows():
             x, y = row["snapped_x"], row["snapped_y"]
@@ -114,13 +114,13 @@ class TestPhase2PipelineInvariants:
 
     def test_basins_are_non_overlapping_non_negative_integers(self, pipeline):
         """Every label is ≥ 0 and the raster's dtype is integer-like."""
-        arr = pipeline["basins"].read_array()
+        arr = pipeline["basins"].io.read_array()
         assert np.issubdtype(arr.dtype, np.integer)
         assert int(arr.min()) >= 0
 
     def test_pfafstetter_level1_codes_in_canonical_range(self, pipeline):
         """Level-1 Pfafstetter codes lie in [1, 9]."""
-        arr = pipeline["pfaf_l1"].read_array()
+        arr = pipeline["pfaf_l1"].io.read_array()
         nonzero = arr[arr != 0]
         if nonzero.size:
             codes = set(int(v) for v in np.unique(nonzero))
@@ -128,7 +128,7 @@ class TestPhase2PipelineInvariants:
 
     def test_pfafstetter_level2_codes_are_two_digit(self, pipeline):
         """Level-2 codes lie in [11, 99] (parent*10 + child)."""
-        arr = pipeline["pfaf_l2"].read_array()
+        arr = pipeline["pfaf_l2"].io.read_array()
         nonzero = arr[arr != 0]
         if nonzero.size:
             for v in np.unique(nonzero):
@@ -165,8 +165,8 @@ class TestPhase2PipelineInvariants:
         merge threshold ensure `sum <= total`.
         """
         df = pipeline["stats"]
-        sr_arr = pipeline["sr"].read_array().astype(bool)
-        fdir = pipeline["fd"].read_array()
+        sr_arr = pipeline["sr"].io.read_array().astype(bool)
+        fdir = pipeline["fd"].io.read_array()
         diag = np.isin(fdir, [1, 3, 5, 7])
         cell_size = abs(pipeline["fd"].geotransform[1])
         total_len_km = (sr_arr & ~diag).sum() * cell_size / 1000.0 + (
@@ -179,8 +179,8 @@ class TestPhase2PipelineInvariants:
     def test_watershed_and_basins_share_the_envelope(self, pipeline):
         """Both partitions cover the same set of in-bounds cells (no
         spurious labels outside the DEM data envelope)."""
-        ws = pipeline["watershed"].read_array()
-        bs = pipeline["basins"].read_array()
+        ws = pipeline["watershed"].io.read_array()
+        bs = pipeline["basins"].io.read_array()
         assert ws.shape == bs.shape
 
     def test_pipeline_outputs_typed_correctly(self, pipeline):

@@ -101,8 +101,8 @@ class TestDEMHand:
         z = channel_z()
         dem, fd, sr = _build_pipeline(z, threshold=1)
         out = dem.hand(sr, fd)
-        out_arr = out.read_array()
-        sr_mask = sr.read_array().astype(bool)
+        out_arr = out.io.read_array()
+        sr_mask = sr.io.read_array().astype(bool)
         # Every stream cell has HAND == 0 (within float tolerance).
         np.testing.assert_allclose(out_arr[sr_mask], 0.0, atol=1e-4)
 
@@ -110,7 +110,7 @@ class TestDEMHand:
         z = channel_z()
         dem, fd, sr = _build_pipeline(z, threshold=1)
         out = dem.hand(sr, fd)
-        out_arr = out.read_array()
+        out_arr = out.io.read_array()
         no_val = out.no_data_value[0]
         valid = out_arr != no_val
         assert np.all(out_arr[valid] >= -1e-4)
@@ -180,8 +180,8 @@ class TestHandOrphanMemoisation:
         z = channel_z()
         dem, fd, sr = _build_pipeline(z, threshold=1)
         out = dem.hand(sr, method="euclidean")
-        arr = out.read_array()
-        sm = sr.read_array().astype(bool)
+        arr = out.io.read_array()
+        sm = sr.io.read_array().astype(bool)
         assert (arr[sm] == 0).all(), "Stream cells must have HAND = 0"
 
     def test_euclidean_hand_uses_nearest_2d_stream(self):
@@ -217,7 +217,7 @@ class TestHandOrphanMemoisation:
         )
         sr = StreamRaster.from_dataset(sm_ds, threshold=1, routing="d8")
         out = dem.hand(sr, method="euclidean")
-        arr = out.read_array()
+        arr = out.io.read_array()
         # Row 0 cells are 4 m above the nearest stream cell directly below.
         assert (arr[0, :] == 4.0).all(), f"Got {arr[0, :].tolist()}"
 
@@ -258,7 +258,7 @@ class TestHandOrphanMemoisation:
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
             out = dem.hand(sr, method="euclidean")
-            arr = out.read_array()
+            arr = out.io.read_array()
         assert any(
             issubclass(w.category, UserWarning) for w in caught
         ), f"Expected a UserWarning; got: {[str(w.message) for w in caught]}"

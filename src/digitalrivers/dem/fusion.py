@@ -76,7 +76,7 @@ def topobathy_fusion(
             ...     ),
             ... )
             >>> fused = topobathy_fusion(topo, bathy, blend="min")
-            >>> fused.read_array().tolist()
+            >>> fused.io.read_array().tolist()
             [[-3.0, -5.0]]
 
     References:
@@ -89,8 +89,8 @@ def topobathy_fusion(
             f"'bathy_below'; got {blend!r}"
         )
 
-    topo_arr = topo.read_array().astype(np.float64, copy=False)
-    bathy_arr = bathy.read_array().astype(np.float64, copy=False)
+    topo_arr = topo.io.read_array().astype(np.float64, copy=False)
+    bathy_arr = bathy.io.read_array().astype(np.float64, copy=False)
     if topo_arr.shape != bathy_arr.shape:
         raise ValueError(
             f"topo shape {topo_arr.shape} != bathy shape {bathy_arr.shape}"

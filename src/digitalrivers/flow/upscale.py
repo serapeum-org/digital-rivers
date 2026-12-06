@@ -117,8 +117,8 @@ class UpscaleMixin:
             )
             return up_dem, up_fdir, {}
 
-        fdir_arr = self.read_array().astype(np.int32, copy=False)
-        acc_arr = accumulation.read_array().astype(np.float64, copy=False)
+        fdir_arr = self.io.read_array().astype(np.int32, copy=False)
+        acc_arr = accumulation.io.read_array().astype(np.float64, copy=False)
         if fdir_arr.shape != acc_arr.shape:
             raise ValueError(
                 f"accumulation shape {acc_arr.shape} != flow_direction "
@@ -169,7 +169,7 @@ class UpscaleMixin:
                 Dataset.default_no_data_value,
                 dtype=np.float32,
             )
-            z_arr = dem.read_array().astype(np.float64, copy=False)
+            z_arr = dem.io.read_array().astype(np.float64, copy=False)
             for (br, bc), out in outlets.items():
                 fr = int(out[1])
                 fc = int(out[2])
@@ -259,8 +259,8 @@ class UpscaleMixin:
         if not isinstance(accumulation, Accumulation):
             raise ValueError("COTAT requires an Accumulation input")
 
-        fdir = self.read_array().astype(np.int32, copy=False)
-        acc = accumulation.read_array().astype(np.float64, copy=False)
+        fdir = self.io.read_array().astype(np.int32, copy=False)
+        acc = accumulation.io.read_array().astype(np.float64, copy=False)
         if fdir.shape != acc.shape:
             raise ValueError(
                 f"accumulation shape {acc.shape} != flow_direction shape "
@@ -290,7 +290,7 @@ class UpscaleMixin:
             z = None
             coarse_z = None
             if dem is not None:
-                z = dem.read_array().astype(np.float64, copy=False)
+                z = dem.io.read_array().astype(np.float64, copy=False)
                 coarse_z = np.full(
                     (out_rows, out_cols),
                     Dataset.default_no_data_value,
@@ -317,7 +317,7 @@ class UpscaleMixin:
         z = None
         coarse_z = None
         if dem is not None:
-            z = dem.read_array().astype(np.float64, copy=False)
+            z = dem.io.read_array().astype(np.float64, copy=False)
             coarse_z = np.full(
                 (out_rows, out_cols),
                 Dataset.default_no_data_value,
@@ -465,7 +465,7 @@ class UpscaleMixin:
         """
         from digitalrivers.flow.accumulation import Accumulation
 
-        fdir = self.read_array().astype(np.int32, copy=False)
+        fdir = self.io.read_array().astype(np.int32, copy=False)
         rows, cols = fdir.shape
         gt = self.geotransform
         out_rows = rows // scale_factor
@@ -474,7 +474,7 @@ class UpscaleMixin:
         if method == "eam":
             if not isinstance(accumulation, Accumulation):
                 raise ValueError("EAM upscaling requires an Accumulation input")
-            weights = accumulation.read_array().astype(np.float64, copy=False)
+            weights = accumulation.io.read_array().astype(np.float64, copy=False)
         else:  # dmm
             weights = None
 
@@ -549,7 +549,7 @@ class UpscaleMixin:
                 Dataset.default_no_data_value,
                 dtype=np.float32,
             )
-            z = dem.read_array().astype(np.float64, copy=False)
+            z = dem.io.read_array().astype(np.float64, copy=False)
             for br in range(out_rows):
                 for bc in range(out_cols):
                     block_acc = weights[

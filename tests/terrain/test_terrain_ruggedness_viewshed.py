@@ -74,7 +74,7 @@ class TestRoughness:
             roughness is 0 at every interior cell (edges are no-data
             without compute_edges).
         """
-        out = flat_dem.roughness().read_array()
+        out = flat_dem.roughness().io.read_array()
         interior = out[1:-1, 1:-1]
         assert np.allclose(interior, 0.0), f"Flat interior must be 0, got {interior}"
 
@@ -86,7 +86,7 @@ class TestRoughness:
             the peak has max=5, min=0 → roughness=5. Cell (1, 1) does not
             see the peak → roughness=0.
         """
-        out = peak_dem.roughness().read_array()
+        out = peak_dem.roughness().io.read_array()
         assert out[3, 3] == pytest.approx(
             5.0
         ), f"Peak roughness should be 5, got {out[3, 3]}"
@@ -103,7 +103,7 @@ class TestRoughness:
         Test scenario:
             GDAL DEMProcessing ruggedness modes emit float32.
         """
-        assert flat_dem.roughness().read_array().dtype == np.float32
+        assert flat_dem.roughness().io.read_array().dtype == np.float32
 
     def test_nodata_value_is_minus_9999(self, flat_dem):
         """Test the output no-data sentinel is -9999.0.
@@ -114,7 +114,7 @@ class TestRoughness:
         """
         out = flat_dem.roughness()
         assert out.no_data_value[0] == pytest.approx(NO_DATA)
-        assert out.read_array()[0, 0] == pytest.approx(
+        assert out.io.read_array()[0, 0] == pytest.approx(
             NO_DATA
         ), "Edge should be no-data by default"
 
@@ -126,7 +126,7 @@ class TestRoughness:
             is computed from its available partial window, so a flat DEM
             yields 0 everywhere with no no-data cells.
         """
-        out = flat_dem.roughness(compute_edges=True).read_array()
+        out = flat_dem.roughness(compute_edges=True).io.read_array()
         assert not np.any(out == NO_DATA), "compute_edges should leave no no-data cells"
         assert np.allclose(
             out, 0.0
@@ -157,7 +157,7 @@ class TestRoughness:
             geo_ref=GeoReference(top_left_corner=(0.0, 0.0), cell_size=1.0, epsg=32636),
             no_data_value=NO_DATA,
         )
-        out = Terrain(ds.raster).roughness(band=1).read_array()
+        out = Terrain(ds.raster).roughness(band=1).io.read_array()
         assert np.allclose(
             out[1:-1, 1:-1], 0.0
         ), "Flat second band must give 0 roughness"
@@ -175,7 +175,7 @@ class TestRoughness:
         """
         out_path = str(tmp_path / "roughness.tif")
         peak_dem.roughness(path=out_path)
-        reopened = Dataset.read_file(out_path).read_array()
+        reopened = Dataset.read_file(out_path).io.read_array()
         assert reopened.shape == (7, 7), f"Unexpected shape on reload: {reopened.shape}"
         assert reopened[3, 3] == pytest.approx(
             5.0
@@ -194,7 +194,7 @@ class TestRoughness:
         """
         out_path = str(tmp_path / "roughness_co.tif")
         peak_dem.roughness(path=out_path, creation_options=["COMPRESS=LZW"])
-        reopened = Dataset.read_file(out_path).read_array()
+        reopened = Dataset.read_file(out_path).io.read_array()
         assert reopened.shape == (7, 7), f"Unexpected shape on reload: {reopened.shape}"
 
 
@@ -207,7 +207,7 @@ class TestTPI:
         Test scenario:
             On constant terrain each cell equals its neighbour mean → TPI=0.
         """
-        out = flat_dem.tpi().read_array()
+        out = flat_dem.tpi().io.read_array()
         assert np.allclose(out[1:-1, 1:-1], 0.0), "Flat interior TPI must be 0"
 
     def test_peak_positive_pit_negative(self):
@@ -219,7 +219,7 @@ class TestTPI:
         """
         z = np.zeros((7, 7), dtype=np.float32)
         z[3, 3] = 5.0
-        out = _make_terrain(z).tpi().read_array()
+        out = _make_terrain(z).tpi().io.read_array()
         assert out[3, 3] > 0, f"Peak TPI should be positive, got {out[3, 3]}"
         assert (
             out[2, 2] < 0
@@ -234,7 +234,7 @@ class TestTPI:
         """
         z = np.zeros((7, 7), dtype=np.float32)
         z[3, 3] = 5.0
-        out = _make_terrain(z).tpi().read_array()
+        out = _make_terrain(z).tpi().io.read_array()
         assert out[3, 3] == pytest.approx(
             5.0
         ), f"Peak TPI should be 5.0, got {out[3, 3]}"
@@ -245,7 +245,7 @@ class TestTPI:
         Test scenario:
             DEMProcessing TPI emits float32.
         """
-        assert flat_dem.tpi().read_array().dtype == np.float32
+        assert flat_dem.tpi().io.read_array().dtype == np.float32
 
     def test_path_writes_geotiff(self, flat_dem, tmp_path):
         """Test path= writes a readable GeoTIFF.
@@ -259,7 +259,7 @@ class TestTPI:
         """
         out_path = str(tmp_path / "tpi.tif")
         flat_dem.tpi(path=out_path)
-        assert Dataset.read_file(out_path).read_array().shape == (5, 5)
+        assert Dataset.read_file(out_path).io.read_array().shape == (5, 5)
 
 
 class TestTRI:
@@ -271,7 +271,7 @@ class TestTRI:
         Test scenario:
             No elevation differences → zero ruggedness everywhere.
         """
-        out = flat_dem.tri().read_array()
+        out = flat_dem.tri().io.read_array()
         assert np.allclose(out[1:-1, 1:-1], 0.0), "Flat interior TRI must be 0"
 
     def test_default_is_riley_root_sum_square(self):
@@ -283,7 +283,7 @@ class TestTRI:
         """
         z = np.zeros((7, 7), dtype=np.float32)
         z[3, 3] = 5.0
-        out = _make_terrain(z).tri().read_array()
+        out = _make_terrain(z).tri().io.read_array()
         assert out[3, 3] == pytest.approx(
             np.sqrt(200.0), rel=1e-4
         ), f"Default (Riley) peak TRI should be sqrt(200), got {out[3, 3]}"
@@ -297,7 +297,7 @@ class TestTRI:
         """
         z = np.zeros((7, 7), dtype=np.float32)
         z[3, 3] = 5.0
-        out = _make_terrain(z).tri(algorithm="Wilson").read_array()
+        out = _make_terrain(z).tri(algorithm="Wilson").io.read_array()
         assert out[3, 3] == pytest.approx(
             5.0
         ), f"Wilson peak TRI should be 5.0, got {out[3, 3]}"
@@ -312,8 +312,8 @@ class TestTRI:
         z = np.zeros((7, 7), dtype=np.float32)
         z[3, 3] = 5.0
         terrain = _make_terrain(z)
-        riley = terrain.tri(algorithm="Riley").read_array()[3, 3]
-        wilson = terrain.tri(algorithm="Wilson").read_array()[3, 3]
+        riley = terrain.tri(algorithm="Riley").io.read_array()[3, 3]
+        wilson = terrain.tri(algorithm="Wilson").io.read_array()[3, 3]
         assert riley != pytest.approx(
             wilson
         ), "Riley and Wilson TRI should differ at a peak"
@@ -324,7 +324,7 @@ class TestTRI:
         Test scenario:
             DEMProcessing TRI emits float32.
         """
-        assert flat_dem.tri().read_array().dtype == np.float32
+        assert flat_dem.tri().io.read_array().dtype == np.float32
 
     def test_path_writes_geotiff(self, flat_dem, tmp_path):
         """Test path= writes a readable GeoTIFF.
@@ -338,7 +338,7 @@ class TestTRI:
         """
         out_path = str(tmp_path / "tri.tif")
         flat_dem.tri(path=out_path)
-        assert Dataset.read_file(out_path).read_array().shape == (5, 5)
+        assert Dataset.read_file(out_path).io.read_array().shape == (5, 5)
 
 
 class TestViewshed:
@@ -352,7 +352,7 @@ class TestViewshed:
             surface sees every cell, so the output is all visible_value
             (255 by default).
         """
-        out = flat_dem.viewshed(observer_x=2.5, observer_y=-2.5).read_array()
+        out = flat_dem.viewshed(observer_x=2.5, observer_y=-2.5).io.read_array()
         assert np.unique(out).tolist() == [
             255
         ], f"Flat DEM should be fully visible, got {np.unique(out)}"
@@ -366,7 +366,7 @@ class TestViewshed:
         """
         z = np.zeros((9, 9), dtype=np.float32)
         z[:, 4] = 100.0
-        out = _make_terrain(z).viewshed(observer_x=0.5, observer_y=-0.5).read_array()
+        out = _make_terrain(z).viewshed(observer_x=0.5, observer_y=-0.5).io.read_array()
         assert set(np.unique(out).tolist()) <= {
             0,
             255,
@@ -384,7 +384,7 @@ class TestViewshed:
         """
         out = flat_dem.viewshed(
             observer_x=2.5, observer_y=-2.5, visible_value=1.0, invisible_value=9.0
-        ).read_array()
+        ).io.read_array()
         assert np.unique(out).tolist() == [
             1
         ], f"Custom visible value not applied, got {np.unique(out)}"
@@ -401,7 +401,9 @@ class TestViewshed:
             Each mode string maps to a valid GVM_* constant; on flat
             terrain all return a fully-visible 5x5 raster.
         """
-        out = flat_dem.viewshed(observer_x=2.5, observer_y=-2.5, mode=mode).read_array()
+        out = flat_dem.viewshed(
+            observer_x=2.5, observer_y=-2.5, mode=mode
+        ).io.read_array()
         assert out.shape == (5, 5), f"mode={mode!r} produced shape {out.shape}"
 
     def test_invalid_mode_raises(self, flat_dem):
@@ -422,10 +424,10 @@ class TestViewshed:
             window when max_distance is set, so a small radius yields a
             raster smaller than the full 5x5 DEM.
         """
-        full = flat_dem.viewshed(observer_x=2.5, observer_y=-2.5).read_array()
+        full = flat_dem.viewshed(observer_x=2.5, observer_y=-2.5).io.read_array()
         clipped = flat_dem.viewshed(
             observer_x=2.5, observer_y=-2.5, max_distance=1.0
-        ).read_array()
+        ).io.read_array()
         assert (
             clipped.size < full.size
         ), f"max_distance should shrink output: {clipped.shape} vs {full.shape}"
@@ -442,7 +444,7 @@ class TestViewshed:
         """
         out_path = str(tmp_path / "viewshed.tif")
         flat_dem.viewshed(observer_x=2.5, observer_y=-2.5, path=out_path)
-        assert Dataset.read_file(out_path).read_array().shape == (5, 5)
+        assert Dataset.read_file(out_path).io.read_array().shape == (5, 5)
 
     def test_explicit_creation_options(self, flat_dem, tmp_path):
         """Test viewshed honours caller-supplied creation_options.
@@ -462,4 +464,4 @@ class TestViewshed:
             path=out_path,
             creation_options=["COMPRESS=LZW"],
         )
-        assert Dataset.read_file(out_path).read_array().shape == (5, 5)
+        assert Dataset.read_file(out_path).io.read_array().shape == (5, 5)

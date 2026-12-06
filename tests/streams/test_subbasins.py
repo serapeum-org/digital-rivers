@@ -28,10 +28,10 @@ def test_every_drained_cell_is_labelled():
     z = channel_z()
     dem, fd, sr = _build(z, threshold=1)
     sb = sr.subbasins(fd)
-    arr = sb.read_array()
+    arr = sb.io.read_array()
     # No-data cells are 0; in this fixture the entire surface drains through
     # the streamed chain, so at most a few orphan cells remain unlabelled.
-    sr_mask = sr.read_array().astype(bool)
+    sr_mask = sr.io.read_array().astype(bool)
     # Every stream cell has a sub-basin label.
     assert (arr[sr_mask] > 0).all()
 

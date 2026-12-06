@@ -116,7 +116,7 @@ class TestHydroExtensionPipeline:
             The longest source-to-outlet path must carry order 1 throughout;
             tributary cells carry order >= 2.
         """
-        hack_arr = bundle["hack"].read_array()
+        hack_arr = bundle["hack"].io.read_array()
         main = bundle["main_stem"]
         # Every main-stem cell carries Hack order 1.
         assert (hack_arr[main] == 1).all()
@@ -129,8 +129,8 @@ class TestHydroExtensionPipeline:
             topological index — values must be strictly non-decreasing along
             the trace.
         """
-        topo_arr = bundle["topo"].read_array()
-        sm = bundle["sr"].read_array().astype(bool)
+        topo_arr = bundle["topo"].io.read_array()
+        sm = bundle["sr"].io.read_array().astype(bool)
         # The outlet (max topo index over stream cells) must equal the total
         # number of stream cells, since Kahn numbering hits every stream cell
         # exactly once.
@@ -155,7 +155,7 @@ class TestHydroExtensionPipeline:
             main_stem returns only cells that are stream cells; no spurious
             off-network cells.
         """
-        sm = bundle["sr"].read_array().astype(bool)
+        sm = bundle["sr"].io.read_array().astype(bool)
         main = bundle["main_stem"]
         assert (main & ~sm).sum() == 0
 
@@ -166,8 +166,8 @@ class TestHydroExtensionPipeline:
             After pruning, every removed stream cell had no downstream
             stream consumer at a confluence — internal links survive.
         """
-        sm_before = bundle["sr"].read_array().astype(bool)
-        sm_after = bundle["pruned"].read_array().astype(bool)
+        sm_before = bundle["sr"].io.read_array().astype(bool)
+        sm_after = bundle["pruned"].io.read_array().astype(bool)
         # No cell that wasn't a stream before becomes one after pruning.
         assert (sm_after & ~sm_before).sum() == 0
 
@@ -178,7 +178,7 @@ class TestHydroExtensionPipeline:
             After isobasin partitioning, the catchment (cells with non-zero
             accumulation) is covered by positive basin labels.
         """
-        labels = bundle["isobasins"].read_array()
+        labels = bundle["isobasins"].io.read_array()
         # At least one basin emerged.
         assert int(labels.max()) >= 1
 
@@ -200,7 +200,7 @@ class TestHydroExtensionPipeline:
         Test scenario:
             Lengths are summed step distances ≥ 0 by construction.
         """
-        lengths = bundle["upslope"].read_array()
+        lengths = bundle["upslope"].io.read_array()
         assert (lengths >= 0).all()
 
     def test_euclidean_hand_zero_at_stream_cells(self, bundle):
@@ -210,8 +210,8 @@ class TestHydroExtensionPipeline:
             By definition, every stream cell is its own nearest stream — HAND
             = elev − elev = 0.
         """
-        hand_arr = bundle["euclid_hand"].read_array()
-        sm = bundle["sr"].read_array().astype(bool)
+        hand_arr = bundle["euclid_hand"].io.read_array()
+        sm = bundle["sr"].io.read_array().astype(bool)
         assert (hand_arr[sm] == 0).all()
 
     def test_stochastic_probabilities_in_unit_interval(self, bundle):
@@ -221,7 +221,7 @@ class TestHydroExtensionPipeline:
             Per-cell probability is `count / n_runs`, bounded above by 1 and
             below by 0.
         """
-        prob = bundle["stoch"].read_array()
+        prob = bundle["stoch"].io.read_array()
         valid = prob != float(bundle["stoch"].no_data_value[0])
         assert (prob[valid] >= 0).all()
         assert (prob[valid] <= 1).all()
@@ -235,7 +235,7 @@ class TestHydroExtensionPipeline:
         """
         dem_shape = bundle["dem"].values.shape
         for key in ("twi", "spi", "sti"):
-            arr = bundle[key].read_array()
+            arr = bundle[key].io.read_array()
             assert arr.shape == dem_shape, f"{key} shape {arr.shape}"
             assert arr.dtype == np.float32, f"{key} dtype {arr.dtype}"
 
@@ -246,8 +246,8 @@ class TestHydroExtensionPipeline:
             On the synthetic chain, downstream cells (higher accumulation)
             carry larger SPI than upstream cells at the same slope.
         """
-        spi = bundle["spi"].read_array()
-        sm = bundle["sr"].read_array().astype(bool)
+        spi = bundle["spi"].io.read_array()
+        sm = bundle["sr"].io.read_array().astype(bool)
         no_val = float(bundle["spi"].no_data_value[0])
         finite_stream_spi = spi[sm & (spi != no_val) & np.isfinite(spi)]
         # Stream cells have varying accumulation; the max must exceed the min.

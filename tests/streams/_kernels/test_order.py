@@ -402,9 +402,9 @@ class TestStreamRasterOrder:
         )
         dem, fd, sr = _build_pipeline(z, threshold=1)
         ordered = sr.order(method="shreve", flow_direction=fd)
-        ord_arr = ordered.read_array()
+        ord_arr = ordered.io.read_array()
         # Find the outlet cell (largest accumulation; minimum elevation).
-        sr_mask = sr.read_array().astype(bool)
+        sr_mask = sr.io.read_array().astype(bool)
         if not sr_mask.any():
             pytest.skip("test fixture produced no stream cells at threshold=1")
         # Outlet's Shreve magnitude should be at least the number of heads in the
@@ -424,9 +424,9 @@ class TestStreamRasterOrder:
         dem, fd, sr = _build_pipeline(z, threshold=1)
         ordered = sr.order(method="topological", flow_direction=fd)
         assert type(ordered) is StreamRaster
-        arr = ordered.read_array()
+        arr = ordered.io.read_array()
         # All stream cells have distinct indices ≥ 1.
-        sm = sr.read_array().astype(bool)
+        sm = sr.io.read_array().astype(bool)
         values = sorted(int(v) for v in arr[sm].tolist())
         assert values[0] == 1
         assert len(values) == len(set(values)), "Indices must be unique"
@@ -437,7 +437,7 @@ class TestStreamRasterOrder:
         ordered = sr.order(method="hack", flow_direction=fd)
         assert type(ordered) is StreamRaster
         # Single horizontal chain → entire chain is the main stem (order 1).
-        assert (ordered.read_array()[sr.read_array().astype(bool)] == 1).all()
+        assert (ordered.io.read_array()[sr.io.read_array().astype(bool)] == 1).all()
 
     def test_invalid_method_raises(self):
         z = np.array([[9, 9, 9], [9, 5, 9], [9, 9, 9]], dtype=np.float32)

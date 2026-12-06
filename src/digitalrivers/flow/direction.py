@@ -192,7 +192,7 @@ class FlowDirection(UpscaleMixin, PfafstetterMixin, Dataset):
                 ... )
                 >>> wrapped = FlowDirection.from_dataset(plain, routing="d8")
                 >>> plain_again = wrapped.to_dataset()
-                >>> plain_again.read_array().tolist()
+                >>> plain_again.io.read_array().tolist()
                 [[1.0, 2.0], [3.0, 4.0]]
                 >>> wrapped.to_dataset().access == wrapped.access
                 True
@@ -352,10 +352,10 @@ class FlowDirection(UpscaleMixin, PfafstetterMixin, Dataset):
 
         from digitalrivers.flow.accumulation import Accumulation
 
-        fd_arr = self.read_array()
+        fd_arr = self.io.read_array()
         valid_mask = self._valid_mask_from_array(fd_arr)
         if weights is not None:
-            w_arr = weights.read_array()
+            w_arr = weights.io.read_array()
             if w_arr.shape != valid_mask.shape:
                 raise ValueError(
                     f"weights shape {w_arr.shape} does not match flow_direction "
@@ -424,7 +424,7 @@ class FlowDirection(UpscaleMixin, PfafstetterMixin, Dataset):
                 f"upslope_flowpath_length supports single-direction routing "
                 f"only; got {self.routing!r}"
             )
-        fdir = self.read_array().astype(np.int32, copy=False)
+        fdir = self.io.read_array().astype(np.int32, copy=False)
         lengths = kahn_max_upslope_length(fdir, float(abs(self.geotransform[1])))
         return Dataset.from_array(
             lengths.astype(np.float32),
@@ -476,9 +476,9 @@ class FlowDirection(UpscaleMixin, PfafstetterMixin, Dataset):
                 f"target_area_km2 must be positive; got {target_area_km2!r}"
             )
 
-        sm = streams.read_array().astype(bool, copy=False)
-        acc_arr = accumulation.read_array().astype(np.int64, copy=False)
-        fdir = self.read_array().astype(np.int32, copy=False)
+        sm = streams.io.read_array().astype(bool, copy=False)
+        acc_arr = accumulation.io.read_array().astype(np.int64, copy=False)
+        fdir = self.io.read_array().astype(np.int32, copy=False)
         if sm.shape != fdir.shape or acc_arr.shape != fdir.shape:
             raise ValueError(
                 f"shape mismatch: fdir={fdir.shape}, streams={sm.shape}, "
@@ -607,7 +607,7 @@ class FlowDirection(UpscaleMixin, PfafstetterMixin, Dataset):
                 f"got {merge_small!r}"
             )
 
-        fdir = self.read_array().astype(np.int32, copy=False)
+        fdir = self.io.read_array().astype(np.int32, copy=False)
         rows, cols = fdir.shape
         gt = self.geotransform
         x0, dx, _, y0, _, dy = gt
@@ -758,7 +758,7 @@ class FlowDirection(UpscaleMixin, PfafstetterMixin, Dataset):
         ):
             pour_points = pour_points.to_crs(target_epsg)
 
-        fdir = self.read_array().astype(np.int32, copy=False)
+        fdir = self.io.read_array().astype(np.int32, copy=False)
         rows, cols = fdir.shape
         gt = self.geotransform
         x0, dx, _, y0, _, dy = gt

@@ -29,7 +29,7 @@ class TestTWI:
         z = channel_z()
         dem, fd, acc = _build_pipeline(z)
         out = dem.twi(acc)
-        arr = out.read_array()
+        arr = out.io.read_array()
         assert arr.dtype == np.float32
         assert arr.shape == z.shape
 
@@ -43,7 +43,7 @@ class TestTWI:
         z = channel_z()
         dem, fd, acc = _build_pipeline(z)
         out = dem.twi(acc)
-        arr = out.read_array()
+        arr = out.io.read_array()
         # TWI at the downstream end exceeds TWI at the upstream end on the
         # chain at row 1.
         chain_twi = arr[1, 1:6]
@@ -66,7 +66,7 @@ class TestSPI:
         z = channel_z()
         dem, fd, acc = _build_pipeline(z)
         out = dem.spi(acc)
-        arr = out.read_array()
+        arr = out.io.read_array()
         assert arr.dtype == np.float32
         assert arr.shape == z.shape
 
@@ -80,7 +80,7 @@ class TestSPI:
         z = channel_z()
         dem, fd, acc = _build_pipeline(z)
         out = dem.spi(acc)
-        arr = out.read_array()
+        arr = out.io.read_array()
         finite = arr[(arr != -9999.0) & np.isfinite(arr)]
         assert (finite >= 0).all()
 
@@ -98,7 +98,7 @@ class TestSTI:
         z = channel_z()
         dem, fd, acc = _build_pipeline(z)
         out = dem.sti(acc)
-        arr = out.read_array()
+        arr = out.io.read_array()
         assert arr.dtype == np.float32
         assert arr.shape == z.shape
 
@@ -112,7 +112,7 @@ class TestSTI:
         z = channel_z()
         dem, fd, acc = _build_pipeline(z)
         out = dem.sti(acc)
-        arr = out.read_array()
+        arr = out.io.read_array()
         finite = arr[(arr != -9999.0) & np.isfinite(arr)]
         assert (finite >= 0).all()
 

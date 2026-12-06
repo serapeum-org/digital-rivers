@@ -72,7 +72,7 @@ class TestDaskFill:
             )
             try:
                 np.testing.assert_array_equal(
-                    np.asarray(out.read_array()).astype(np.float32), base
+                    np.asarray(out.io.read_array()).astype(np.float32), base
                 )
             finally:
                 dem.close()
@@ -114,7 +114,7 @@ class TestDaskAccumulation:
             )
             try:
                 np.testing.assert_allclose(
-                    np.asarray(out.read_array()).astype(np.float64), base
+                    np.asarray(out.io.read_array()).astype(np.float64), base
                 )
             finally:
                 fdds.close()

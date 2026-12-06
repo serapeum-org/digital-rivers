@@ -46,7 +46,7 @@ class TestHillShade:
         )
         assert hill_shade.shape == dataset.shape
         assert hill_shade.dtype == ["uint8"]
-        arr2 = hill_shade.read_array()
+        arr2 = hill_shade.io.read_array()
         assert arr2.dtype == np.uint8
 
     def test_list_parameters(self):
@@ -67,7 +67,7 @@ class TestHillShade:
         )
         assert hill_shade.shape == dataset.shape
         assert hill_shade.dtype == ["uint8"]
-        arr2 = hill_shade.read_array()
+        arr2 = hill_shade.io.read_array()
         assert arr2.dtype == np.uint8
 
     def test_multi_directional(self):
@@ -89,7 +89,7 @@ class TestHillShade:
         )
         assert hill_shade.shape == dataset.shape
         assert hill_shade.dtype == ["uint8"]
-        arr2 = hill_shade.read_array()
+        arr2 = hill_shade.io.read_array()
         assert arr2.dtype == np.uint8
 
     def test_combined(self):
@@ -111,7 +111,7 @@ class TestHillShade:
         )
         assert hill_shade.shape == dataset.shape
         assert hill_shade.dtype == ["uint8"]
-        arr2 = hill_shade.read_array()
+        arr2 = hill_shade.io.read_array()
         assert arr2.dtype == np.uint8
 
     def test_igor(self):
@@ -133,7 +133,7 @@ class TestHillShade:
         )
         assert hill_shade.shape == dataset.shape
         assert hill_shade.dtype == ["uint8"]
-        arr2 = hill_shade.read_array()
+        arr2 = hill_shade.io.read_array()
         assert arr2.dtype == np.uint8
 
     def test_mismatched_list_lengths_raises(self):
@@ -174,10 +174,10 @@ class TestHillShade:
         assert (
             weighted.shape == dem.shape
         ), f"Shape changed: {weighted.shape} vs {dem.shape}"
-        weighted_arr = weighted.read_array()
+        weighted_arr = weighted.io.read_array()
         assert weighted_arr.dtype == np.uint8, "Blended hill shade must be uint8"
         assert not np.array_equal(
-            weighted_arr, uniform.read_array()
+            weighted_arr, uniform.io.read_array()
         ), "weights=[3, 1] must produce a different blend than uniform [1, 1]"
 
     def test_path_writes_geotiff(self, tmp_path):
@@ -203,7 +203,7 @@ class TestHillShade:
         dem = _terrain(rng.integers(0, 15, size=(20, 20)))
         out = dem.hill_shade(azimuth=315, altitude=45, multi_directional=False)
         assert out.shape == dem.shape, f"Shape changed: {out.shape} vs {dem.shape}"
-        assert out.read_array().dtype == np.uint8, "Hill shade must be uint8"
+        assert out.io.read_array().dtype == np.uint8, "Hill shade must be uint8"
 
     def test_multi_directional_non_bool_raises(self):
         """Test multi_directional must be a boolean.
@@ -225,7 +225,7 @@ class TestHillShade:
         """
         dem = _terrain(rng.integers(0, 15, size=(20, 20)))
         out = dem.hill_shade(azimuth=315, altitude=45, igor=False)
-        assert out.read_array().dtype == np.uint8, "Hill shade must be uint8"
+        assert out.io.read_array().dtype == np.uint8, "Hill shade must be uint8"
 
     def test_igor_non_bool_raises(self):
         """Test igor must be a boolean.
@@ -253,7 +253,7 @@ class TestSlope:
         assert slope.shape == dataset.shape
         assert slope.dtype == ["float32"]
         assert slope.no_data_value == (-9999.0,)
-        arr2 = slope.read_array()
+        arr2 = slope.io.read_array()
         vals = arr2[~np.isclose(arr2, -9999.0)]
         assert vals.max() <= 90
         assert vals.min() >= 0
@@ -268,8 +268,8 @@ class TestSlope:
         """
         ramp = (np.arange(100).reshape(10, 10) * 5).astype(np.float32)
         dem = _terrain(ramp, cell_size=1.0, epsg=32636)
-        deg = dem.slope(slope_format="degree").read_array()
-        pct = dem.slope(slope_format="percent").read_array()
+        deg = dem.slope(slope_format="degree").io.read_array()
+        pct = dem.slope(slope_format="percent").io.read_array()
         deg_vals = deg[~np.isclose(deg, -9999.0)]
         pct_vals = pct[~np.isclose(pct, -9999.0)]
         assert (
@@ -339,7 +339,7 @@ class TestAspect:
         assert aspect.shape == dataset.shape
         assert aspect.dtype == ["float32"]
         assert aspect.no_data_value == (-9999.0,)
-        arr2 = aspect.read_array()
+        arr2 = aspect.io.read_array()
         vals = arr2[~np.isclose(arr2, -9999.0)]
         assert vals.max() <= 360
         assert vals.min() >= 0
@@ -353,7 +353,7 @@ class TestAspect:
             than the no-data sentinel.
         """
         dem = _terrain(np.full((10, 10), 5.0, dtype=np.float32))
-        out = dem.aspect(zero_flat_surface=True).read_array()
+        out = dem.aspect(zero_flat_surface=True).io.read_array()
         interior = out[1:-1, 1:-1]
         assert np.allclose(
             interior, 0.0
@@ -418,7 +418,7 @@ class TestTerrainInit:
             no_data_value=-9999.0,
         )
         path = tmp_path / "dem.tif"
-        ds.to_file(str(path))
+        ds.io.to_file(str(path))
         terrain = Terrain.read_file(str(path))
         assert isinstance(terrain, Terrain), f"Expected Terrain, got {type(terrain)}"
         assert terrain.shape[-2:] == (4, 4), f"Unexpected shape {terrain.shape}"
@@ -446,12 +446,12 @@ class TestColorRelief:
         dem = _terrain(rng.integers(0, 15, size=(10, 10)))
         out = dem.color_relief(band=0, color_table=table)
         assert out.band_count == 4, f"Expected 4 bands, got {out.band_count}"
-        assert out.band_color == {
+        assert out.bands.band_color == {
             0: "red",
             1: "green",
             2: "blue",
             3: "alpha",
-        }, f"Unexpected band_color: {out.band_color}"
+        }, f"Unexpected band_color: {out.bands.band_color}"
         assert (
             out.shape[-2:] == dem.shape[-2:]
         ), f"Grid changed: {out.shape} vs {dem.shape}"
@@ -495,7 +495,12 @@ class TestColorRelief:
         )
         color_relief = dataset.color_relief(band=0, color_table=color_df)
         assert color_relief.band_count == 4
-        assert color_relief.band_color == {0: "red", 1: "green", 2: "blue", 3: "alpha"}
+        assert color_relief.bands.band_color == {
+            0: "red",
+            1: "green",
+            2: "blue",
+            3: "alpha",
+        }
         df = color_relief.stats()
         assert all((0 < df["min"]) & (df["min"] <= 255))
         assert all((0 < df["max"]) & (df["max"] <= 255))

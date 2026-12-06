@@ -77,7 +77,7 @@ class TestStreamRasterPruneShort:
         fd = _fd_from_array(fdir)
         # Each headwater link spans one diagonal step = sqrt(2) ≈ 1.414.
         out = sr.prune_short(fd, min_length_m=2.0)
-        out_arr = out.read_array().astype(bool)
+        out_arr = out.io.read_array().astype(bool)
         # Both heads pruned (each is one diagonal step from confluence).
         assert not out_arr[0, 0]
         assert not out_arr[0, 2]
@@ -103,7 +103,7 @@ class TestStreamRasterPruneShort:
         sr = _stream_raster_from_mask(sm)
         fd = _fd_from_array(fdir)
         out = sr.prune_short(fd, min_length_m=0.5)
-        out_arr = out.read_array().astype(bool)
+        out_arr = out.io.read_array().astype(bool)
         assert (out_arr == sm).all(), "Nothing should be pruned"
 
     def test_internal_links_never_pruned(self):
@@ -142,7 +142,7 @@ class TestStreamRasterPruneShort:
         sr = _stream_raster_from_mask(sm)
         fd = _fd_from_array(fdir)
         out = sr.prune_short(fd, min_length_m=0.5)
-        out_arr = out.read_array().astype(bool)
+        out_arr = out.io.read_array().astype(bool)
         # Internal trunk cells (2, 2) and (3, 2) must survive regardless.
         assert out_arr[2, 2]
         assert out_arr[3, 2]

@@ -71,7 +71,7 @@ def test_dinf_accumulation_monotonic_on_planar_tilt():
     dem = _make_dem(z)
     fd = dem.flow_direction(method="dinf")
     acc = fd.accumulate()
-    arr = acc.read_array()
+    arr = acc.io.read_array()
     # Drop boundary rows + cols where D∞ facets fall off-grid.
     interior = arr[1:-1, 1:-1]
     diffs = np.diff(interior, axis=1)
@@ -86,7 +86,7 @@ def test_dinf_accumulation_total_mass_bounded_by_cell_count():
     dem = _make_dem(z)
     fd = dem.flow_direction(method="dinf")
     acc = fd.accumulate()
-    arr = acc.read_array()
+    arr = acc.io.read_array()
     # Every cell has weight 1, so the most any cell can accumulate is N-1.
     assert float(arr.max()) <= rows * cols
 
@@ -108,7 +108,7 @@ def test_mfd_holmgren_high_exponent_concentrates_on_steepest():
     )
     dem = _make_dem(z)
     fd_high = dem.flow_direction(method="mfd_holmgren", exponent=8.0)
-    fractions = fd_high.read_array()
+    fractions = fd_high.io.read_array()
     # Each interior cell's 8 fractions should max ≈ 1.0 (one direction dominates).
     interior = fractions[:, 1, 1:-1]
     if interior.size:
@@ -126,7 +126,7 @@ def test_rho8_reproducibility_fixed_seed():
     dem = _make_dem(z)
     fd_a = dem.flow_direction(method="rho8", seed=42)
     fd_b = dem.flow_direction(method="rho8", seed=42)
-    np.testing.assert_array_equal(fd_a.read_array(), fd_b.read_array())
+    np.testing.assert_array_equal(fd_a.io.read_array(), fd_b.io.read_array())
 
 
 def test_rho8_different_seeds_can_diverge():
@@ -137,7 +137,7 @@ def test_rho8_different_seeds_can_diverge():
     )  # symmetric → ties
     dem = _make_dem(z)
     seen = {
-        tuple(dem.flow_direction(method="rho8", seed=s).read_array().ravel())
+        tuple(dem.flow_direction(method="rho8", seed=s).io.read_array().ravel())
         for s in (0, 1, 7, 13, 99, 100, 101, 102)
     }
     # At least two distinct outputs across the eight seeds, given the ties.
@@ -155,7 +155,7 @@ def test_streams_km2_threshold_equivalent_to_cells_for_unit_cells():
     acc = fd.accumulate()
     sr_cells = acc.streams(threshold=4, units="cells")
     sr_m2 = acc.streams(threshold=4, units="m2")  # 1 m cells → 1 m² each
-    np.testing.assert_array_equal(sr_cells.read_array(), sr_m2.read_array())
+    np.testing.assert_array_equal(sr_cells.io.read_array(), sr_m2.io.read_array())
 
 
 def test_streams_km2_threshold_converts_to_cells():
@@ -166,7 +166,7 @@ def test_streams_km2_threshold_converts_to_cells():
     acc = fd.accumulate()
     sr_km2 = acc.streams(threshold=1e-6, units="km2")  # 1 m² = 1e-6 km²
     sr_cells = acc.streams(threshold=1, units="cells")
-    np.testing.assert_array_equal(sr_km2.read_array(), sr_cells.read_array())
+    np.testing.assert_array_equal(sr_km2.io.read_array(), sr_cells.io.read_array())
 
 
 def test_streams_invalid_units_rejected():
@@ -221,10 +221,10 @@ def test_streams_envelope_excludes_outside_dem_cells():
     dem = _make_dem(z)
     fd = dem.flow_direction(method="d8")
     acc = fd.accumulate()
-    sr_all = acc.streams(threshold=1).read_array()
+    sr_all = acc.streams(threshold=1).io.read_array()
     sr_empty = acc.streams(
         threshold=1, envelope=np.zeros_like(sr_all, dtype=bool)
-    ).read_array()
+    ).io.read_array()
     assert int(sr_all.sum()) > 0
     assert int(sr_empty.sum()) == 0
 

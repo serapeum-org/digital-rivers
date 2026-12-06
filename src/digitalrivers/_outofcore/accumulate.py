@@ -109,7 +109,7 @@ def flow_accumulation_tiled(
     dr = _DIR_DR_I32
     dc = _DIR_DC_I32
 
-    out = Dataset.create_empty(
+    out = Dataset.create(
         rows,
         cols,
         geo_ref=GeoReference(geo=fdir.geotransform, epsg=fdir.epsg),

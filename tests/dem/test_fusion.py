@@ -22,7 +22,7 @@ def test_max_blend_picks_higher_per_cell():
     bathy = _make_ds(np.array([[-3.0, -5.0], [-4.0, -6.0]]))
     fused = topobathy_fusion(topo, bathy, blend="max")
     expected = np.array([[5.0, -1.0], [3.0, -2.0]], dtype=np.float32)
-    np.testing.assert_allclose(fused.read_array(), expected, atol=1e-3)
+    np.testing.assert_allclose(fused.io.read_array(), expected, atol=1e-3)
 
 
 def test_min_blend_picks_lower_per_cell():
@@ -31,7 +31,7 @@ def test_min_blend_picks_lower_per_cell():
     bathy = _make_ds(np.array([[-3.0, -5.0], [-4.0, -6.0]]))
     fused = topobathy_fusion(topo, bathy, blend="min")
     expected = np.array([[-3.0, -5.0], [-4.0, -6.0]], dtype=np.float32)
-    np.testing.assert_allclose(fused.read_array(), expected, atol=1e-3)
+    np.testing.assert_allclose(fused.io.read_array(), expected, atol=1e-3)
 
 
 def test_topo_above_branch():
@@ -45,7 +45,7 @@ def test_topo_above_branch():
         shoreline_elev=0.0,
     )
     # Cell 0: topo=5 >= 0 → topo wins (5). Cell 1: topo=-1 < 0 → bathy (-5).
-    np.testing.assert_allclose(fused.read_array()[0], [5.0, -5.0], atol=1e-3)
+    np.testing.assert_allclose(fused.io.read_array()[0], [5.0, -5.0], atol=1e-3)
 
 
 def test_invalid_blend_rejected():
@@ -59,6 +59,6 @@ def test_min_blend_nan_picks_other_operand():
     topo = _make_ds(np.array([[np.nan, 5.0]]))
     bathy = _make_ds(np.array([[-3.0, np.nan]]))
     fused = topobathy_fusion(topo, bathy, blend="min")
-    arr = fused.read_array()
+    arr = fused.io.read_array()
     assert float(arr[0, 0]) == pytest.approx(-3.0)
     assert float(arr[0, 1]) == pytest.approx(5.0)

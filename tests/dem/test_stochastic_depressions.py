@@ -24,7 +24,7 @@ class TestStochasticDepressions:
         z[2, 2] = 0.0
         dem = _make_dem(z)
         prob = dem.stochastic_depressions(sigma=0.0, n_runs=3, seed=42)
-        arr = prob.read_array()
+        arr = prob.io.read_array()
         # The depression cell has probability 1.0; surrounding cells are 0.0.
         assert arr[2, 2] == pytest.approx(1.0)
         # All non-sink cells should remain 0.0.
@@ -47,7 +47,7 @@ class TestStochasticDepressions:
         )
         dem = _make_dem(z)
         prob = dem.stochastic_depressions(sigma=0.5, n_runs=10, seed=7)
-        arr = prob.read_array()
+        arr = prob.io.read_array()
         assert (arr >= 0.0).all()
         assert (arr <= 1.0).all()
 
@@ -67,8 +67,8 @@ class TestStochasticDepressions:
             dtype=np.float32,
         )
         dem = _make_dem(z)
-        a = dem.stochastic_depressions(sigma=0.3, n_runs=5, seed=123).read_array()
-        b = dem.stochastic_depressions(sigma=0.3, n_runs=5, seed=123).read_array()
+        a = dem.stochastic_depressions(sigma=0.3, n_runs=5, seed=123).io.read_array()
+        b = dem.stochastic_depressions(sigma=0.3, n_runs=5, seed=123).io.read_array()
         np.testing.assert_array_equal(a, b)
 
     def test_dtype_is_float32(self):
@@ -88,7 +88,7 @@ class TestStochasticDepressions:
         )
         dem = _make_dem(z)
         prob = dem.stochastic_depressions(sigma=0.1, n_runs=3, seed=1)
-        assert prob.read_array().dtype == np.float32
+        assert prob.io.read_array().dtype == np.float32
 
     def test_negative_sigma_raises(self):
         """Test sigma < 0 raises ValueError.
@@ -132,7 +132,7 @@ class TestStochasticDepressions:
         start = time.perf_counter()
         out = dem.stochastic_depressions(sigma=1.0, n_runs=50, seed=0)
         elapsed = time.perf_counter() - start
-        assert out.read_array().shape == z.shape
+        assert out.io.read_array().shape == z.shape
         assert (
             elapsed < 5.0
         ), f"50-run Monte-Carlo took {elapsed:.2f}s — perf regression?"

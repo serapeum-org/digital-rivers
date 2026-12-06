@@ -124,7 +124,7 @@ class TestLidarPipeline:
             epsg=3857,
             idw_k=4,
         )
-        arr = ds.read_array()
+        arr = ds.io.read_array()
         assert arr.shape == (10, 10)
 
     def test_detect_trees_finds_at_least_one_peak(self, synthetic_cloud):
@@ -226,7 +226,7 @@ class TestLidarPipeline:
             aggregate="idw",
             epsg=3857,
             idw_k=6,
-        ).read_array()
+        ).io.read_array()
         tin = grid_lidar_points(
             ground_only.x,
             ground_only.y,
@@ -235,7 +235,7 @@ class TestLidarPipeline:
             bounds=(0.0, 0.0, 10.0, 10.0),
             aggregate="tin",
             epsg=3857,
-        ).read_array()
+        ).io.read_array()
         # The interior 6×6 block (away from the convex-hull edge) must
         # match closely: both methods should return ~0.0 (ground level).
         no_val = -9999.0
