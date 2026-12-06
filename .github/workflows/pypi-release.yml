@@ -32,12 +32,17 @@ jobs:
       contents: read
       # Needed by download-artifact to fetch the release-ref artifact from the github-release run (cross-run).
       actions: read
-    # Run on a manual dispatch, or automatically once github-release succeeds. The fork guard keeps a
-    # workflow_run that originated outside this repository from reaching this chain at all.
+    # Run on a manual dispatch, or automatically once github-release succeeds. The guard keeps a
+    # workflow_run that originated outside this repository from reaching this chain at all. It is stated
+    # two ways on purpose: `fork == false` is the form Digital-Earth uses and the one that reads as the
+    # intent, and the `full_name == github.repository` identity check is the form static analysis
+    # recognises (SonarCloud githubactions:S7631). They agree -- a run whose head repository IS this
+    # repository is not a fork of it -- so neither weakens the other.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_repository.fork == false)
+       github.event.workflow_run.head_repository.fork == false &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     outputs:
       # Forwarded so `publish` can skip cleanly when a draft release withheld the token. A job-level `if:`
       # cannot read another job's step outputs directly, hence the job output.
