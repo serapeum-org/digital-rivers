@@ -153,21 +153,53 @@ jobs:
           name: wheel
           path: dist/
 
-      - name: Install the wheel
+      - name: Install a pinned resolver
+        # uv does the resolving; pip does the installing. Splitting the two is what lets the resolution
+        # stay unpinned (the point of this job) while everything actually installed is version-locked and
+        # checksum-verified -- SonarCloud githubactions:S8544. Same approach, and same reasoning, as the
+        # PyPI-resolution job in this org's Digital-Earth repo.
         shell: bash
-        # Nothing but the wheel: the point is to prove `[project.dependencies]` is complete. scipy comes
-        # in through pyramids-core and pyogrio through geopandas, so neither is named here -- if either
-        # stops arriving transitively, this job is where it shows up.
-        #
-        # --only-binary=:all: installs from wheels only, so pip never runs a dependency's setup script
-        # on the runner (SonarCloud githubactions:S8541; the same flag is used in this org's other
-        # PyPI-path jobs). It costs nothing here -- every dependency in this graph publishes wheels for
-        # all four interpreters, and this job is the thing that would tell us if that stopped being
-        # true. The resolved versions are deliberately NOT pinned (S8544): resolving
-        # `[project.dependencies]` fresh from PyPI, exactly as a user does, is the point of this job.
-        # A block scalar: the value holds `: ` (in `=:all: dist`), which a plain YAML scalar cannot.
         run: |
-          pip install --only-binary=:all: dist/*.whl
+          pip install --only-binary :all: "uv==0.13.13"
+
+      - name: Resolve the runtime dependencies against PyPI
+        # The unpinned resolution this job exists for, kept separate from the install: uv resolves
+        # `[project.dependencies]` against PyPI as it stands right now, for this leg's OS and interpreter,
+        # and writes the result as an exact, hash-pinned requirements file. The resolution is still free
+        # to drift -- that is what catches an upstream move, a dropped wheel, or a dependency that the
+        # pixi env satisfies and `[project.dependencies]` does not declare -- while what gets installed
+        # below is locked. Extras are deliberately not resolved: this is the bare `pip install
+        # digital-rivers` path.
+        shell: bash
+        run: |
+          uv pip compile pyproject.toml --generate-hashes --output-file resolved-requirements.txt
+          echo "resolved $(grep -c 'sha256:' resolved-requirements.txt) hashes"
+
+      - name: Install the resolved dependencies
+        # --require-hashes checksum-verifies every download against the file resolved above, and
+        # --only-binary :all: keeps a source distribution's setup script from running on the runner
+        # (githubactions:S8541). scipy arrives here via pyramids-core and pyogrio via geopandas, so
+        # neither is named anywhere -- if either stops arriving transitively, the resolve step above is
+        # what reports it.
+        shell: bash
+        run: |
+          pip install --require-hashes --only-binary :all: -r resolved-requirements.txt
+
+      - name: Install the wheel itself
+        # Hashed and installed through a requirements file, the same way the dependency set above is:
+        # this step resolves nothing, reaches no index, and verifies the artifact it installs. --no-deps
+        # is safe because the previous step already installed the full resolved set; if the wheel needed
+        # something that set does not contain, the import check below is what fails.
+        shell: bash
+        run: |
+          python -c "
+          import hashlib, pathlib
+          wheel = next(pathlib.Path('dist').glob('*.whl')).resolve()
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          pathlib.Path('project-requirements.txt').write_text(f'{wheel.as_uri()} --hash=sha256:{digest}')
+          "
+          cat project-requirements.txt
+          pip install --no-deps --no-index --only-binary :all: --require-hashes -r project-requirements.txt
 
       - name: Verify package import and version
         # __version__ is derived from installed metadata, so a successful install must report the real
@@ -188,8 +220,9 @@ jobs:
         # unpinned resolve would let a pytest release change the outcome of a release gate (SonarCloud
         # githubactions:S8544 / S8541). These are the versions the suite was verified against; bump
         # them deliberately.
+        shell: bash
         run: |
-          pip install --only-binary=:all: "pytest==9.2.0" "pytest-mock==3.17.0" "pytest-env==1.9.0"
+          pip install --only-binary :all: "pytest==9.2.0" "pytest-mock==3.17.0" "pytest-env==1.9.0"
 
       - name: Run test suite against the installed wheel
         shell: bash
