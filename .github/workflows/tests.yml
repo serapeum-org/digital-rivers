@@ -34,11 +34,14 @@ jobs:
           environments: ${{ matrix.environment }}
           activate-environment: ${{ matrix.environment }}
           cache: true
-          # pixi.lock is lock-file format v7, which pixi 0.65 (the version the
-          # action pinned before it exposed this input) refuses to read. Pin the
-          # same pixi that writes the lock so CI and local stay in lockstep —
-          # bump both together when the lock format moves again.
-          version: v0.73.0
+          # Pin the same pixi that writes pixi.lock, so CI and local stay in
+          # lockstep. The format version is not enough on its own: 0.73 and 0.84
+          # both write format v7, but 0.84 spells a virtual package `__unix=0`
+          # where 0.73 wrote `__unix=0=0`, and names a solve group after its
+          # platform rather than `p1`. A lock from the newer writer fails to
+          # parse on the older reader, and the whole matrix dies in setup.
+          # Bump this together with whatever pixi re-locks the file.
+          version: v0.84.2
 
       - name: Run main tests
         run: |
