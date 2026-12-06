@@ -3020,7 +3020,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-218" name="__codelineno-0-218"></a><span class="sd">                ... )</span>
 <a id="__codelineno-0-219" name="__codelineno-0-219"></a><span class="sd">                &gt;&gt;&gt; wrapped = Accumulation.from_dataset(plain, routing="d8")</span>
 <a id="__codelineno-0-220" name="__codelineno-0-220"></a><span class="sd">                &gt;&gt;&gt; plain_again = wrapped.to_dataset()</span>
-<a id="__codelineno-0-221" name="__codelineno-0-221"></a><span class="sd">                &gt;&gt;&gt; plain_again.read_array().tolist()</span>
+<a id="__codelineno-0-221" name="__codelineno-0-221"></a><span class="sd">                &gt;&gt;&gt; plain_again.io.read_array().tolist()</span>
 <a id="__codelineno-0-222" name="__codelineno-0-222"></a><span class="sd">                [[1.0, 2.0], [3.0, 4.0]]</span>
 <a id="__codelineno-0-223" name="__codelineno-0-223"></a><span class="sd">                &gt;&gt;&gt; wrapped.to_dataset().access == wrapped.access</span>
 <a id="__codelineno-0-224" name="__codelineno-0-224"></a><span class="sd">                True</span>
@@ -3165,7 +3165,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-363" name="__codelineno-0-363"></a><span class="sd">                ... )</span>
 <a id="__codelineno-0-364" name="__codelineno-0-364"></a><span class="sd">                &gt;&gt;&gt; dem = DEM(ds.raster)</span>
 <a id="__codelineno-0-365" name="__codelineno-0-365"></a><span class="sd">                &gt;&gt;&gt; sr = dem.flow_direction(method="d8").accumulate().streams(threshold=1)</span>
-<a id="__codelineno-0-366" name="__codelineno-0-366"></a><span class="sd">                &gt;&gt;&gt; int(sr.read_array().sum()) &gt;= 1</span>
+<a id="__codelineno-0-366" name="__codelineno-0-366"></a><span class="sd">                &gt;&gt;&gt; int(sr.io.read_array().sum()) &gt;= 1</span>
 <a id="__codelineno-0-367" name="__codelineno-0-367"></a><span class="sd">                True</span>
 <a id="__codelineno-0-368" name="__codelineno-0-368"></a>
 <a id="__codelineno-0-369" name="__codelineno-0-369"></a><span class="sd">            - Apply an envelope mask to exclude the first row from the result:</span>
@@ -3187,10 +3187,10 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-385" name="__codelineno-0-385"></a><span class="sd">                ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-386" name="__codelineno-0-386"></a><span class="sd">                ... )</span>
 <a id="__codelineno-0-387" name="__codelineno-0-387"></a><span class="sd">                &gt;&gt;&gt; acc = DEM(ds.raster).flow_direction(method="d8").accumulate()</span>
-<a id="__codelineno-0-388" name="__codelineno-0-388"></a><span class="sd">                &gt;&gt;&gt; env = np.ones(acc.read_array().shape, dtype=bool)</span>
+<a id="__codelineno-0-388" name="__codelineno-0-388"></a><span class="sd">                &gt;&gt;&gt; env = np.ones(acc.io.read_array().shape, dtype=bool)</span>
 <a id="__codelineno-0-389" name="__codelineno-0-389"></a><span class="sd">                &gt;&gt;&gt; env[0, :] = False</span>
 <a id="__codelineno-0-390" name="__codelineno-0-390"></a><span class="sd">                &gt;&gt;&gt; sr = acc.streams(threshold=1, envelope=env)</span>
-<a id="__codelineno-0-391" name="__codelineno-0-391"></a><span class="sd">                &gt;&gt;&gt; int(sr.read_array()[0, :].sum())</span>
+<a id="__codelineno-0-391" name="__codelineno-0-391"></a><span class="sd">                &gt;&gt;&gt; int(sr.io.read_array()[0, :].sum())</span>
 <a id="__codelineno-0-392" name="__codelineno-0-392"></a><span class="sd">                0</span>
 <a id="__codelineno-0-393" name="__codelineno-0-393"></a><span class="sd">        """</span>
 <a id="__codelineno-0-394" name="__codelineno-0-394"></a>        <span class="kn">from</span><span class="w"> </span><span class="nn">digitalrivers.streams.raster</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamRaster</span>
@@ -3217,7 +3217,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-415" name="__codelineno-0-415"></a>            <span class="k">else</span><span class="p">:</span>  <span class="c1"># m2</span>
 <a id="__codelineno-0-416" name="__codelineno-0-416"></a>                <span class="n">cells_threshold</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">threshold</span><span class="p">)</span> <span class="o">/</span> <span class="n">cell_area_m2</span>
 <a id="__codelineno-0-417" name="__codelineno-0-417"></a>
-<a id="__codelineno-0-418" name="__codelineno-0-418"></a>        <span class="n">acc_arr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-0-418" name="__codelineno-0-418"></a>        <span class="n">acc_arr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-0-419" name="__codelineno-0-419"></a>        <span class="n">finite</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">acc_arr</span><span class="p">)</span>
 <a id="__codelineno-0-420" name="__codelineno-0-420"></a>        <span class="n">no_val</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">no_data_value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">no_data_value</span> <span class="k">else</span> <span class="kc">None</span>
 <a id="__codelineno-0-421" name="__codelineno-0-421"></a>        <span class="k">if</span> <span class="n">no_val</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -3230,7 +3230,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-428" name="__codelineno-0-428"></a>            <span class="n">valid</span> <span class="o">=</span> <span class="n">valid</span> <span class="o">&amp;</span> <span class="n">env_mask</span>
 <a id="__codelineno-0-429" name="__codelineno-0-429"></a>
 <a id="__codelineno-0-430" name="__codelineno-0-430"></a>        <span class="k">if</span> <span class="n">slope_dem</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-431" name="__codelineno-0-431"></a>            <span class="n">slope_arr</span> <span class="o">=</span> <span class="n">slope_dem</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-0-431" name="__codelineno-0-431"></a>            <span class="n">slope_arr</span> <span class="o">=</span> <span class="n">slope_dem</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-0-432" name="__codelineno-0-432"></a>            <span class="k">if</span> <span class="n">slope_arr</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">acc_arr</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
 <a id="__codelineno-0-433" name="__codelineno-0-433"></a>                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
 <a id="__codelineno-0-434" name="__codelineno-0-434"></a>                    <span class="sa">f</span><span class="s2">"slope_dem shape </span><span class="si">{</span><span class="n">slope_arr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> does not match "</span>
@@ -3382,10 +3382,10 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-580" name="__codelineno-0-580"></a>        <span class="k">else</span><span class="p">:</span>
 <a id="__codelineno-0-581" name="__codelineno-0-581"></a>            <span class="n">r</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">radius_cells</span><span class="p">)</span>
 <a id="__codelineno-0-582" name="__codelineno-0-582"></a>
-<a id="__codelineno-0-583" name="__codelineno-0-583"></a>        <span class="n">acc_arr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-0-583" name="__codelineno-0-583"></a>        <span class="n">acc_arr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-0-584" name="__codelineno-0-584"></a>        <span class="n">no_val</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">no_data_value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">no_data_value</span> <span class="k">else</span> <span class="kc">None</span>
 <a id="__codelineno-0-585" name="__codelineno-0-585"></a>        <span class="k">if</span> <span class="n">streams</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-586" name="__codelineno-0-586"></a>            <span class="n">stream_arr</span> <span class="o">=</span> <span class="n">streams</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-0-586" name="__codelineno-0-586"></a>            <span class="n">stream_arr</span> <span class="o">=</span> <span class="n">streams</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-0-587" name="__codelineno-0-587"></a>            <span class="k">if</span> <span class="n">stream_arr</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">acc_arr</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
 <a id="__codelineno-0-588" name="__codelineno-0-588"></a>                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
 <a id="__codelineno-0-589" name="__codelineno-0-589"></a>                    <span class="sa">f</span><span class="s2">"streams shape </span><span class="si">{</span><span class="n">stream_arr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> != accumulation shape "</span>
@@ -3981,7 +3981,7 @@ silently downgrade a writable handle to a read-only one.</p>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="o">...</span> <span class="p">)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">wrapped</span> <span class="o">=</span> <span class="n">Accumulation</span><span class="o">.</span><span class="n">from_dataset</span><span class="p">(</span><span class="n">plain</span><span class="p">,</span> <span class="n">routing</span><span class="o">=</span><span class="s2">"d8"</span><span class="p">)</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">plain_again</span> <span class="o">=</span> <span class="n">wrapped</span><span class="o">.</span><span class="n">to_dataset</span><span class="p">()</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">plain_again</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">plain_again</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="p">[[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">]]</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">wrapped</span><span class="o">.</span><span class="n">to_dataset</span><span class="p">()</span><span class="o">.</span><span class="n">access</span> <span class="o">==</span> <span class="n">wrapped</span><span class="o">.</span><span class="n">access</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="kc">True</span>
@@ -4051,7 +4051,7 @@ silently downgrade a writable handle to a read-only one.</p>
 <a id="__codelineno-0-218" name="__codelineno-0-218"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-219" name="__codelineno-0-219"></a><span class="sd">            &gt;&gt;&gt; wrapped = Accumulation.from_dataset(plain, routing="d8")</span>
 <a id="__codelineno-0-220" name="__codelineno-0-220"></a><span class="sd">            &gt;&gt;&gt; plain_again = wrapped.to_dataset()</span>
-<a id="__codelineno-0-221" name="__codelineno-0-221"></a><span class="sd">            &gt;&gt;&gt; plain_again.read_array().tolist()</span>
+<a id="__codelineno-0-221" name="__codelineno-0-221"></a><span class="sd">            &gt;&gt;&gt; plain_again.io.read_array().tolist()</span>
 <a id="__codelineno-0-222" name="__codelineno-0-222"></a><span class="sd">            [[1.0, 2.0], [3.0, 4.0]]</span>
 <a id="__codelineno-0-223" name="__codelineno-0-223"></a><span class="sd">            &gt;&gt;&gt; wrapped.to_dataset().access == wrapped.access</span>
 <a id="__codelineno-0-224" name="__codelineno-0-224"></a><span class="sd">            True</span>
@@ -4586,7 +4586,7 @@ ds = Dataset.from_array(
 ... )
 dem = DEM(ds.raster)
 sr = dem.flow_direction(method="d8").accumulate().streams(threshold=1)
-int(sr.read_array().sum()) &gt;= 1
+int(sr.io.read_array().sum()) &gt;= 1
 True</p>
 </blockquote>
 </blockquote>
@@ -4614,10 +4614,10 @@ ds = Dataset.from_array(
 ...     no_data_value=-9999.0,
 ... )
 acc = DEM(ds.raster).flow_direction(method="d8").accumulate()
-env = np.ones(acc.read_array().shape, dtype=bool)
+env = np.ones(acc.io.read_array().shape, dtype=bool)
 env[0, :] = False
 sr = acc.streams(threshold=1, envelope=env)
-int(sr.read_array()[0, :].sum())
+int(sr.io.read_array()[0, :].sum())
 0</p>
 </blockquote>
 </blockquote>
@@ -4864,7 +4864,7 @@ int(sr.read_array()[0, :].sum())
 <a id="__codelineno-0-363" name="__codelineno-0-363"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-364" name="__codelineno-0-364"></a><span class="sd">            &gt;&gt;&gt; dem = DEM(ds.raster)</span>
 <a id="__codelineno-0-365" name="__codelineno-0-365"></a><span class="sd">            &gt;&gt;&gt; sr = dem.flow_direction(method="d8").accumulate().streams(threshold=1)</span>
-<a id="__codelineno-0-366" name="__codelineno-0-366"></a><span class="sd">            &gt;&gt;&gt; int(sr.read_array().sum()) &gt;= 1</span>
+<a id="__codelineno-0-366" name="__codelineno-0-366"></a><span class="sd">            &gt;&gt;&gt; int(sr.io.read_array().sum()) &gt;= 1</span>
 <a id="__codelineno-0-367" name="__codelineno-0-367"></a><span class="sd">            True</span>
 <a id="__codelineno-0-368" name="__codelineno-0-368"></a>
 <a id="__codelineno-0-369" name="__codelineno-0-369"></a><span class="sd">        - Apply an envelope mask to exclude the first row from the result:</span>
@@ -4886,10 +4886,10 @@ int(sr.read_array()[0, :].sum())
 <a id="__codelineno-0-385" name="__codelineno-0-385"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-386" name="__codelineno-0-386"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-387" name="__codelineno-0-387"></a><span class="sd">            &gt;&gt;&gt; acc = DEM(ds.raster).flow_direction(method="d8").accumulate()</span>
-<a id="__codelineno-0-388" name="__codelineno-0-388"></a><span class="sd">            &gt;&gt;&gt; env = np.ones(acc.read_array().shape, dtype=bool)</span>
+<a id="__codelineno-0-388" name="__codelineno-0-388"></a><span class="sd">            &gt;&gt;&gt; env = np.ones(acc.io.read_array().shape, dtype=bool)</span>
 <a id="__codelineno-0-389" name="__codelineno-0-389"></a><span class="sd">            &gt;&gt;&gt; env[0, :] = False</span>
 <a id="__codelineno-0-390" name="__codelineno-0-390"></a><span class="sd">            &gt;&gt;&gt; sr = acc.streams(threshold=1, envelope=env)</span>
-<a id="__codelineno-0-391" name="__codelineno-0-391"></a><span class="sd">            &gt;&gt;&gt; int(sr.read_array()[0, :].sum())</span>
+<a id="__codelineno-0-391" name="__codelineno-0-391"></a><span class="sd">            &gt;&gt;&gt; int(sr.io.read_array()[0, :].sum())</span>
 <a id="__codelineno-0-392" name="__codelineno-0-392"></a><span class="sd">            0</span>
 <a id="__codelineno-0-393" name="__codelineno-0-393"></a><span class="sd">    """</span>
 <a id="__codelineno-0-394" name="__codelineno-0-394"></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">digitalrivers.streams.raster</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamRaster</span>
@@ -4916,7 +4916,7 @@ int(sr.read_array()[0, :].sum())
 <a id="__codelineno-0-415" name="__codelineno-0-415"></a>        <span class="k">else</span><span class="p">:</span>  <span class="c1"># m2</span>
 <a id="__codelineno-0-416" name="__codelineno-0-416"></a>            <span class="n">cells_threshold</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">threshold</span><span class="p">)</span> <span class="o">/</span> <span class="n">cell_area_m2</span>
 <a id="__codelineno-0-417" name="__codelineno-0-417"></a>
-<a id="__codelineno-0-418" name="__codelineno-0-418"></a>    <span class="n">acc_arr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-0-418" name="__codelineno-0-418"></a>    <span class="n">acc_arr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-0-419" name="__codelineno-0-419"></a>    <span class="n">finite</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">acc_arr</span><span class="p">)</span>
 <a id="__codelineno-0-420" name="__codelineno-0-420"></a>    <span class="n">no_val</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">no_data_value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">no_data_value</span> <span class="k">else</span> <span class="kc">None</span>
 <a id="__codelineno-0-421" name="__codelineno-0-421"></a>    <span class="k">if</span> <span class="n">no_val</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -4929,7 +4929,7 @@ int(sr.read_array()[0, :].sum())
 <a id="__codelineno-0-428" name="__codelineno-0-428"></a>        <span class="n">valid</span> <span class="o">=</span> <span class="n">valid</span> <span class="o">&amp;</span> <span class="n">env_mask</span>
 <a id="__codelineno-0-429" name="__codelineno-0-429"></a>
 <a id="__codelineno-0-430" name="__codelineno-0-430"></a>    <span class="k">if</span> <span class="n">slope_dem</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-431" name="__codelineno-0-431"></a>        <span class="n">slope_arr</span> <span class="o">=</span> <span class="n">slope_dem</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-0-431" name="__codelineno-0-431"></a>        <span class="n">slope_arr</span> <span class="o">=</span> <span class="n">slope_dem</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-0-432" name="__codelineno-0-432"></a>        <span class="k">if</span> <span class="n">slope_arr</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">acc_arr</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
 <a id="__codelineno-0-433" name="__codelineno-0-433"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
 <a id="__codelineno-0-434" name="__codelineno-0-434"></a>                <span class="sa">f</span><span class="s2">"slope_dem shape </span><span class="si">{</span><span class="n">slope_arr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> does not match "</span>
@@ -5655,10 +5655,10 @@ True</p>
 <a id="__codelineno-0-580" name="__codelineno-0-580"></a>    <span class="k">else</span><span class="p">:</span>
 <a id="__codelineno-0-581" name="__codelineno-0-581"></a>        <span class="n">r</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">radius_cells</span><span class="p">)</span>
 <a id="__codelineno-0-582" name="__codelineno-0-582"></a>
-<a id="__codelineno-0-583" name="__codelineno-0-583"></a>    <span class="n">acc_arr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-0-583" name="__codelineno-0-583"></a>    <span class="n">acc_arr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-0-584" name="__codelineno-0-584"></a>    <span class="n">no_val</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">no_data_value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">no_data_value</span> <span class="k">else</span> <span class="kc">None</span>
 <a id="__codelineno-0-585" name="__codelineno-0-585"></a>    <span class="k">if</span> <span class="n">streams</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-586" name="__codelineno-0-586"></a>        <span class="n">stream_arr</span> <span class="o">=</span> <span class="n">streams</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-0-586" name="__codelineno-0-586"></a>        <span class="n">stream_arr</span> <span class="o">=</span> <span class="n">streams</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-0-587" name="__codelineno-0-587"></a>        <span class="k">if</span> <span class="n">stream_arr</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">acc_arr</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
 <a id="__codelineno-0-588" name="__codelineno-0-588"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
 <a id="__codelineno-0-589" name="__codelineno-0-589"></a>                <span class="sa">f</span><span class="s2">"streams shape </span><span class="si">{</span><span class="n">stream_arr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> != accumulation shape "</span>

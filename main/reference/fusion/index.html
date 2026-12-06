@@ -2141,7 +2141,7 @@ bathy = Dataset.from_array(
 ...     ),
 ... )
 fused = topobathy_fusion(topo, bathy, blend="min")
-fused.read_array().tolist()
+fused.io.read_array().tolist()
 [[-3.0, -5.0]]</p>
 </blockquote>
 </blockquote>
@@ -2330,7 +2330,7 @@ digital elevation models." Journal of Coastal Research 30(5).</p>
 <a id="__codelineno-0-76" name="__codelineno-0-76"></a><span class="sd">            ...     ),</span>
 <a id="__codelineno-0-77" name="__codelineno-0-77"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-78" name="__codelineno-0-78"></a><span class="sd">            &gt;&gt;&gt; fused = topobathy_fusion(topo, bathy, blend="min")</span>
-<a id="__codelineno-0-79" name="__codelineno-0-79"></a><span class="sd">            &gt;&gt;&gt; fused.read_array().tolist()</span>
+<a id="__codelineno-0-79" name="__codelineno-0-79"></a><span class="sd">            &gt;&gt;&gt; fused.io.read_array().tolist()</span>
 <a id="__codelineno-0-80" name="__codelineno-0-80"></a><span class="sd">            [[-3.0, -5.0]]</span>
 <a id="__codelineno-0-81" name="__codelineno-0-81"></a>
 <a id="__codelineno-0-82" name="__codelineno-0-82"></a><span class="sd">    References:</span>
@@ -2343,8 +2343,8 @@ digital elevation models." Journal of Coastal Research 30(5).</p>
 <a id="__codelineno-0-89" name="__codelineno-0-89"></a>            <span class="sa">f</span><span class="s2">"'bathy_below'; got </span><span class="si">{</span><span class="n">blend</span><span class="si">!r}</span><span class="s2">"</span>
 <a id="__codelineno-0-90" name="__codelineno-0-90"></a>        <span class="p">)</span>
 <a id="__codelineno-0-91" name="__codelineno-0-91"></a>
-<a id="__codelineno-0-92" name="__codelineno-0-92"></a>    <span class="n">topo_arr</span> <span class="o">=</span> <span class="n">topo</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<a id="__codelineno-0-93" name="__codelineno-0-93"></a>    <span class="n">bathy_arr</span> <span class="o">=</span> <span class="n">bathy</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-0-92" name="__codelineno-0-92"></a>    <span class="n">topo_arr</span> <span class="o">=</span> <span class="n">topo</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-0-93" name="__codelineno-0-93"></a>    <span class="n">bathy_arr</span> <span class="o">=</span> <span class="n">bathy</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-0-94" name="__codelineno-0-94"></a>    <span class="k">if</span> <span class="n">topo_arr</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">bathy_arr</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
 <a id="__codelineno-0-95" name="__codelineno-0-95"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
 <a id="__codelineno-0-96" name="__codelineno-0-96"></a>            <span class="sa">f</span><span class="s2">"topo shape </span><span class="si">{</span><span class="n">topo_arr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> != bathy shape </span><span class="si">{</span><span class="n">bathy_arr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span>

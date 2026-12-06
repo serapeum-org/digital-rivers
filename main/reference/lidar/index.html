@@ -3332,7 +3332,7 @@ filtering and variable window size for estimating tree height."
 <a id="__codelineno-0-160" name="__codelineno-0-160"></a>    <span class="k">if</span> <span class="n">radius_fn</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-0-161" name="__codelineno-0-161"></a>        <span class="n">radius_fn</span> <span class="o">=</span> <span class="n">_default_tree_radius</span>
 <a id="__codelineno-0-162" name="__codelineno-0-162"></a>
-<a id="__codelineno-0-163" name="__codelineno-0-163"></a>    <span class="n">z</span> <span class="o">=</span> <span class="n">chm</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-0-163" name="__codelineno-0-163"></a>    <span class="n">z</span> <span class="o">=</span> <span class="n">chm</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-0-164" name="__codelineno-0-164"></a>    <span class="n">no_val</span> <span class="o">=</span> <span class="n">chm</span><span class="o">.</span><span class="n">no_data_value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">chm</span><span class="o">.</span><span class="n">no_data_value</span> <span class="k">else</span> <span class="kc">None</span>
 <a id="__codelineno-0-165" name="__codelineno-0-165"></a>    <span class="k">if</span> <span class="n">no_val</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-0-166" name="__codelineno-0-166"></a>        <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">z</span> <span class="o">==</span> <span class="n">no_val</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
@@ -3638,7 +3638,7 @@ ds = grid_lidar_points(
 ...     xs, ys, zs, cell_size=1.0, bounds=(0.0, 0.0, 2.0, 1.0),
 ...     aggregate="min", epsg=3857,
 ... )
-ds.read_array().tolist()
+ds.io.read_array().tolist()
 [[2.0, 4.0]]</p>
 </blockquote>
 </blockquote>
@@ -3658,7 +3658,7 @@ ds = grid_lidar_points(
 ...     xs, ys, zs, cell_size=1.0, bounds=(0.0, 0.0, 1.0, 1.0),
 ...     aggregate="mean", epsg=3857,
 ... )
-float(ds.read_array()[0, 0])
+float(ds.io.read_array()[0, 0])
 5.0</p>
 </blockquote>
 </blockquote>
@@ -3678,7 +3678,7 @@ ds = grid_lidar_points(
 ... )
 float(ds.no_data_value[0])
 -9999.0
-int((ds.read_array() == -9999.0).sum())
+int((ds.io.read_array() == -9999.0).sum())
 3</p>
 </blockquote>
 </blockquote>
@@ -4007,7 +4007,7 @@ int((ds.read_array() == -9999.0).sum())
 <a id="__codelineno-0-90" name="__codelineno-0-90"></a><span class="sd">            ...     xs, ys, zs, cell_size=1.0, bounds=(0.0, 0.0, 2.0, 1.0),</span>
 <a id="__codelineno-0-91" name="__codelineno-0-91"></a><span class="sd">            ...     aggregate="min", epsg=3857,</span>
 <a id="__codelineno-0-92" name="__codelineno-0-92"></a><span class="sd">            ... )</span>
-<a id="__codelineno-0-93" name="__codelineno-0-93"></a><span class="sd">            &gt;&gt;&gt; ds.read_array().tolist()</span>
+<a id="__codelineno-0-93" name="__codelineno-0-93"></a><span class="sd">            &gt;&gt;&gt; ds.io.read_array().tolist()</span>
 <a id="__codelineno-0-94" name="__codelineno-0-94"></a><span class="sd">            [[2.0, 4.0]]</span>
 <a id="__codelineno-0-95" name="__codelineno-0-95"></a>
 <a id="__codelineno-0-96" name="__codelineno-0-96"></a><span class="sd">        - Mean aggregation averages every point that lands in a cell:</span>
@@ -4021,7 +4021,7 @@ int((ds.read_array() == -9999.0).sum())
 <a id="__codelineno-0-104" name="__codelineno-0-104"></a><span class="sd">            ...     xs, ys, zs, cell_size=1.0, bounds=(0.0, 0.0, 1.0, 1.0),</span>
 <a id="__codelineno-0-105" name="__codelineno-0-105"></a><span class="sd">            ...     aggregate="mean", epsg=3857,</span>
 <a id="__codelineno-0-106" name="__codelineno-0-106"></a><span class="sd">            ... )</span>
-<a id="__codelineno-0-107" name="__codelineno-0-107"></a><span class="sd">            &gt;&gt;&gt; float(ds.read_array()[0, 0])</span>
+<a id="__codelineno-0-107" name="__codelineno-0-107"></a><span class="sd">            &gt;&gt;&gt; float(ds.io.read_array()[0, 0])</span>
 <a id="__codelineno-0-108" name="__codelineno-0-108"></a><span class="sd">            5.0</span>
 <a id="__codelineno-0-109" name="__codelineno-0-109"></a>
 <a id="__codelineno-0-110" name="__codelineno-0-110"></a><span class="sd">        - Empty cells receive the dataset's no-data sentinel (-9999.0):</span>
@@ -4035,7 +4035,7 @@ int((ds.read_array() == -9999.0).sum())
 <a id="__codelineno-0-118" name="__codelineno-0-118"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-119" name="__codelineno-0-119"></a><span class="sd">            &gt;&gt;&gt; float(ds.no_data_value[0])</span>
 <a id="__codelineno-0-120" name="__codelineno-0-120"></a><span class="sd">            -9999.0</span>
-<a id="__codelineno-0-121" name="__codelineno-0-121"></a><span class="sd">            &gt;&gt;&gt; int((ds.read_array() == -9999.0).sum())</span>
+<a id="__codelineno-0-121" name="__codelineno-0-121"></a><span class="sd">            &gt;&gt;&gt; int((ds.io.read_array() == -9999.0).sum())</span>
 <a id="__codelineno-0-122" name="__codelineno-0-122"></a><span class="sd">            3</span>
 <a id="__codelineno-0-123" name="__codelineno-0-123"></a><span class="sd">    """</span>
 <a id="__codelineno-0-124" name="__codelineno-0-124"></a>    <span class="n">xs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
