@@ -152,7 +152,11 @@ jobs:
         TAG_NAME: ${{ github.event.release.tag_name }}
       run: |
         set -euo pipefail
-        VERSION=$(grep -m1 '^version[[:space:]]*=' pyproject.toml | sed 's/.*"\(.*\)"/\1/')
+        # grep's failure is taken explicitly, so the annotation below is reachable: as one pipeline
+        # under `set -o pipefail` this assignment inherited grep's exit 1 and the step died here
+        # silently.
+        VERSION_LINE="$(grep -m1 '^version[[:space:]]*=' pyproject.toml || true)"
+        VERSION=$(printf '%s' "$VERSION_LINE" | sed 's/.*"\(.*\)"/\1/')
         if [ -z "$VERSION" ]; then
           echo "::error::could not read the version from pyproject.toml"; exit 1
         fi

@@ -199,7 +199,11 @@ jobs:
           set -euo pipefail
           HEAD_SHA="$(git rev-parse HEAD)"
           # Read the version the tree now declares; accept either quote style, fail loudly if empty.
-          VERSION="$(grep -m1 -E '^[[:space:]]*version[[:space:]]*=' pyproject.toml \
+          # grep's failure is taken explicitly: as one pipeline under `set -o pipefail` the assignment
+          # inherited grep's exit 1 and the step died right here, making the annotation below dead
+          # code -- a release then aborted with a bare non-zero exit and nothing on the run summary.
+          VERSION_LINE="$(grep -m1 -E '^[[:space:]]*version[[:space:]]*=' pyproject.toml || true)"
+          VERSION="$(printf '%s' "$VERSION_LINE" \
             | sed -E 's/^[^=]*=[[:space:]]*//; s/^["'"'"']//; s/["'"'"'].*$//')"
           if [ -z "$VERSION" ]; then
             echo "::error::could not read the version from pyproject.toml; refusing to record a release ref"
