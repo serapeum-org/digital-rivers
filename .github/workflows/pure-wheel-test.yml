@@ -92,11 +92,21 @@ jobs:
             *-py3-none-any.whl) echo "wheel is pure (py3-none-any)" ;;
             *) echo "::error::$WHEEL is not a pure py3-none-any wheel"; exit 1 ;;
           esac
+          # Capture the listing before filtering it. Folding the two together put the `|| true` that
+          # absorbs grep's "no lines selected" at the end of the whole pipeline, where it also swallowed
+          # a failure of the listing command itself -- `set -o pipefail` reports that through the same
+          # exit status. The step then printed "ships only digitalrivers/" and went green having
+          # inspected nothing.
+          if ! LISTING="$(pixi run -e dev python -m zipfile -l "$WHEEL")"; then
+            echo "::error::could not list the contents of $WHEEL"
+            exit 1
+          fi
           # Every entry must sit under digitalrivers/ or the .dist-info directory. `zipfile -l` prints a
-          # header and a totals line as well, so match on the path column only.
-          STRAY="$(pixi run -e dev python -m zipfile -l "$WHEEL" \
+          # header row before the members (its first column reads `File`), so match on the path column
+          # only.
+          STRAY="$(printf '%s\n' "$LISTING" \
             | awk '{print $1}' \
-            | grep -vE '^(digitalrivers/|digital_rivers-[^/]*\.dist-info/|File$|----|$)' || true)"
+            | grep -vE '^(digitalrivers/|digital_rivers-[^/]*\.dist-info/|File$|$)' || true)"
           if [ -n "$STRAY" ]; then
             echo "unexpected entries in the wheel:"
             printf '%s\n' "$STRAY"
