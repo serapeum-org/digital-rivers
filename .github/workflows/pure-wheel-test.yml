@@ -1,0 +1,178 @@
+name: Pure Wheel - Build & Test
+
+# Validates the PyPI install path: build digital-rivers' pure-Python wheel and, on a clean interpreter
+# (no pixi, no conda, no editable src/ on the path), `pip install` it and run the suite against the
+# INSTALLED package.
+#
+# digital-rivers ships no native code of its own, so there is nothing to compile and no per-platform
+# wheel -- one `py3-none-any` wheel serves every OS/Python. Its native GDAL bits arrive transitively
+# through the `pyramids-core` wheel, which vendors osgeo and prepends it to sys.path on import; `scipy`
+# and the `pyogrio` vector-IO backend arrive the same way (through pyramids-core and geopandas
+# respectively), so unlike Digital-Earth's version of this job nothing extra has to be installed
+# alongside the wheel.
+#
+# The point is to catch packaging regressions the pixi-based `tests.yml` cannot see: an import that only
+# works from `src/`, a `tests` package leaking into the distribution, a runtime dependency that the pixi
+# env satisfies but `[project.dependencies]` does not declare, or a `__version__` that resolves to
+# "unknown" off an installed distribution.
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch / ref to build and test (defaults to the ref selected in the UI)"
+        required: false
+        default: ""
+        type: string
+  workflow_call:
+    inputs:
+      branch:
+        description: "Branch / ref to build and test (the caller forwards its release branch here)"
+        required: false
+        default: ""
+        type: string
+
+# Cancel superseded runs: a new push to a branch cancels the previous in-progress run instead of letting
+# both compete for the hosted-runner pool.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ inputs.branch || github.ref }}
+
+      - name: Set up Pixi
+        # serapeum-org/github-actions is a monorepo: one commit carries the release tag for
+        # every action in it, so 38c11108 is the dereferenced commit for mkdocs/v1.3.1,
+        # github-release/v1.5.0, pypi-release/v1.0.3 and pixi/v1.2.1 alike. Three different
+        # actions pinned to one SHA reads like a copy-paste error and is not; verify with
+        #   git ls-remote --tags https://github.com/serapeum-org/github-actions
+        uses: serapeum-org/github-actions/actions/python-setup/pixi@38c111084f99d5ff5f4a1e63bedce48fe33a10c0 # pixi/v1.2.1
+        with:
+          environments: dev
+          activate-environment: dev
+          cache: true
+          # The same pixi tests.yml and the release action pin; see the note in tests.yml.
+          version: v0.84.2
+
+      - name: Build wheel
+        run: pixi run -e dev python -m build --wheel --outdir dist/
+
+      - name: Verify the wheel is pure and ships only the package
+        # Two packaging regressions this catches, both of which still import fine locally:
+        #   * a non-pure wheel -- digital-rivers has no compiled code, so anything other than
+        #     `py3-none-any` means a build-time dependency started contributing binaries, and the
+        #     single wheel would no longer serve every platform in the matrix below.
+        #   * a leaked top-level package -- `[tool.setuptools.packages.find]` limits the distribution
+        #     to `digitalrivers*`; widening it (or dropping the `include`) ships `tests` as an
+        #     importable top-level package and collides with every other distribution that does so.
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          WHEELS=(dist/*.whl)
+          if [ "${#WHEELS[@]}" -ne 1 ]; then
+            echo "::error::expected exactly one wheel in dist/, found ${#WHEELS[@]}"
+            exit 1
+          fi
+          WHEEL="${WHEELS[0]}"
+          echo "built: $WHEEL"
+          case "$(basename "$WHEEL")" in
+            *-py3-none-any.whl) echo "wheel is pure (py3-none-any)" ;;
+            *) echo "::error::$WHEEL is not a pure py3-none-any wheel"; exit 1 ;;
+          esac
+          # Every entry must sit under digitalrivers/ or the .dist-info directory. `zipfile -l` prints a
+          # header and a totals line as well, so match on the path column only.
+          STRAY="$(pixi run -e dev python -m zipfile -l "$WHEEL" \
+            | awk '{print $1}' \
+            | grep -vE '^(digitalrivers/|digital_rivers-[^/]*\.dist-info/|File$|----|$)' || true)"
+          if [ -n "$STRAY" ]; then
+            echo "unexpected entries in the wheel:"
+            printf '%s\n' "$STRAY"
+            echo "::error::the wheel ships paths outside digitalrivers/ (see the list above)"
+            exit 1
+          fi
+          echo "wheel ships only digitalrivers/ and its dist-info"
+
+      - name: Upload wheel artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: wheel
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test-wheel:
+    needs: build-wheel
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The same interpreter span as tests.yml's py311..py314 environments. pyramids-core publishes
+        # cp311-cp314 wheels only, which is also what pins the pixi `py314` feature.
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ inputs.branch || github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Download wheel artifact
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: wheel
+          path: dist/
+
+      - name: Install the wheel
+        shell: bash
+        # Nothing but the wheel: the point is to prove `[project.dependencies]` is complete. scipy comes
+        # in through pyramids-core and pyogrio through geopandas, so neither is named here -- if either
+        # stops arriving transitively, this job is where it shows up.
+        run: pip install dist/*.whl
+
+      - name: Verify package import and version
+        # __version__ is derived from installed metadata, so a successful install must report the real
+        # version. It resolves against the DISTRIBUTION name (`digital-rivers`), not the import package
+        # (`digitalrivers`); looking it up by `__name__` silently yields "unknown" on every install.
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(python -c 'import digitalrivers; print(digitalrivers.__version__)')"
+          echo "digitalrivers.__version__ = $VERSION"
+          if [ "$VERSION" = "unknown" ]; then
+            echo "::error::__version__ resolved to 'unknown' off an installed wheel"
+            exit 1
+          fi
+
+      - name: Install test runner
+        run: pip install pytest pytest-mock pytest-env
+
+      - name: Run test suite against the installed wheel
+        shell: bash
+        # `-o pythonpath=` overrides the `pythonpath = ["src"]` in pyproject so `import digitalrivers`
+        # resolves to the INSTALLED wheel, not the source tree. Tests read their Coello fixtures via
+        # repo-root-relative paths, so run from the checked-out root.
+        #
+        # `-m 'not plot'` deselects the tests that need `cleopatra`, matching the `main` pixi task. The
+        # plotting tier is an optional `viz` extra on purpose, so a bare `pip install digital-rivers`
+        # has no cleopatra and those tests cannot run here; `tests.yml`'s `plot` task covers them in the
+        # pixi env, which does install the extra.
+        run: pytest -vvv -o "pythonpath=" -m 'not plot' tests/
