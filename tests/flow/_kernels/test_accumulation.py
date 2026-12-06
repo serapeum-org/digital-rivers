@@ -88,7 +88,7 @@ def test_d8_dispatch_matches_legacy_count():
     acc = fd.accumulate()
     assert type(acc) is Accumulation
     assert acc.routing == "d8"
-    arr = acc.read_array()
+    arr = acc.io.read_array()
     # The sink at (1, 5) collects everything upstream. The chain and the rows of 9s
     # together drain into it; concrete count is determined by the topology but must
     # exceed the chain length and not exceed the total cell count.
@@ -108,7 +108,7 @@ def test_dinf_dispatch_mass_conservation():
     dem = _make_dem(z)
     fd = dem.flow_direction(method="dinf")
     acc = fd.accumulate()
-    arr = acc.read_array()
+    arr = acc.io.read_array()
     # All accumulation values are finite.
     assert np.all(np.isfinite(arr))
     # Mass conservation: total accumulation at the eastern boundary plus
@@ -131,7 +131,7 @@ def test_mfd_quinn_dispatch_returns_accumulation():
     fd = dem.flow_direction(method="mfd_quinn")
     acc = fd.accumulate()
     assert acc.routing == "mfd_quinn"
-    arr = acc.read_array()
+    arr = acc.io.read_array()
     # Apex contributes nothing (it's the source). Boundary cells get the most.
     assert arr[3, 3] == pytest.approx(0.0, abs=1e-6)
     assert arr.max() > 0
@@ -145,13 +145,13 @@ def test_uniform_weights_match_unweighted():
     z = np.array([[5, 4, 3, 2, 1]], dtype=np.float32)
     dem = _make_dem(z)
     fd = dem.flow_direction(method="d8")
-    acc_unweighted = fd.accumulate().read_array()
+    acc_unweighted = fd.accumulate().io.read_array()
 
     weights = Dataset.from_array(
         np.ones_like(z),
         geo_ref=GeoReference(top_left_corner=(0.0, 0.0), cell_size=1.0, epsg=4326),
     )
-    acc_weighted = fd.accumulate(weights=weights).read_array()
+    acc_weighted = fd.accumulate(weights=weights).io.read_array()
     np.testing.assert_allclose(acc_unweighted, acc_weighted)
 
 

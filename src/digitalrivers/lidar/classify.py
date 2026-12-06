@@ -160,7 +160,7 @@ def detect_trees(
     if radius_fn is None:
         radius_fn = _default_tree_radius
 
-    z = chm.read_array().astype(np.float32, copy=False)
+    z = chm.io.read_array().astype(np.float32, copy=False)
     no_val = chm.no_data_value[0] if chm.no_data_value else None
     if no_val is not None:
         z = np.where(z == no_val, np.nan, z)

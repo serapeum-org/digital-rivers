@@ -28,7 +28,7 @@ def test_codes_in_pfafstetter_range():
     z = channel_z()
     dem, fd, acc, sr = _build(z)
     ws = fd.subbasins_pfafstetter(acc, sr, level=1)
-    arr = ws.read_array()
+    arr = ws.io.read_array()
     # All non-zero codes are within {1, 2, ..., 9}.
     nonzero = arr[arr != 0]
     if nonzero.size:
@@ -39,7 +39,7 @@ def test_level_2_produces_two_digit_codes():
     z = channel_z()
     dem, fd, acc, sr = _build(z)
     ws = fd.subbasins_pfafstetter(acc, sr, level=2)
-    nonzero = ws.read_array()[ws.read_array() != 0]
+    nonzero = ws.io.read_array()[ws.io.read_array() != 0]
     if nonzero.size:
         codes = {int(v) for v in np.unique(nonzero)}
         # Level-2 codes are two-digit (11..99): both digits in {1..9}.
@@ -106,7 +106,7 @@ def _branching_dem() -> np.ndarray:
 def test_level_3_produces_three_digit_codes():
     dem, fd, acc, sr = _build(_branching_dem(), threshold=1)
     ws = fd.subbasins_pfafstetter(acc, sr, level=3)
-    arr = ws.read_array()
+    arr = ws.io.read_array()
     nonzero = arr[arr != 0]
     if nonzero.size:
         codes = {int(v) for v in np.unique(nonzero)}
@@ -120,7 +120,7 @@ def test_level_3_produces_three_digit_codes():
 def test_level_4_codes_within_pfafstetter_range():
     dem, fd, acc, sr = _build(_branching_dem(), threshold=1)
     ws = fd.subbasins_pfafstetter(acc, sr, level=4)
-    arr = ws.read_array()
+    arr = ws.io.read_array()
     nonzero = arr[arr != 0]
     if nonzero.size:
         for code in np.unique(nonzero):
@@ -140,7 +140,7 @@ def test_kernel_untouched_parent_only_branch():
     )
     dem, fd, acc, sr = _build(z)
     ws = fd.subbasins_pfafstetter(acc, sr, level=2)
-    arr = ws.read_array()
+    arr = ws.io.read_array()
     nonzero = arr[arr != 0]
     # All values should be two-digit codes in 11..99 (parent * 10 + child).
     if nonzero.size:
@@ -160,7 +160,7 @@ def test_no_stream_basin_returns_single_code_one():
     acc = fd.accumulate()
     sr = acc.streams(threshold=10**9)  # Threshold so high no cells qualify.
     ws = fd.subbasins_pfafstetter(acc, sr, level=1)
-    nonzero = ws.read_array()[ws.read_array() != 0]
+    nonzero = ws.io.read_array()[ws.io.read_array() != 0]
     if nonzero.size:
         # All non-zero codes should be 1 — the no-stream fallback path.
         assert set(np.unique(nonzero).tolist()).issubset({1})
@@ -173,8 +173,8 @@ def test_kernel_unique_codes_loop_visits_every_subbasin():
     dem, fd, acc, sr = _build(_branching_dem(), threshold=1)
     ws_lvl1 = fd.subbasins_pfafstetter(acc, sr, level=1)
     ws_lvl2 = fd.subbasins_pfafstetter(acc, sr, level=2)
-    lvl1_codes = {int(v) for v in np.unique(ws_lvl1.read_array()) if v != 0}
-    lvl2_codes = {int(v) for v in np.unique(ws_lvl2.read_array()) if v != 0}
+    lvl1_codes = {int(v) for v in np.unique(ws_lvl1.io.read_array()) if v != 0}
+    lvl2_codes = {int(v) for v in np.unique(ws_lvl2.io.read_array()) if v != 0}
     # Every level-1 code should appear as the leading digit of at least one
     # level-2 code, confirming the recursion visited every sub-basin.
     leading = {v // 10 for v in lvl2_codes}
@@ -189,7 +189,7 @@ def test_pfafstetter_level3_preserves_spatial_ordering_per_subbasin():
     spatial-order codes (2 < 4 < 6 < 8)."""
     dem, fd, acc, sr = _build(_branching_dem(), threshold=1)
     ws = fd.subbasins_pfafstetter(acc, sr, level=3)
-    arr = ws.read_array()
+    arr = ws.io.read_array()
     nonzero = arr[arr != 0]
     if nonzero.size == 0:
         return

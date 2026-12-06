@@ -72,13 +72,13 @@ class TestPhase2EndToEndPipeline:
     def test_watershed_includes_pour_point_cell(self, pipeline):
         """The pour point itself is labelled with its basin ID."""
         ws = pipeline["watershed"]
-        arr = ws.read_array()
+        arr = ws.io.read_array()
         # At least one cell carries basin ID 1.
         assert (arr == 1).any()
 
     def test_basins_non_negative_labels(self, pipeline):
         """Every basin label is >= 0."""
-        arr = pipeline["basins"].read_array()
+        arr = pipeline["basins"].io.read_array()
         assert (arr >= 0).all()
 
     def test_subbasins_align_with_streams(self):
@@ -89,7 +89,7 @@ class TestPhase2EndToEndPipeline:
         acc = fd.accumulate()
         sr = acc.streams(threshold=1)
         sub = sr.subbasins(fd)
-        assert (sub.read_array()[sr.read_array().astype(bool)] > 0).all()
+        assert (sub.io.read_array()[sr.io.read_array().astype(bool)] > 0).all()
 
     def test_basin_statistics_include_area_km2(self):
         """statistics() emits area_km2 per basin."""
@@ -119,7 +119,7 @@ class TestPhase2CoverageGaps:
         fd = dem.flow_direction(method="d8")
         # Provide an aggressive km² threshold (cell_size=1 m, so 1 km² = 1e6 cells).
         ws = fd.basins(min_area_km2=1.0, merge_small="drop")
-        assert (ws.read_array() == 0).all() or ws.read_array().max() == 0
+        assert (ws.io.read_array() == 0).all() or ws.io.read_array().max() == 0
 
     def test_basins_merge_to_neighbour_branch(self):
         """merge_to_neighbour relabels small basins to the largest survivor."""
@@ -135,7 +135,7 @@ class TestPhase2CoverageGaps:
         fd = dem.flow_direction(method="d8")
         ws = fd.basins(min_area_cells=1_000_000, merge_small="merge_to_neighbour")
         # Should run without error.
-        assert isinstance(ws.read_array(), np.ndarray)
+        assert isinstance(ws.io.read_array(), np.ndarray)
 
     def test_watershed_to_polygons_geometry(self):
         """to_polygons() returns Polygons / MultiPolygons."""

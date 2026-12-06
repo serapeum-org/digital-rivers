@@ -90,7 +90,7 @@ def grid_lidar_points(
             ...     xs, ys, zs, cell_size=1.0, bounds=(0.0, 0.0, 2.0, 1.0),
             ...     aggregate="min", epsg=3857,
             ... )
-            >>> ds.read_array().tolist()
+            >>> ds.io.read_array().tolist()
             [[2.0, 4.0]]
 
         - Mean aggregation averages every point that lands in a cell:
@@ -104,7 +104,7 @@ def grid_lidar_points(
             ...     xs, ys, zs, cell_size=1.0, bounds=(0.0, 0.0, 1.0, 1.0),
             ...     aggregate="mean", epsg=3857,
             ... )
-            >>> float(ds.read_array()[0, 0])
+            >>> float(ds.io.read_array()[0, 0])
             5.0
 
         - Empty cells receive the dataset's no-data sentinel (-9999.0):
@@ -118,7 +118,7 @@ def grid_lidar_points(
             ... )
             >>> float(ds.no_data_value[0])
             -9999.0
-            >>> int((ds.read_array() == -9999.0).sum())
+            >>> int((ds.io.read_array() == -9999.0).sum())
             3
     """
     xs = np.asarray(xs, dtype=np.float64)

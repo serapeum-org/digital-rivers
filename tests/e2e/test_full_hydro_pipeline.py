@@ -59,10 +59,10 @@ class TestFullHydroPipeline:
         fdir = filled.flow_direction(method="d8")
         acc = fdir.accumulate()
         np.testing.assert_array_equal(
-            bundle["accumulation"].read_array(), acc.read_array()
+            bundle["accumulation"].io.read_array(), acc.io.read_array()
         )
         np.testing.assert_array_equal(
-            bundle["flow_direction"].read_array(), fdir.read_array()
+            bundle["flow_direction"].io.read_array(), fdir.io.read_array()
         )
 
     def test_alternative_methods_forwarded(self):

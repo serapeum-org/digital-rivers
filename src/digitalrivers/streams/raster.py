@@ -236,7 +236,7 @@ class StreamRaster(Dataset):
                 ... )
                 >>> wrapped = StreamRaster.from_dataset(plain, threshold=10, routing="d8")
                 >>> plain_again = wrapped.to_dataset()
-                >>> plain_again.read_array().tolist()
+                >>> plain_again.io.read_array().tolist()
                 [[1.0, 2.0], [3.0, 4.0]]
                 >>> wrapped.to_dataset().access == wrapped.access
                 True
@@ -364,8 +364,8 @@ class StreamRaster(Dataset):
                 f"got {flow_direction.routing!r}"
             )
 
-        stream_mask = self.read_array().astype(bool, copy=False)
-        fdir = flow_direction.read_array().astype(np.int32, copy=False)
+        stream_mask = self.io.read_array().astype(bool, copy=False)
+        fdir = flow_direction.io.read_array().astype(np.int32, copy=False)
         if stream_mask.shape != fdir.shape:
             raise ValueError(
                 f"flow_direction shape {fdir.shape} != stream raster shape "
@@ -522,8 +522,8 @@ class StreamRaster(Dataset):
                 f"order currently supports single-direction routing only; got "
                 f"{flow_direction.routing!r}"
             )
-        stream_mask = self.read_array().astype(bool, copy=False)
-        fdir = flow_direction.read_array().astype(np.int32, copy=False)
+        stream_mask = self.io.read_array().astype(bool, copy=False)
+        fdir = flow_direction.io.read_array().astype(np.int32, copy=False)
         if stream_mask.shape != fdir.shape:
             raise ValueError(
                 f"flow_direction shape {fdir.shape} != stream raster shape "
@@ -596,8 +596,8 @@ class StreamRaster(Dataset):
         if min_length_m < 0:
             raise ValueError(f"min_length_m must be non-negative; got {min_length_m!r}")
 
-        sm = self.read_array().astype(bool, copy=False).copy()
-        fdir = flow_direction.read_array().astype(np.int32, copy=False)
+        sm = self.io.read_array().astype(bool, copy=False).copy()
+        fdir = flow_direction.io.read_array().astype(np.int32, copy=False)
         if sm.shape != fdir.shape:
             raise ValueError(
                 f"flow_direction shape {fdir.shape} != stream raster shape "
@@ -693,8 +693,8 @@ class StreamRaster(Dataset):
                 f"{flow_direction.routing!r}"
             )
 
-        sm = self.read_array().astype(bool, copy=False)
-        fdir = flow_direction.read_array().astype(np.int32, copy=False)
+        sm = self.io.read_array().astype(bool, copy=False)
+        fdir = flow_direction.io.read_array().astype(np.int32, copy=False)
         if sm.shape != fdir.shape:
             raise ValueError(
                 f"flow_direction shape {fdir.shape} != stream raster shape "
@@ -803,8 +803,8 @@ class StreamRaster(Dataset):
                 f"D8 first."
             )
 
-        fdir = flow_direction.read_array().astype(np.int32, copy=False)
-        stream_mask = self.read_array().astype(bool, copy=False)
+        fdir = flow_direction.io.read_array().astype(np.int32, copy=False)
+        stream_mask = self.io.read_array().astype(bool, copy=False)
         if fdir.shape != stream_mask.shape:
             raise ValueError(
                 f"flow_direction shape {fdir.shape} != stream raster shape "
@@ -812,7 +812,7 @@ class StreamRaster(Dataset):
             )
 
         if dem is not None:
-            z = dem.read_array().astype(np.float64, copy=False)
+            z = dem.io.read_array().astype(np.float64, copy=False)
             no_val = dem.no_data_value[0] if dem.no_data_value else None
             if no_val is not None:
                 z = np.where(z == no_val, np.nan, z)

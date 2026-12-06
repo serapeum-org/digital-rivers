@@ -31,7 +31,7 @@ def test_hec_ras_export_writes_geotiff(tmp_path):
     assert os.path.exists(path)
     # Re-read via pyramids to verify the GeoTIFF round-trips.
     back = Dataset.read_file(path)
-    arr = back.read_array().astype(np.float32)
+    arr = back.io.read_array().astype(np.float32)
     np.testing.assert_allclose(arr, z, atol=1e-3)
 
 

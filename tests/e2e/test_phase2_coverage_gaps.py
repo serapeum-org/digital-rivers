@@ -47,7 +47,7 @@ def test_pfafstetter_no_stream_fallback_returns_single_basin_one():
     acc = fd.accumulate()
     sr = acc.streams(threshold=10**9)  # threshold above any cell
     ws = fd.subbasins_pfafstetter(acc, sr, level=1)
-    arr = ws.read_array()
+    arr = ws.io.read_array()
     nonzero = arr[arr != 0]
     if nonzero.size:
         assert set(np.unique(nonzero).tolist()).issubset({1})
@@ -71,7 +71,7 @@ def test_merge_to_neighbour_picks_adjacent_not_globally_largest():
     dem = _make_dem(z)
     fd = dem.flow_direction(method="d8")
     ws = fd.basins(min_area_cells=2, merge_small="merge_to_neighbour")
-    arr = ws.read_array()
+    arr = ws.io.read_array()
     # The (5, 0) tiny basin (one cell) should be relabelled with whichever
     # of its 8-neighbour basins has the largest size. The crucial check is
     # that arr[5, 0] != 0 (we didn't drop it) — and the picked neighbour
@@ -325,8 +325,8 @@ def test_streamraster_subbasins_outlet_is_link_terminus():
     ws = sr.subbasins(fd)
     if len(ws.outlets) == 0:
         return
-    fdir = fd.read_array()
-    labels = ws.read_array()
+    fdir = fd.io.read_array()
+    labels = ws.io.read_array()
     rows, cols = labels.shape
     geo = fd.geotransform
     d_row = np.array([1, 1, 0, -1, -1, -1, 0, 1], dtype=np.int32)
@@ -396,7 +396,7 @@ def test_pfafstetter_tributary_codes_are_spatially_ordered_downstream_first():
     acc = fd.accumulate()
     sr = acc.streams(threshold=1)
     ws = fd.subbasins_pfafstetter(acc, sr, level=1)
-    arr = ws.read_array()
+    arr = ws.io.read_array()
     codes = sorted({int(v) for v in np.unique(arr) if v != 0})
     # Codes 2, 4, 6, 8 must form a strictly increasing sequence (canonical
     # Pfafstetter); if fewer than 4 tributaries survived, the prefix
@@ -429,4 +429,4 @@ def test_merge_to_neighbour_relabels_to_zero_when_no_qualifying_neighbour():
     # count, all basins are small.
     ws = fd.basins(min_area_cells=10**6, merge_small="merge_to_neighbour")
     # No basin qualifies, all cells fall back to 0.
-    assert int(ws.read_array().max()) == 0
+    assert int(ws.io.read_array().max()) == 0

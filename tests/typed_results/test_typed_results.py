@@ -125,7 +125,7 @@ class TestMetadataPersistence:
         assert reopened.routing == "dinf"
         assert reopened.encoding == "taudem"
         assert reopened.shape == (1, 3, 3)
-        assert np.array_equal(reopened.read_array(), fd_array)
+        assert np.array_equal(reopened.io.read_array(), fd_array)
 
 
 class TestOpenFallbackPolicy:

@@ -136,7 +136,7 @@ class RoutingMixin:
                 downhill = max_slope > 0
                 arr[rr[downhill], cc[downhill]] = best_dir[downhill]
             if forced is not None:
-                indices = self.nearest_cell(forced)
+                indices = self.cell.rowcol(forced, clip=True)
                 for i, ind in enumerate(indices):
                     arr[tuple(ind)] = forced.loc[i, "direction"]
             plain_ds = Dataset.from_array(
@@ -153,7 +153,7 @@ class RoutingMixin:
             # Replace -1 (sentinel from rho8 helper) with the dataset no-data value.
             arr[arr < 0] = Dataset.default_no_data_value
             if forced is not None:
-                indices = self.nearest_cell(forced)
+                indices = self.cell.rowcol(forced, clip=True)
                 for i, ind in enumerate(indices):
                     arr[tuple(ind)] = forced.loc[i, "direction"]
             plain_ds = Dataset.from_array(
@@ -297,7 +297,7 @@ class RoutingMixin:
                 >>> dem = DEM(ds.raster)
                 >>> fd = dem.flow_direction(method="d8")
                 >>> acc = dem.flow_accumulation(fd)
-                >>> int(acc.read_array().max()) > 0
+                >>> int(acc.io.read_array().max()) > 0
                 True
 
             - A D∞ `FlowDirection` triggers the truncation warning:
@@ -359,7 +359,7 @@ class RoutingMixin:
             )
 
         acc = flow_direction.accumulate(weights=weights)
-        arr = acc.read_array().astype(np.int32, copy=False)
+        arr = acc.io.read_array().astype(np.int32, copy=False)
         # Restore the dataset no-data sentinel where the original DEM is no-data.
         elev = self.values
         nodata_mask = np.isnan(elev)
@@ -387,7 +387,7 @@ class RoutingMixin:
                 contain `np.nan`.
         """
         flow_direction = self.flow_direction()
-        flow_dir = flow_direction.read_array(band=0).astype(np.float32)
+        flow_dir = flow_direction.io.read_array(band=0).astype(np.float32)
         no_val = flow_direction.no_data_value[0]
         flow_dir[np.isclose(flow_dir, no_val, rtol=0.00001)] = np.nan
         return cell_indices_from_directions(flow_dir, DIR_OFFSETS)
@@ -412,7 +412,7 @@ class RoutingMixin:
         if not isinstance(path, str):
             raise TypeError(f"path: {path} input should be string type")
 
-        basins_a = basins.read_array()
+        basins_a = basins.io.read_array()
         no_val = np.float32(basins.no_data_value[0])
 
         valid_mask = basins_a != no_val

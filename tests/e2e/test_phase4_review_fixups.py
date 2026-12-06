@@ -107,7 +107,7 @@ def test_grid_lidar_mean_isolates_per_cell():
         aggregate="mean",
         epsg=3857,
     )
-    arr = ds.read_array()
+    arr = ds.io.read_array()
     assert float(arr[0, 0]) == pytest.approx(2.0)  # mean({1, 3})
     assert float(arr[0, 1]) == pytest.approx(150.0)  # mean({100, 200})
 
@@ -128,7 +128,7 @@ def test_grid_lidar_median_isolates_per_cell():
         aggregate="median",
         epsg=3857,
     )
-    arr = ds.read_array()
+    arr = ds.io.read_array()
     assert float(arr[0, 0]) == pytest.approx(2.0)
     assert float(arr[0, 1]) == pytest.approx(200.0)
 
@@ -214,7 +214,7 @@ def test_topobathy_fusion_min_blend_picks_lower():
         geo_ref=GeoReference(top_left_corner=(0, 0), cell_size=1.0, epsg=4326),
     )
     fused = topobathy_fusion(topo, bathy, blend="min")
-    arr = fused.read_array()
+    arr = fused.io.read_array()
     expected = np.array([[-3.0, -5.0], [-4.0, -6.0]], dtype=np.float32)
     np.testing.assert_allclose(arr, expected, atol=1e-3)
 
@@ -332,7 +332,7 @@ def test_grid_lidar_mean_5000_points_matches_naive():
         aggregate="mean",
     )
     elapsed = time.perf_counter() - t0
-    out = ds.read_array()
+    out = ds.io.read_array()
     assert elapsed < 1.0
 
     # Naive reference (sum / count per cell).
@@ -367,7 +367,7 @@ def test_topobathy_min_blend_nan_picks_other_operand():
         geo_ref=GeoReference(top_left_corner=(0, 0), cell_size=1.0, epsg=4326),
     )
     fused = topobathy_fusion(topo, bathy, blend="min")
-    arr = fused.read_array()
+    arr = fused.io.read_array()
     # (0, 0): NaN-min(-3) → -3. (0, 1): NaN-min(5) → 5.
     assert float(arr[0, 0]) == pytest.approx(-3.0)
     assert float(arr[0, 1]) == pytest.approx(5.0)

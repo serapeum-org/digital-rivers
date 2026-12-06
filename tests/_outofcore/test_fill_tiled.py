@@ -58,7 +58,7 @@ def _run_tiled(arr: np.ndarray, tile, cache="evict", scratch=None) -> np.ndarray
             ),
         )
         try:
-            return np.asarray(out.read_array()).astype(np.float32)
+            return np.asarray(out.io.read_array()).astype(np.float32)
         finally:
             dem.close()
             out.close()
@@ -110,7 +110,7 @@ class TestDtypePreservation:
                 dem, os.path.join(tmp, "o.tif"), tile_rows=5, tile_cols=5
             )
             try:
-                got = np.asarray(out.read_array())
+                got = np.asarray(out.io.read_array())
                 assert got.dtype == np.float64
                 np.testing.assert_array_equal(got, base)
             finally:
@@ -181,7 +181,7 @@ class TestGuards:
                 dem, os.path.join(tmp, "o.tif"), tile_rows=5, tile_cols=5, epsilon=0.001
             )
             try:
-                assert np.asarray(out.read_array()).shape == arr.shape
+                assert np.asarray(out.io.read_array()).shape == arr.shape
             finally:
                 dem.close()
                 out.close()

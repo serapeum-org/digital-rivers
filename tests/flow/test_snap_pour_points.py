@@ -78,7 +78,7 @@ def test_min_acc_filter_excludes_low_accumulation_candidates():
     dem, acc = _build_acc(z)
     pts = gpd.GeoDataFrame({"id": [0]}, geometry=[Point(6.5, -4.5)], crs=4326)
     # Set min_acc above any reachable accumulation; point should not move.
-    huge = float(acc.read_array().max()) + 100.0
+    huge = float(acc.io.read_array().max()) + 100.0
     out = acc.snap_pour_points(pts, radius_cells=3, min_acc=huge)
     snapped_col = int((out.iloc[0]["snapped_x"] - 0.5) / 1.0)
     assert snapped_col == 6  # unchanged

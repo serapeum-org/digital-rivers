@@ -60,7 +60,7 @@ def _run(fd: np.ndarray, tile, weights=None):
             tile_cols=tile[1],
         )
         try:
-            return np.asarray(out.read_array()).astype(np.float64)
+            return np.asarray(out.io.read_array()).astype(np.float64)
         finally:
             fdds.close()
             out.close()

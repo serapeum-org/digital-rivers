@@ -23,7 +23,7 @@ def test_scale_factor_one_is_noop():
     acc = fd.accumulate()
     _, up = fd.upscale(scale_factor=1, accumulation=acc)
     assert type(up) is FlowDirection
-    np.testing.assert_array_equal(up.read_array(), fd.read_array())
+    np.testing.assert_array_equal(up.io.read_array(), fd.io.read_array())
 
 
 def test_scale_factor_two_halves_dimensions():
@@ -127,7 +127,7 @@ def test_cotat_6x6_round_trip_sf2_no_runtime_error():
     acc = fd.accumulate()
     result = fd.upscale(scale_factor=2, accumulation=acc, dem=dem)
     coarse_fd = result[1]
-    arr = coarse_fd.read_array()
+    arr = coarse_fd.io.read_array()
     # Coarse output is 3x3 (6/2).
     assert arr.shape[-2:] == (3, 3)
     assert coarse_fd.routing == "d8"

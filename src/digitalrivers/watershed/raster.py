@@ -123,7 +123,7 @@ class WatershedRaster(Dataset):
                 True
         """
         if self._basin_count is None:
-            unique = np.unique(self.read_array())
+            unique = np.unique(self.io.read_array())
             self._basin_count = int((unique != 0).sum())
         return self._basin_count
 
@@ -291,7 +291,7 @@ class WatershedRaster(Dataset):
         """
         gt = self.geotransform
         cell_area_m2 = abs(gt[1] * gt[5])
-        labels = self.read_array().astype(np.int32, copy=False)
+        labels = self.io.read_array().astype(np.int32, copy=False)
         unique_ids = sorted({int(v) for v in np.unique(labels) if v != 0})
 
         available: dict[str, list] = {"basin_id": [], "area_km2": []}
@@ -315,7 +315,7 @@ class WatershedRaster(Dataset):
             available["centroid_y"].append(float(cy))
 
         if dem is not None:
-            elev = dem.read_array().astype(np.float64, copy=False)
+            elev = dem.io.read_array().astype(np.float64, copy=False)
             no_val = dem.no_data_value[0] if dem.no_data_value else None
             if no_val is not None:
                 elev = np.where(elev == no_val, np.nan, elev)
@@ -350,7 +350,7 @@ class WatershedRaster(Dataset):
                     available["hypsometric_integral"].append(hi)
 
         if slope is not None:
-            slope_arr = slope.read_array().astype(np.float64, copy=False)
+            slope_arr = slope.io.read_array().astype(np.float64, copy=False)
             no_val = slope.no_data_value[0] if slope.no_data_value else None
             if no_val is not None:
                 slope_arr = np.where(slope_arr == no_val, np.nan, slope_arr)
@@ -370,7 +370,7 @@ class WatershedRaster(Dataset):
             # outlet. Only `flow_direction` and the cell size drive the
             # computation; pass `accumulation` if you want the matching
             # routing checked against this WatershedRaster's routing tag.
-            fdir_arr = flow_direction.read_array().astype(np.int32, copy=False)
+            fdir_arr = flow_direction.io.read_array().astype(np.int32, copy=False)
             lengths = kahn_max_upslope_length(fdir_arr, abs(gt[1]))
 
             available["longest_flow_path_m"] = []
@@ -388,7 +388,7 @@ class WatershedRaster(Dataset):
                     available["longest_flow_path_m"].append(np.nan)
 
         if streams is not None:
-            sm = streams.read_array().astype(bool, copy=False)
+            sm = streams.io.read_array().astype(bool, copy=False)
             cell_size = abs(gt[1])
             # If the caller supplies a FlowDirection, weight each stream
             # cell's length by whether its D8 code is cardinal (×1) or
@@ -397,7 +397,7 @@ class WatershedRaster(Dataset):
             # this under-estimates length on diagonal-heavy networks by
             # ~5-10% but stays cheap.
             if flow_direction is not None:
-                fdir_arr = flow_direction.read_array()
+                fdir_arr = flow_direction.io.read_array()
                 diag_mask = np.isin(fdir_arr, np.array([1, 3, 5, 7]))
             else:
                 diag_mask = None
@@ -437,7 +437,7 @@ class WatershedRaster(Dataset):
             `geopandas.GeoDataFrame` with columns `basin_id` (int) and
             `geometry` (Polygon / MultiPolygon).
         """
-        arr = self.read_array().astype(np.int32, copy=False)
+        arr = self.io.read_array().astype(np.int32, copy=False)
         gt = self.geotransform
         x0, dx, _, y0, _, dy = gt
         unique_ids = sorted({int(v) for v in np.unique(arr) if v != 0})

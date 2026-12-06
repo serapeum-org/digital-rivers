@@ -25,9 +25,9 @@ def test_threshold_one_returns_every_non_headwater_cell():
     sr = acc.streams(threshold=1)
     assert type(sr) is StreamRaster
     assert sr.routing == "d8"
-    arr = sr.read_array()
+    arr = sr.io.read_array()
     # Every cell with at least one upstream contributor (acc >= 1) is a stream cell.
-    acc_arr = acc.read_array()
+    acc_arr = acc.io.read_array()
     expected = (acc_arr >= 1).astype(np.uint8)
     np.testing.assert_array_equal(arr, expected)
 
@@ -36,10 +36,10 @@ def test_threshold_max_returns_outlet_only():
     z = channel_z()
     dem = _make_dem(z)
     acc = _build_acc(dem)
-    acc_arr = acc.read_array()
+    acc_arr = acc.io.read_array()
     max_acc = float(acc_arr.max())
     sr = acc.streams(threshold=max_acc)
-    arr = sr.read_array()
+    arr = sr.io.read_array()
     assert arr.sum() == int((acc_arr >= max_acc).sum())
 
 
@@ -47,7 +47,7 @@ def test_monotonic_decrease_in_stream_count_as_threshold_grows():
     z = channel_z()
     dem = _make_dem(z)
     acc = _build_acc(dem)
-    counts = [acc.streams(threshold=t).read_array().sum() for t in (1, 2, 4, 8, 16)]
+    counts = [acc.streams(threshold=t).io.read_array().sum() for t in (1, 2, 4, 8, 16)]
     # Non-increasing sequence.
     for a, b in zip(counts, counts[1:]):
         assert b <= a
@@ -63,7 +63,7 @@ def test_km2_threshold_with_unit_cell_size():
     acc = _build_acc(dem)
     sr_km2 = acc.streams(threshold=2.0, units="km2")
     sr_cells = acc.streams(threshold=2)
-    np.testing.assert_array_equal(sr_km2.read_array(), sr_cells.read_array())
+    np.testing.assert_array_equal(sr_km2.io.read_array(), sr_cells.io.read_array())
 
 
 def test_m2_threshold_with_unit_cell_size():
@@ -73,7 +73,7 @@ def test_m2_threshold_with_unit_cell_size():
     # cell_area = 100 m². threshold_m2=300 → cells_threshold=3.
     sr_m2 = acc.streams(threshold=300.0, units="m2")
     sr_cells = acc.streams(threshold=3)
-    np.testing.assert_array_equal(sr_m2.read_array(), sr_cells.read_array())
+    np.testing.assert_array_equal(sr_m2.io.read_array(), sr_cells.io.read_array())
 
 
 # ----- Slope-area criterion ----------------------------------------------------------------
@@ -96,7 +96,7 @@ def test_slope_area_criterion_filters_by_support():
     assert type(sr) is StreamRaster
     # The outlet, despite high accumulation, has low slope and may drop out.
     # Just verify the result is well-formed.
-    arr = sr.read_array()
+    arr = sr.io.read_array()
     assert arr.dtype == np.uint8
     assert set(np.unique(arr)).issubset({0, 1})
 
@@ -149,7 +149,7 @@ class TestStreamsEnvelopeKwarg:
         """Passing a Dataset whose no_data_value masks some cells excludes
         them from the stream raster regardless of accumulation."""
         acc = _simple_acc()
-        rows, cols = acc.read_array().shape
+        rows, cols = acc.io.read_array().shape
         env_arr = np.ones((rows, cols), dtype=np.float32)
         env_arr[0, :] = -9999.0  # entire row marked no-data
         env_ds = Dataset.from_array(
@@ -158,31 +158,31 @@ class TestStreamsEnvelopeKwarg:
             no_data_value=-9999.0,
         )
         sr = acc.streams(threshold=1, envelope=env_ds)
-        arr = sr.read_array()
+        arr = sr.io.read_array()
         assert int(arr[0, :].sum()) == 0, "Row 0 should be excluded by envelope"
 
     def test_envelope_ndarray_bool_input(self):
         """A bool ndarray envelope masks cells where False."""
         acc = _simple_acc()
-        rows, cols = acc.read_array().shape
+        rows, cols = acc.io.read_array().shape
         env = np.ones((rows, cols), dtype=bool)
         env[:, 0] = False  # entire col 0 excluded
         sr = acc.streams(threshold=1, envelope=env)
-        assert int(sr.read_array()[:, 0].sum()) == 0
+        assert int(sr.io.read_array()[:, 0].sum()) == 0
 
     def test_envelope_ndarray_non_bool_input_cast(self):
         """A non-bool ndarray (e.g. uint8 0/1) is cast to bool."""
         acc = _simple_acc()
-        rows, cols = acc.read_array().shape
+        rows, cols = acc.io.read_array().shape
         env = np.ones((rows, cols), dtype=np.uint8)
         env[1, 0] = 0
         sr = acc.streams(threshold=1, envelope=env)
-        assert int(sr.read_array()[1, 0]) == 0
+        assert int(sr.io.read_array()[1, 0]) == 0
 
     def test_envelope_dataset_without_nodata_uses_finite_mask(self):
         """A Dataset without a no_data_value falls back to `isfinite`."""
         acc = _simple_acc()
-        rows, cols = acc.read_array().shape
+        rows, cols = acc.io.read_array().shape
         env_arr = np.ones((rows, cols), dtype=np.float32)
         env_arr[0, 0] = np.nan  # NaN should be excluded
         env_ds = Dataset.from_array(
@@ -190,14 +190,14 @@ class TestStreamsEnvelopeKwarg:
             geo_ref=GeoReference(top_left_corner=(0.0, 0.0), cell_size=1.0, epsg=4326),
         )
         sr = acc.streams(threshold=1, envelope=env_ds)
-        assert int(sr.read_array()[0, 0]) == 0
+        assert int(sr.io.read_array()[0, 0]) == 0
 
     def test_envelope_all_false_yields_no_streams(self):
         """An all-False envelope produces zero stream cells."""
         acc = _simple_acc()
-        env = np.zeros_like(acc.read_array(), dtype=bool)
+        env = np.zeros_like(acc.io.read_array(), dtype=bool)
         sr = acc.streams(threshold=1, envelope=env)
-        assert int(sr.read_array().sum()) == 0
+        assert int(sr.io.read_array().sum()) == 0
 
     def test_envelope_shape_mismatch_raises(self):
         """A mismatched-shape envelope raises ValueError with shape info."""

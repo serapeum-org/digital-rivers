@@ -125,7 +125,7 @@ class TestFillDepressionsEngine:
         in_mem = np.asarray(
             _dem(arr)
             .fill_depressions(method="priority_flood", epsilon=1e-3, engine="in_memory")
-            .read_array()
+            .io.read_array()
         )
         with tempfile.TemporaryDirectory() as tmp:
             out = _dem(arr).fill_depressions(
@@ -137,7 +137,7 @@ class TestFillDepressionsEngine:
                 eps_fill="exact",
             )
             try:
-                tiled = np.asarray(out.read_array())
+                tiled = np.asarray(out.io.read_array())
                 assert tiled.dtype == in_mem.dtype == np.dtype(dtype)
                 np.testing.assert_array_equal(tiled, in_mem)
             finally:
@@ -152,7 +152,7 @@ class TestFillDepressionsEngine:
         in_mem = np.asarray(
             _dem(arr)
             .fill_depressions(method="priority_flood", epsilon=1e-3, engine="in_memory")
-            .read_array()
+            .io.read_array()
         )
         with tempfile.TemporaryDirectory() as tmp:
             out = _dem(arr).fill_depressions(
@@ -164,7 +164,7 @@ class TestFillDepressionsEngine:
                 eps_fill="exact",
             )
             try:
-                tiled = np.asarray(out.read_array())
+                tiled = np.asarray(out.io.read_array())
                 assert np.issubdtype(in_mem.dtype, np.floating)
                 assert np.issubdtype(tiled.dtype, np.floating)
                 # the pit pool carries a real gradient, not a single truncated fill level
@@ -178,14 +178,14 @@ class TestFillDepressionsEngine:
         a = np.asarray(
             _dem(arr)
             .fill_depressions(method="priority_flood", epsilon=1e-3, eps_fill="exact")
-            .read_array()
+            .io.read_array()
         )
         b = np.asarray(
             _dem(arr)
             .fill_depressions(
                 method="priority_flood", epsilon=1e-3, eps_fill="monotone"
             )
-            .read_array()
+            .io.read_array()
         )
         np.testing.assert_array_equal(a, b)
 
@@ -195,12 +195,12 @@ class TestFillDepressionsEngine:
         exact = np.asarray(
             _dem(arr)
             .fill_depressions(method="priority_flood", epsilon=0.1, eps_fill="exact")
-            .read_array()
+            .io.read_array()
         )
         barnes = np.asarray(
             _dem(arr)
             .fill_depressions(method="priority_flood", epsilon=0.1, eps_fill="barnes")
-            .read_array()
+            .io.read_array()
         )
         assert not np.array_equal(exact, barnes)
 
@@ -252,14 +252,14 @@ class TestAccumulateEngine:
         dem = _dem(arr)
         filled = dem.fill_depressions(engine="in_memory")
         fd = filled.flow_direction()
-        in_mem = np.asarray(fd.accumulate().read_array()).astype(np.float64)
+        in_mem = np.asarray(fd.accumulate().io.read_array()).astype(np.float64)
         with tempfile.TemporaryDirectory() as tmp:
             out = fd.accumulate(
                 engine="tiled", out_path=os.path.join(tmp, "a.tif"), tile_size=5
             )
             try:
                 np.testing.assert_allclose(
-                    np.asarray(out.read_array()).astype(np.float64), in_mem
+                    np.asarray(out.io.read_array()).astype(np.float64), in_mem
                 )
             finally:
                 out.close()
@@ -275,7 +275,7 @@ class TestAccumulateEngine:
         arr = _seam_pit_dem()
         filled = _dem(arr).fill_depressions(engine="in_memory")
         fd = filled.flow_direction()
-        in_mem = np.asarray(filled.flow_accumulation(fd).read_array()).astype(
+        in_mem = np.asarray(filled.flow_accumulation(fd).io.read_array()).astype(
             np.float64
         )
         with tempfile.TemporaryDirectory() as tmp:
@@ -284,7 +284,7 @@ class TestAccumulateEngine:
             )
             try:
                 np.testing.assert_allclose(
-                    np.asarray(out.read_array()).astype(np.float64), in_mem
+                    np.asarray(out.io.read_array()).astype(np.float64), in_mem
                 )
             finally:
                 out.close()

@@ -638,7 +638,7 @@ class TestFlowAccumulationCoello:
         fd = DEM(coello_flow_direction_4000)
         acc_ds = dem.flow_accumulation(fd)
 
-        arr = acc_ds.read_array()
+        arr = acc_ds.io.read_array()
         assert acc_ds.dtype == ["int32"], f"Expected int32, got {acc_ds.dtype}"
 
         no_data = Dataset.default_no_data_value
@@ -670,7 +670,7 @@ class TestFlowAccumulationCoello:
         fd = DEM(coello_flow_direction_4000)
         acc_ds = dem.flow_accumulation(fd)
 
-        acc_arr = acc_ds.read_array()
+        acc_arr = acc_ds.io.read_array()
         elev = dem.values
         no_data = Dataset.default_no_data_value
 
@@ -695,7 +695,7 @@ class TestFlowAccumulationCoello:
         dem = DEM(coello_dem_4000)
         fd = DEM(coello_flow_direction_4000)
         acc_ds = dem.flow_accumulation(fd)
-        arr = acc_ds.read_array()
+        arr = acc_ds.io.read_array()
 
         no_data = Dataset.default_no_data_value
         valid = arr[arr != no_data]
@@ -721,7 +721,7 @@ class TestFlowAccumulationCoello:
         dem = DEM(coello_dem_4000)
         fd = DEM(coello_flow_direction_4000)
         acc_ds = dem.flow_accumulation(fd)
-        arr = acc_ds.read_array()
+        arr = acc_ds.io.read_array()
 
         no_data = Dataset.default_no_data_value
         valid = arr[arr != no_data]

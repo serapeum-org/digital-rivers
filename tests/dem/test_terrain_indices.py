@@ -21,7 +21,7 @@ class TestTPI:
         """
         z = np.full((5, 5), 10.0, dtype=np.float32)
         dem = _make_dem(z)
-        tpi = dem.tpi(window=3).read_array()
+        tpi = dem.tpi(window=3).io.read_array()
         assert np.allclose(tpi, 0.0)
 
     def test_ridge_cell_positive_tpi(self):
@@ -34,7 +34,7 @@ class TestTPI:
         z = np.zeros((5, 5), dtype=np.float32)
         z[2, 2] = 9.0
         dem = _make_dem(z)
-        tpi = dem.tpi(window=3).read_array()
+        tpi = dem.tpi(window=3).io.read_array()
         assert tpi[2, 2] > 0
 
     def test_valley_cell_negative_tpi(self):
@@ -47,7 +47,7 @@ class TestTPI:
         z = np.full((5, 5), 10.0, dtype=np.float32)
         z[2, 2] = 0.0
         dem = _make_dem(z)
-        tpi = dem.tpi(window=3).read_array()
+        tpi = dem.tpi(window=3).io.read_array()
         assert tpi[2, 2] < 0
 
     def test_invalid_window_rejected(self):
@@ -70,7 +70,7 @@ class TestTPI:
         """
         z = np.zeros((4, 4), dtype=np.float32)
         dem = _make_dem(z)
-        assert dem.tpi(window=3).read_array().dtype == np.float32
+        assert dem.tpi(window=3).io.read_array().dtype == np.float32
 
     def test_returns_dataset_with_dem_geotransform_and_epsg(self):
         """Test the output Dataset carries the DEM's geotransform and EPSG.
@@ -100,7 +100,7 @@ class TestTPI:
         """
         z = np.zeros((7, 7), dtype=np.float32)
         dem = _make_dem(z)
-        out = dem.tpi(window=window).read_array()
+        out = dem.tpi(window=window).io.read_array()
         assert out.shape == z.shape
 
 
@@ -121,7 +121,7 @@ class TestTPINoDataBoundary:
         z = np.full((5, 6), 100.0, dtype=np.float32)
         z[:, 3:] = np.nan
         dem = _make_dem(z)
-        tpi = dem.tpi(window=3).read_array()
+        tpi = dem.tpi(window=3).io.read_array()
         no_val = float(dem.no_data_value[0])
         # Cells at columns 0-2 (all valid neighbours at z=100) — TPI must be 0
         # because every valid neighbour shares the cell's elevation. The
@@ -148,7 +148,7 @@ class TestDeviationFromMean:
         """
         z = np.full((5, 5), 10.0, dtype=np.float32)
         dem = _make_dem(z)
-        dev = dem.deviation_from_mean(window=3).read_array()
+        dev = dem.deviation_from_mean(window=3).io.read_array()
         assert np.allclose(dev, 0.0)
 
     def test_peak_cell_positive_normalised_deviation(self):
@@ -160,7 +160,7 @@ class TestDeviationFromMean:
         z = np.zeros((5, 5), dtype=np.float32)
         z[2, 2] = 10.0
         dem = _make_dem(z)
-        dev = dem.deviation_from_mean(window=3).read_array()
+        dev = dem.deviation_from_mean(window=3).io.read_array()
         assert dev[2, 2] > 0
 
     def test_pit_cell_negative_normalised_deviation(self):
@@ -173,7 +173,7 @@ class TestDeviationFromMean:
         z = np.full((5, 5), 10.0, dtype=np.float32)
         z[2, 2] = 0.0
         dem = _make_dem(z)
-        dev = dem.deviation_from_mean(window=3).read_array()
+        dev = dem.deviation_from_mean(window=3).io.read_array()
         assert dev[2, 2] < 0
 
     def test_output_dtype_is_float32(self):
@@ -184,7 +184,7 @@ class TestDeviationFromMean:
         """
         z = np.zeros((4, 4), dtype=np.float32)
         dem = _make_dem(z)
-        assert dem.deviation_from_mean(window=3).read_array().dtype == np.float32
+        assert dem.deviation_from_mean(window=3).io.read_array().dtype == np.float32
 
     def test_invalid_window_rejected(self):
         """Test window < 1 raises ValueError.
@@ -210,7 +210,7 @@ class TestElevStd:
         """
         z = np.full((5, 5), 10.0, dtype=np.float32)
         dem = _make_dem(z)
-        sd = dem.elev_std(window=3).read_array()
+        sd = dem.elev_std(window=3).io.read_array()
         assert np.allclose(sd, 0.0)
 
     def test_step_function_has_finite_sd_near_step(self):
@@ -223,7 +223,7 @@ class TestElevStd:
         z = np.zeros((5, 5), dtype=np.float32)
         z[:, 3:] = 10.0
         dem = _make_dem(z)
-        sd = dem.elev_std(window=3).read_array()
+        sd = dem.elev_std(window=3).io.read_array()
         # Cells along the boundary column have SD > 0.
         assert (sd[:, 2] > 0).all()
 
@@ -237,7 +237,7 @@ class TestElevStd:
         rng = np.random.default_rng(11)
         z = rng.uniform(0, 100, size=(10, 10)).astype(np.float32)
         dem = _make_dem(z)
-        sd = dem.elev_std(window=3).read_array()
+        sd = dem.elev_std(window=3).io.read_array()
         assert (sd >= 0).all()
 
     def test_output_dtype_is_float32(self):
@@ -248,7 +248,7 @@ class TestElevStd:
         """
         z = np.zeros((4, 4), dtype=np.float32)
         dem = _make_dem(z)
-        assert dem.elev_std(window=3).read_array().dtype == np.float32
+        assert dem.elev_std(window=3).io.read_array().dtype == np.float32
 
     def test_invalid_window_rejected(self):
         """Test window < 1 raises ValueError.
@@ -274,7 +274,7 @@ class TestRuggedness:
         """
         z = np.full((5, 5), 10.0, dtype=np.float32)
         dem = _make_dem(z)
-        tri = dem.ruggedness(window=3).read_array()
+        tri = dem.ruggedness(window=3).io.read_array()
         assert np.allclose(tri, 0.0)
 
     def test_centre_peak_has_positive_ruggedness_around_it(self):
@@ -287,7 +287,7 @@ class TestRuggedness:
         z = np.zeros((5, 5), dtype=np.float32)
         z[2, 2] = 9.0
         dem = _make_dem(z)
-        tri = dem.ruggedness(window=3).read_array()
+        tri = dem.ruggedness(window=3).io.read_array()
         assert tri[2, 2] > 0
         # Neighbours of the peak also see the height difference.
         assert tri[1, 2] > 0
@@ -312,7 +312,7 @@ class TestRuggedness:
         """
         z = np.zeros((4, 4), dtype=np.float32)
         dem = _make_dem(z)
-        assert dem.ruggedness(window=3).read_array().dtype == np.float32
+        assert dem.ruggedness(window=3).io.read_array().dtype == np.float32
 
     def test_larger_window_includes_more_neighbours(self):
         """Test a wider window incorporates more neighbours.
@@ -326,8 +326,8 @@ class TestRuggedness:
         z = np.zeros((7, 7), dtype=np.float32)
         z[3, 3] = 9.0
         dem = _make_dem(z)
-        small = dem.ruggedness(window=3).read_array()
-        large = dem.ruggedness(window=5).read_array()
+        small = dem.ruggedness(window=3).io.read_array()
+        large = dem.ruggedness(window=5).io.read_array()
         # The larger window should produce more non-zero ruggedness cells
         # because more cells see the peak.
         assert (large > 0).sum() >= (small > 0).sum()
@@ -346,7 +346,7 @@ class TestCurvature:
         z = np.full((5, 5), 10.0, dtype=np.float32)
         dem = _make_dem(z)
         for kind in ("plan", "profile", "total", "mean", "gaussian"):
-            arr = dem.curvature(kind=kind).read_array()
+            arr = dem.curvature(kind=kind).io.read_array()
             assert np.allclose(arr, 0.0), f"{kind} curvature on flat DEM should be 0"
 
     def test_inclined_plane_total_curvature_zero(self):
@@ -360,7 +360,7 @@ class TestCurvature:
         x, y = np.meshgrid(np.arange(7), np.arange(7))
         z = (x + y).astype(np.float32)
         dem = _make_dem(z)
-        arr = dem.curvature(kind="total").read_array()
+        arr = dem.curvature(kind="total").io.read_array()
         # Interior cells (avoid the padded edge) should be ~0.
         interior = arr[1:-1, 1:-1]
         assert np.allclose(interior, 0.0, atol=1e-5)
@@ -378,7 +378,7 @@ class TestCurvature:
         x, y = np.meshgrid(np.arange(-3, 4), np.arange(-3, 4))
         z = (-(x * x + y * y)).astype(np.float32)
         dem = _make_dem(z)
-        arr = dem.curvature(kind="total").read_array()
+        arr = dem.curvature(kind="total").io.read_array()
         interior = arr[2:-2, 2:-2]
         assert (interior < 0).all(), (
             f"Total curvature on a downward paraboloid must be < 0 in the "
@@ -412,7 +412,7 @@ class TestCurvature:
         """
         z = np.zeros((5, 5), dtype=np.float32)
         dem = _make_dem(z)
-        out = dem.curvature(kind=kind).read_array()
+        out = dem.curvature(kind=kind).io.read_array()
         assert out.dtype == np.float32
         assert out.shape == z.shape
 
@@ -427,8 +427,8 @@ class TestCurvature:
         x, y = np.meshgrid(np.arange(-3, 4), np.arange(-3, 4))
         z = (-(x * x + y * y)).astype(np.float32)
         dem = _make_dem(z)
-        total = dem.curvature(kind="total").read_array()
-        mean = dem.curvature(kind="mean").read_array()
+        total = dem.curvature(kind="total").io.read_array()
+        mean = dem.curvature(kind="mean").io.read_array()
         # Interior cells away from the padded edge.
         total_int = total[2:-2, 2:-2]
         mean_int = mean[2:-2, 2:-2]
@@ -445,7 +445,7 @@ class TestCurvature:
         x, y = np.meshgrid(np.arange(-3, 4), np.arange(-3, 4))
         z = (-(x * x + y * y)).astype(np.float32)
         dem = _make_dem(z)
-        arr = dem.curvature(kind="gaussian").read_array()
+        arr = dem.curvature(kind="gaussian").io.read_array()
         no_val = -9999.0
         finite = arr[arr != no_val]
         assert np.isfinite(finite).all()
@@ -463,7 +463,7 @@ class TestNormalVectorDeviation:
         """
         z = np.full((5, 5), 10.0, dtype=np.float32)
         dem = _make_dem(z)
-        arr = dem.normal_vector_deviation(window=3).read_array()
+        arr = dem.normal_vector_deviation(window=3).io.read_array()
         assert np.allclose(arr, 0.0, atol=1e-5)
 
     def test_paraboloid_has_positive_deviation_off_peak(self):
@@ -477,7 +477,7 @@ class TestNormalVectorDeviation:
         x, y = np.meshgrid(np.arange(-3, 4), np.arange(-3, 4))
         z = (-(x * x + y * y)).astype(np.float32)
         dem = _make_dem(z)
-        arr = dem.normal_vector_deviation(window=3).read_array()
+        arr = dem.normal_vector_deviation(window=3).io.read_array()
         # Cells away from the peak (large |x|+|y|) should carry some
         # deviation since normals diverge there.
         edge = arr[0, 0]
@@ -493,7 +493,7 @@ class TestNormalVectorDeviation:
         rng = np.random.default_rng(42)
         z = rng.uniform(0, 10, size=(8, 8)).astype(np.float32)
         dem = _make_dem(z)
-        arr = dem.normal_vector_deviation(window=3).read_array()
+        arr = dem.normal_vector_deviation(window=3).io.read_array()
         valid = arr != float(dem.no_data_value[0])
         assert (arr[valid] >= 0).all()
 
@@ -509,7 +509,7 @@ class TestNormalVectorDeviation:
         x, y = np.meshgrid(np.arange(7), np.arange(7))
         z = (2.0 * x + y).astype(np.float32)
         dem = _make_dem(z)
-        arr = dem.normal_vector_deviation(window=3).read_array()
+        arr = dem.normal_vector_deviation(window=3).io.read_array()
         # Take only the deep interior — well away from the reflective
         # boundary's slope-discontinuity artefacts.
         deep_interior = arr[2:-2, 2:-2]
@@ -523,7 +523,7 @@ class TestNormalVectorDeviation:
         """
         z = np.zeros((4, 4), dtype=np.float32)
         dem = _make_dem(z)
-        out = dem.normal_vector_deviation(window=3).read_array()
+        out = dem.normal_vector_deviation(window=3).io.read_array()
         assert out.dtype == np.float32
 
     def test_invalid_window_rejected(self):
@@ -550,7 +550,7 @@ class TestOpenness:
         """
         z = np.full((5, 5), 10.0, dtype=np.float32)
         dem = _make_dem(z)
-        arr = dem.openness(search_radius=2).read_array()
+        arr = dem.openness(search_radius=2).io.read_array()
         assert np.allclose(arr, np.pi / 2.0, atol=1e-5)
 
     def test_peak_has_higher_openness_than_pit(self):
@@ -564,7 +564,7 @@ class TestOpenness:
         z = np.zeros((5, 5), dtype=np.float32)
         z[2, 2] = 10.0
         dem = _make_dem(z)
-        arr = dem.openness(search_radius=3).read_array()
+        arr = dem.openness(search_radius=3).io.read_array()
         # The peak sees nothing higher than itself in any direction; its
         # openness is π/2. Neighbour cells see the peak above them, so
         # their openness is strictly less than π/2.
@@ -604,7 +604,7 @@ class TestOpenness:
         z = np.full((5, 5), 10.0, dtype=np.float32)
         z[2, 2] = 0.0
         dem = _make_dem(z)
-        arr = dem.openness(search_radius=3, kind="negative").read_array()
+        arr = dem.openness(search_radius=3, kind="negative").io.read_array()
         # The pit at (2,2) is below every surrounding cell; its negative
         # openness should exceed the corner cell's.
         assert arr[2, 2] > arr[0, 0] + 1e-5
@@ -617,7 +617,7 @@ class TestOpenness:
         """
         z = np.zeros((4, 4), dtype=np.float32)
         dem = _make_dem(z)
-        assert dem.openness(search_radius=2).read_array().dtype == np.float32
+        assert dem.openness(search_radius=2).io.read_array().dtype == np.float32
 
 
 class TestSkyViewFactor:
@@ -632,7 +632,7 @@ class TestSkyViewFactor:
         """
         z = np.full((5, 5), 10.0, dtype=np.float32)
         dem = _make_dem(z)
-        arr = dem.sky_view_factor(search_radius=2).read_array()
+        arr = dem.sky_view_factor(search_radius=2).io.read_array()
         assert np.allclose(arr, 1.0, atol=1e-5)
 
     def test_pit_has_lower_svf_than_neighbour(self):
@@ -646,7 +646,7 @@ class TestSkyViewFactor:
         z = np.full((5, 5), 10.0, dtype=np.float32)
         z[2, 2] = 0.0
         dem = _make_dem(z)
-        arr = dem.sky_view_factor(search_radius=2).read_array()
+        arr = dem.sky_view_factor(search_radius=2).io.read_array()
         assert arr[2, 2] < arr[0, 0] - 1e-5
 
     def test_svf_in_unit_interval(self):
@@ -659,7 +659,7 @@ class TestSkyViewFactor:
         rng = np.random.default_rng(7)
         z = rng.uniform(0, 50, size=(10, 10)).astype(np.float32)
         dem = _make_dem(z)
-        arr = dem.sky_view_factor(search_radius=3).read_array()
+        arr = dem.sky_view_factor(search_radius=3).io.read_array()
         valid = arr != float(dem.no_data_value[0])
         assert (arr[valid] >= 0).all()
         assert (arr[valid] <= 1).all()
@@ -683,7 +683,7 @@ class TestSkyViewFactor:
         """
         z = np.zeros((4, 4), dtype=np.float32)
         dem = _make_dem(z)
-        assert dem.sky_view_factor(search_radius=2).read_array().dtype == np.float32
+        assert dem.sky_view_factor(search_radius=2).io.read_array().dtype == np.float32
 
     def test_pit_lower_svf_relative_to_flat(self):
         """Test the SVF at a pit is strictly less than the flat-terrain SVF (1.0).
@@ -695,7 +695,7 @@ class TestSkyViewFactor:
         z = np.full((5, 5), 10.0, dtype=np.float32)
         z[2, 2] = 0.0
         dem = _make_dem(z)
-        arr = dem.sky_view_factor(search_radius=2).read_array()
+        arr = dem.sky_view_factor(search_radius=2).io.read_array()
         assert arr[2, 2] < 1.0
 
 

@@ -191,7 +191,7 @@ class TestRho8:
         dem = _make_dem(z)
         fd1 = dem.flow_direction(method="rho8", seed=42)
         fd2 = dem.flow_direction(method="rho8", seed=42)
-        np.testing.assert_array_equal(fd1.read_array(), fd2.read_array())
+        np.testing.assert_array_equal(fd1.io.read_array(), fd2.io.read_array())
 
     def test_different_seeds_can_differ_on_flat_cells(self):
         # Flat surface: every direction has identical slope (zero). Rho8's perturbation

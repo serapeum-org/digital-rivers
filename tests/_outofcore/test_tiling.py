@@ -138,7 +138,7 @@ class TestReadWriteRoundTrip:
         rows, cols = 13, 17
         with tempfile.TemporaryDirectory() as tmp:
             src = _valued_raster(rows, cols, os.path.join(tmp, "src.tif"))
-            out = Dataset.create_empty(
+            out = Dataset.create(
                 rows,
                 cols,
                 geo_ref=GeoReference(geo=src.geotransform, epsg=src.epsg),
@@ -153,14 +153,14 @@ class TestReadWriteRoundTrip:
                 for s in plan_tiles(rows, cols, tile[0], tile[1], halo=1):
                     arr, core = read_tile(src, s, rows, cols)
                     write_core(out, s, arr[core])
-                np.testing.assert_array_equal(np.asarray(out.read_array()), source)
+                np.testing.assert_array_equal(np.asarray(out.io.read_array()), source)
             finally:
                 src.close()
                 out.close()
 
     def test_write_core_shape_guard(self):
         with tempfile.TemporaryDirectory() as tmp:
-            out = Dataset.create_empty(
+            out = Dataset.create(
                 6,
                 6,
                 geo_ref=GeoReference(geo=(0, 1, 0, 0, 0, -1), epsg=4326),

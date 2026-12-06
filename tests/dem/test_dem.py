@@ -92,10 +92,10 @@ class TestFlowDirection:
         assert fd.encoding == "digitalrivers"
         assert fd.no_data_value == (Dataset.default_no_data_value,)
         assert fd.dtype == ["int32"]
-        arr = fd.read_array()
+        arr = fd.io.read_array()
         # check that the no data value is set correctly in the array.
         assert arr[0, 0] == Dataset.default_no_data_value
-        arr_validation = flow_direction_validation.read_array()
+        arr_validation = flow_direction_validation.io.read_array()
         # P5 made D8 stricter: cells with max-slope <= 0 (uphill-only neighbourhoods)
         # are now sinks instead of being assigned the least-negative direction. The new
         # algorithm marks two extra cells as no-data on the Coello fixture; on every
@@ -116,7 +116,7 @@ def test_flow_accumulation(
     assert isinstance(acc, Dataset)
     assert acc.no_data_value == (Dataset.default_no_data_value,)
     assert acc.dtype == ["int32"]
-    arr = acc.read_array()
+    arr = acc.io.read_array()
     assert arr[0, 0] == Dataset.default_no_data_value
     arr_validation = coello_flow_accumulation_4000.ReadAsArray()
     assert np.array_equal(arr, arr_validation, equal_nan=True)

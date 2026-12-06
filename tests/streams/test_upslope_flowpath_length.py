@@ -30,7 +30,7 @@ class TestUpslopeFlowpathLength:
 
         fd = FlowDirection.from_dataset(fd_ds, routing="d8")
         out = fd.upslope_flowpath_length()
-        arr = out.read_array()
+        arr = out.io.read_array()
         assert abs(arr[0, 4] - 4.0) < 1e-5, f"Outlet length {arr[0, 4]}"
         assert arr[0, 0] == 0.0, f"Source must be 0, got {arr[0, 0]}"
 
@@ -56,7 +56,7 @@ class TestUpslopeFlowpathLength:
 
         fd = FlowDirection.from_dataset(fd_ds, routing="d8")
         out = fd.upslope_flowpath_length()
-        arr = out.read_array()
+        arr = out.io.read_array()
         sqrt2 = float(2.0**0.5)
         assert abs(arr[1, 1] - sqrt2) < 1e-5, f"Single-diag length {arr[1, 1]}"
         assert abs(arr[2, 2] - 2 * sqrt2) < 1e-5, f"Two-diag length {arr[2, 2]}"
@@ -78,7 +78,7 @@ class TestUpslopeFlowpathLength:
 
         fd = FlowDirection.from_dataset(fd_ds, routing="d8")
         out = fd.upslope_flowpath_length()
-        arr = out.read_array()
+        arr = out.io.read_array()
         assert arr[0, 0] == 0.0, f"Source must be 0, got {arr[0, 0]}"
 
     def test_dataset_dtype_is_float32(self):
@@ -98,7 +98,7 @@ class TestUpslopeFlowpathLength:
         dem = _make_dem(z)
         fd = dem.flow_direction(method="d8")
         out = fd.upslope_flowpath_length()
-        assert out.read_array().dtype == np.float32
+        assert out.io.read_array().dtype == np.float32
 
     def test_multi_direction_routing_rejected(self):
         """Test multi-direction routing raises ValueError.

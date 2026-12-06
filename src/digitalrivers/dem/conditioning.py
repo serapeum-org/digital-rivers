@@ -343,7 +343,7 @@ class ConditioningMixin:
         # float32, which would make the in-memory fill disagree with the native-precision tiled engine (the
         # epsilon>0 ramp is shared, so engine="auto" must give identical results). Build the no-data mask from the
         # sentinel here (read_array returns the raw sentinel, not NaN) to match the tiled path.
-        native = np.asarray(self.read_array())
+        native = np.asarray(self.io.read_array())
         no_val = self.no_data_value[0]
         nodata_mask = np.isnan(native)
         if no_val is not None and not np.isnan(no_val):

@@ -59,7 +59,7 @@ def tile_windows(
     Yields one `pyramids.dataset.Window` per tile so callers can stream a
     continental DEM through any per-tile algorithm without ever
     materialising the full raster in memory. A `Window` is what
-    `Dataset.read_array(window=...)` and `Dataset.write_array(window=...)`
+    `Dataset.io.read_array(window=...)` and `Dataset.io.write_array(window=...)`
     both take, so a tile can be read and written back with the same object.
 
     Tile size defaults match the COG / Cloud-Optimised GeoTIFF spec
@@ -120,7 +120,7 @@ def tile_windows(
             ...     ),
             ... )
             >>> win = list(tile_windows(ds, tile_rows=3, tile_cols=3))[1]
-            >>> tile = np.asarray(ds.read_array(window=win))
+            >>> tile = np.asarray(ds.io.read_array(window=win))
             >>> bool((tile == arr[0:3, 3:5]).all())
             True
     """
@@ -148,7 +148,7 @@ def dask_backend(*args, **kwargs):
 
     Full Dask-graph integration remains deferred. The chunked-iteration
     half ships as :func:`tile_windows` — callers process continental DEMs
-    by looping `for win in tile_windows(ds): chunk = ds.read_array(window=win)`
+    by looping `for win in tile_windows(ds): chunk = ds.io.read_array(window=win)`
     without loading the full mosaic in memory.
 
     References:
@@ -168,7 +168,7 @@ def write_cog(dataset, path: str, compress: str = "deflate") -> str:
     the canonical COG writer. COG is the standard cloud-native format for
     raster data: internally tiled, internally overviewed, and indexable by
     HTTP range requests — the foundation of every modern STAC-based pipeline.
-    Reach for `dataset.to_cog(...)` directly when you need the full option
+    Reach for `dataset.cog.to_cog(...)` directly when you need the full option
     matrix (overviews, blocksize, tiling scheme, reprojection, etc.).
 
     Args:
@@ -228,7 +228,7 @@ def write_cog(dataset, path: str, compress: str = "deflate") -> str:
     # `Compression(compress=...)` sets the method only. Passing the bare string
     # would select a named pyramids *profile* instead, and the "deflate" profile
     # pins LEVEL=9 — maximum effort on a helper meant for continental DEMs.
-    return str(dataset.to_cog(path, compression=Compression(compress=method)))
+    return str(dataset.cog.to_cog(path, compression=Compression(compress=method)))
 
 
 def cloud_storage(*args, **kwargs):

@@ -138,7 +138,7 @@ def fill_depressions_ramp_tiled(
         dtype = "float64"
     specs = plan_tiles(rows, cols, tile_rows, tile_cols, halo=1)
 
-    out = Dataset.create_empty(
+    out = Dataset.create(
         rows,
         cols,
         geo_ref=GeoReference(geo=dem.geotransform, epsg=dem.epsg),
@@ -160,7 +160,7 @@ def fill_depressions_ramp_tiled(
             cache=cache,
             dtype="float64",
         )
-        g_ds = Dataset.create_empty(
+        g_ds = Dataset.create(
             rows,
             cols,
             geo_ref=GeoReference(geo=dem.geotransform, epsg=dem.epsg),

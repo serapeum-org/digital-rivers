@@ -21,7 +21,7 @@ def test_area_km2_matches_cell_count_for_unit_cell():
     ws = fd.basins()
     df = ws.statistics()
     # With cell_size=1 m, each cell is 1 m^2; area_km2 = cell_count / 1e6.
-    arr = ws.read_array()
+    arr = ws.io.read_array()
     for bid, row in df.iterrows():
         cells = int((arr == bid).sum())
         assert row["area_km2"] == pytest.approx(cells / 1.0e6)

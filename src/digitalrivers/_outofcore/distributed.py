@@ -293,7 +293,7 @@ def flow_accumulation_dask(
     specs = plan_tiles(rows, cols, tile_rows, tile_cols, halo=1)
     by_grid_tile = {(s.row, s.col): s for s in specs}
 
-    out = Dataset.create_empty(
+    out = Dataset.create(
         rows,
         cols,
         geo_ref=GeoReference(geo=fdir.geotransform, epsg=fdir.epsg),

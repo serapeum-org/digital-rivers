@@ -80,7 +80,7 @@ def _run_tiled(arr, tile, epsilon):
             tile_cols=tile[1],
         )
         try:
-            return np.asarray(out.read_array()).astype(np.float64)
+            return np.asarray(out.io.read_array()).astype(np.float64)
         finally:
             dem.close()
             out.close()
@@ -185,6 +185,6 @@ class TestGuards:
                 tile_size=16,
             )
             try:
-                assert _interior_minima(np.asarray(out.read_array())) == 0
+                assert _interior_minima(np.asarray(out.io.read_array())) == 0
             finally:
                 out.close()

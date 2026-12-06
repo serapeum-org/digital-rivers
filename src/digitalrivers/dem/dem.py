@@ -105,7 +105,7 @@ class DEM(
         Returns:
             np.ndarray: 2-D `float32` array of shape `(rows, columns)`.
         """
-        values = self.read_array(band=0).astype(np.float32)
+        values = self.io.read_array(band=0).astype(np.float32)
         # get the value stores in no data value cells
         no_val = self.no_data_value[0]
         values[np.isclose(values, no_val, rtol=0.00001)] = np.nan
