@@ -99,7 +99,9 @@ class TestGithubReleasePipeline:
         # `on` parses as the boolean True in YAML 1.1, which is what PyYAML
         # implements; GitHub reads it as the string key.
         triggers = workflow[True] if True in workflow else workflow["on"]
-        assert triggers["workflow_dispatch"]["inputs"]["release-branch"]["default"] == ""
+        assert (
+            triggers["workflow_dispatch"]["inputs"]["release-branch"]["default"] == ""
+        )
 
     def test_main_is_rejected_as_a_release_branch(self):
         """Test `prepare` refuses to cut a release on `main`."""
@@ -184,7 +186,10 @@ class TestReleaseRefHandoff:
 
     @pytest.mark.parametrize(
         "name, job",
-        [("pypi-release.yml", "publish"), ("github-pages-mkdocs.yml", "deploy-release")],
+        [
+            ("pypi-release.yml", "publish"),
+            ("github-pages-mkdocs.yml", "deploy-release"),
+        ],
     )
     def test_the_consumer_resolves_the_recorded_commit(self, name, job):
         """Test each consumer checks out the release-ref SHA, not head_sha.
@@ -214,7 +219,10 @@ class TestReleaseRefHandoff:
 
     @pytest.mark.parametrize(
         "name, job",
-        [("pypi-release.yml", "publish"), ("github-pages-mkdocs.yml", "deploy-release")],
+        [
+            ("pypi-release.yml", "publish"),
+            ("github-pages-mkdocs.yml", "deploy-release"),
+        ],
     )
     def test_the_consumer_is_fork_guarded(self, name, job):
         """Test a workflow_run from a fork can never reach the secrets.
