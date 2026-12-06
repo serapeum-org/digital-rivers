@@ -30,8 +30,13 @@ except ImportError:  # pragma: no cover
     from importlib_metadata import version
 
 
+# `digital-rivers`, not `__name__`: the import package is `digitalrivers` but the
+# distribution it ships in is `digital-rivers`, and importlib.metadata's name
+# normalisation does not bridge the two. Looking it up by `__name__` always
+# raised PackageNotFoundError, so a correctly installed package reported
+# "unknown" -- see tests/test_packaging_contract.py.
 try:
-    __version__ = version(__name__)
+    __version__ = version("digital-rivers")
 except PackageNotFoundError:  # pragma: no cover
     __version__ = "unknown"
 

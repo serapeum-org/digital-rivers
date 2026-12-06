@@ -1,30 +1,188 @@
 name: pypi-release
 
+# Split into two jobs on purpose, and the split is the security property, not a style choice:
+#
+#   build    checks out the released commit and runs the project's own build backend. It holds NO
+#            credential -- the shared action is invoked with `skip-publish: true` and an empty
+#            pypi-password -- so executing that tree cannot reach a secret.
+#   publish  holds PYPI_PUBLISH and performs NO checkout. It downloads the distributions built above and
+#            hands them to twine; nothing from the released tree is executed in the job that can publish.
+#
+# Folding the two together is what SonarCloud githubactions:S7631 and CodeQL
+# actions/untrusted-checkout/high report: a `workflow_run` workflow runs with the repository's secrets
+# available, so checking out a ref that reaches it from the triggering run and then running that tree is a
+# path from "can push a branch" to "can publish to PyPI". The fork guard below narrows the input and the
+# 40-hex check validates its shape, but neither can establish that the run which produced the ref was
+# authorised -- the producer's admin gate lives in a file the producing run itself supplies (see issue #96).
+# Keeping the credential in a job with no checkout removes the path instead of narrowing it.
+
 on:
   workflow_dispatch:
+  workflow_run:  # zizmor: ignore[dangerous-triggers] release chain off github-release; the build job is fork-guarded
+    workflows: ['github-release']
+    types: [completed]
 
 permissions:
   contents: read
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Needed by download-artifact to fetch the release-ref artifact from the github-release run (cross-run).
+      actions: read
+    # Run on a manual dispatch, or automatically once github-release succeeds. The guard keeps a
+    # workflow_run that originated outside this repository from reaching this chain at all. It is stated
+    # two ways on purpose: `fork == false` is the form Digital-Earth uses and the one that reads as the
+    # intent, and the `full_name == github.repository` identity check is the form static analysis
+    # recognises (SonarCloud githubactions:S7631). They agree -- a run whose head repository IS this
+    # repository is not a fork of it -- so neither weakens the other.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.fork == false &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    outputs:
+      # Forwarded so `publish` can skip cleanly when a draft release withheld the token. A job-level `if:`
+      # cannot read another job's step outputs directly, hence the job output.
+      skip: ${{ steps.ref.outputs.skip }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Download the release ref from the github-release run
+        # On the workflow_run (release) path, github-release cut the version bump + lockfile commit on the
+        # release branch and uploaded that commit's SHA as the `release-ref` artifact. Fetch it so we build
+        # the tree that actually holds the bump -- not head_branch, which is the dispatched ref, not that
+        # commit. A dispatch run of this workflow skips this and falls back to github.ref_name below.
+        if: github.event_name == 'workflow_run'
+        # continue-on-error: a draft release uploads no release-ref artifact, so this download fails on a
+        # draft (download-artifact hard-errors on a missing named artifact and no input softens it). Let the
+        # job continue; the resolve step detects the absent file and skips the build cleanly.
+        continue-on-error: true
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          fetch-depth: 0
-          ref: ${{ github.ref }}
+          name: release-ref
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .release-ref
 
-      - name: Build and publish to PyPI
+      - name: Resolve the ref to build
+        id: ref
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          # Fallback serves the workflow_dispatch path, where ref_name is the chosen branch's short name.
+          FALLBACK_REF: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_run" ]; then
+            # No artifact => github-release withheld it (a draft release), or the run never reached the
+            # upload. Either way there is nothing to publish: skip cleanly rather than erroring on the file.
+            if [ ! -f .release-ref/release-ref.txt ]; then
+              # ::warning:: not echo: GitHub surfaces a warning as a run annotation and on the run
+              # summary, so a release that published NOTHING is distinguishable at a glance from one that
+              # did. A bare echo only lands in this step's log, which nobody opens on a green run -- and
+              # "the release workflow went green" is exactly the wrong conclusion to invite here.
+              MSG="no release-ref token; PyPI publish SKIPPED (draft release, or the token was unavailable)"
+              echo "::warning::${MSG}"
+              echo "- **PyPI publish skipped** - no \`release-ref\` token (draft, or unavailable)" \
+                >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            REF="$(cat .release-ref/release-ref.txt)"
+            # Validate the SHAPE, not mere non-emptiness. The producer writes `git rev-parse HEAD`, so a
+            # valid token is 40 hex characters. `-n` alone admits a blank ref such as "   " ($(cat) strips
+            # the trailing newline, not interior blanks); `actions/checkout` then trims its `ref` input to
+            # the empty string and silently checks out the DEFAULT BRANCH -- building pre-bump main, whose
+            # version PyPI would either reject as already present or, worse, accept as a re-release.
+            case "$REF" in
+              "" | *[!0-9a-f]*)
+                echo "::error::malformed release ref '$REF' -- refusing to build the default branch"
+                exit 1 ;;
+              *) ;;  # a non-empty all-hex string: looks like a SHA, fall through to the length check
+            esac
+            [ "${#REF}" -eq 40 ] || { echo "::error::release ref '$REF' is not a 40-char commit SHA"; exit 1; }
+          else
+            REF="$FALLBACK_REF"
+          fi
+          echo "resolved ref: ${REF}"
+          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        if: steps.ref.outputs.skip != 'true'
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ steps.ref.outputs.ref }}
+
+      - name: Build the distributions
+        if: steps.ref.outputs.skip != 'true'
         # serapeum-org/github-actions is a monorepo: one commit carries the release tag for
         # every action in it, so 38c11108 is the dereferenced commit for mkdocs/v1.3.1,
         # github-release/v1.5.0, pypi-release/v1.0.3 and pixi/v1.2.1 alike. Three different
         # actions pinned to one SHA reads like a copy-paste error and is not; verify with
         #   git ls-remote --tags https://github.com/serapeum-org/github-actions
+        #
+        # skip-publish builds into dist/ and stops there. pypi-password is required by the action but
+        # deliberately empty: this job must not be able to publish, and passing the real secret here is
+        # exactly the arrangement the two-job split exists to avoid.
         uses: serapeum-org/github-actions/actions/release/pypi@38c111084f99d5ff5f4a1e63bedce48fe33a10c0 # pypi-release/v1.0.3
         with:
           pypi-username: __token__
-          pypi-password: ${{ secrets.PYPI_PUBLISH }}
+          pypi-password: ''
+          skip-publish: 'true'
           package-manager: 'pixi'
           install-groups: 'dev'
           verify-lock: 'false'
+
+      - name: Upload the distributions for the publish job
+        if: steps.ref.outputs.skip != 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: dist
+          path: dist/*
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    # Skipped when the build job withheld the distributions (a draft release). `needs.build.outputs.skip`
+    # is unset on the dispatch path, so the comparison is against the string 'true' rather than truthiness.
+    if: needs.build.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Download the distributions built from the released commit
+        # The only input to this job. No checkout: nothing from the released tree is executed here, which
+        # is what keeps PYPI_PUBLISH out of reach of that tree (see the note at the top of this file).
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: dist
+          path: dist
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+
+      - name: Install a pinned twine
+        # Pinned and wheels-only: no setup script runs on the runner, and the version that touches the
+        # credential cannot change under us (SonarCloud githubactions:S8541 / S8544).
+        shell: bash
+        run: |
+          pip install --only-binary :all: "twine==7.0.0"
+
+      - name: Check the distributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -l dist/
+          twine check dist/*
+
+      - name: Publish to PyPI
+        shell: bash
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_PUBLISH }}
+        run: |
+          set -euo pipefail
+          twine upload dist/*

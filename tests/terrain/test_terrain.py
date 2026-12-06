@@ -426,13 +426,16 @@ class TestTerrainInit:
 
 class TestColorRelief:
 
+    @pytest.mark.plot
     def test_rgba_color_table_four_bands(self):
         """Test color_relief with an explicit red/green/blue/alpha table.
 
         Test scenario:
-            A numeric RGBA color table (no hex parsing, so no optional viz
-            dependency) produces a 4-band RGBA raster tagged with the
-            standard `band_color` mapping.
+            A numeric RGBA color table produces a 4-band RGBA raster tagged with
+            the standard `band_color` mapping. Marked `plot`: pyramids routes every
+            table through `_process_color_table`, which calls `require_cleopatra`
+            before it inspects the table, so the numeric form needs the `viz` extra
+            just as the hex form does.
         """
         table = pd.DataFrame(
             {
@@ -456,12 +459,14 @@ class TestColorRelief:
             out.shape[-2:] == dem.shape[-2:]
         ), f"Grid changed: {out.shape} vs {dem.shape}"
 
+    @pytest.mark.plot
     def test_rgba_color_table_writes_geotiff(self, tmp_path):
         """Test color_relief writes a GeoTIFF when `path` is given.
 
         Test scenario:
             With an RGBA table and `path=<file>`, the GTiff branch runs
-            and a 4-band file is written to disk.
+            and a 4-band file is written to disk. Marked `plot` for the same
+            reason as `test_rgba_color_table_four_bands`.
         """
         table = pd.DataFrame(
             {
