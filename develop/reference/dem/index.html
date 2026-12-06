@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -3275,7 +3275,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-105" name="__codelineno-0-105"></a><span class="sd">        Returns:</span>
 <a id="__codelineno-0-106" name="__codelineno-0-106"></a><span class="sd">            np.ndarray: 2-D `float32` array of shape `(rows, columns)`.</span>
 <a id="__codelineno-0-107" name="__codelineno-0-107"></a><span class="sd">        """</span>
-<a id="__codelineno-0-108" name="__codelineno-0-108"></a>        <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">read_array</span><span class="p">(</span><span class="n">band</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<a id="__codelineno-0-108" name="__codelineno-0-108"></a>        <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">(</span><span class="n">band</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
 <a id="__codelineno-0-109" name="__codelineno-0-109"></a>        <span class="c1"># get the value stores in no data value cells</span>
 <a id="__codelineno-0-110" name="__codelineno-0-110"></a>        <span class="n">no_val</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">no_data_value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 <a id="__codelineno-0-111" name="__codelineno-0-111"></a>        <span class="n">values</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">no_val</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">0.00001</span><span class="p">)]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
@@ -4685,7 +4685,7 @@ meaningful for <code>"d8"</code> and <code>"rho8"</code>.</p>
 <a id="__codelineno-0-136" name="__codelineno-0-136"></a>            <span class="n">downhill</span> <span class="o">=</span> <span class="n">max_slope</span> <span class="o">&gt;</span> <span class="mi">0</span>
 <a id="__codelineno-0-137" name="__codelineno-0-137"></a>            <span class="n">arr</span><span class="p">[</span><span class="n">rr</span><span class="p">[</span><span class="n">downhill</span><span class="p">],</span> <span class="n">cc</span><span class="p">[</span><span class="n">downhill</span><span class="p">]]</span> <span class="o">=</span> <span class="n">best_dir</span><span class="p">[</span><span class="n">downhill</span><span class="p">]</span>
 <a id="__codelineno-0-138" name="__codelineno-0-138"></a>        <span class="k">if</span> <span class="n">forced</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-139" name="__codelineno-0-139"></a>            <span class="n">indices</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nearest_cell</span><span class="p">(</span><span class="n">forced</span><span class="p">)</span>
+<a id="__codelineno-0-139" name="__codelineno-0-139"></a>            <span class="n">indices</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cell</span><span class="o">.</span><span class="n">rowcol</span><span class="p">(</span><span class="n">forced</span><span class="p">,</span> <span class="n">clip</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-0-140" name="__codelineno-0-140"></a>            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">ind</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">indices</span><span class="p">):</span>
 <a id="__codelineno-0-141" name="__codelineno-0-141"></a>                <span class="n">arr</span><span class="p">[</span><span class="nb">tuple</span><span class="p">(</span><span class="n">ind</span><span class="p">)]</span> <span class="o">=</span> <span class="n">forced</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"direction"</span><span class="p">]</span>
 <a id="__codelineno-0-142" name="__codelineno-0-142"></a>        <span class="n">plain_ds</span> <span class="o">=</span> <span class="n">Dataset</span><span class="o">.</span><span class="n">from_array</span><span class="p">(</span>
@@ -4702,7 +4702,7 @@ meaningful for <code>"d8"</code> and <code>"rho8"</code>.</p>
 <a id="__codelineno-0-153" name="__codelineno-0-153"></a>        <span class="c1"># Replace -1 (sentinel from rho8 helper) with the dataset no-data value.</span>
 <a id="__codelineno-0-154" name="__codelineno-0-154"></a>        <span class="n">arr</span><span class="p">[</span><span class="n">arr</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">Dataset</span><span class="o">.</span><span class="n">default_no_data_value</span>
 <a id="__codelineno-0-155" name="__codelineno-0-155"></a>        <span class="k">if</span> <span class="n">forced</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-156" name="__codelineno-0-156"></a>            <span class="n">indices</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nearest_cell</span><span class="p">(</span><span class="n">forced</span><span class="p">)</span>
+<a id="__codelineno-0-156" name="__codelineno-0-156"></a>            <span class="n">indices</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cell</span><span class="o">.</span><span class="n">rowcol</span><span class="p">(</span><span class="n">forced</span><span class="p">,</span> <span class="n">clip</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-0-157" name="__codelineno-0-157"></a>            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">ind</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">indices</span><span class="p">):</span>
 <a id="__codelineno-0-158" name="__codelineno-0-158"></a>                <span class="n">arr</span><span class="p">[</span><span class="nb">tuple</span><span class="p">(</span><span class="n">ind</span><span class="p">)]</span> <span class="o">=</span> <span class="n">forced</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"direction"</span><span class="p">]</span>
 <a id="__codelineno-0-159" name="__codelineno-0-159"></a>        <span class="n">plain_ds</span> <span class="o">=</span> <span class="n">Dataset</span><span class="o">.</span><span class="n">from_array</span><span class="p">(</span>
@@ -5278,7 +5278,7 @@ ds = Dataset.from_array(
 dem = DEM(ds.raster)
 fd = dem.flow_direction(method="d8")
 acc = dem.flow_accumulation(fd)
-int(acc.read_array().max()) &gt; 0
+int(acc.io.read_array().max()) &gt; 0
 True</p>
 </blockquote>
 </blockquote>
@@ -5523,7 +5523,7 @@ True</p>
 <a id="__codelineno-0-297" name="__codelineno-0-297"></a><span class="sd">            &gt;&gt;&gt; dem = DEM(ds.raster)</span>
 <a id="__codelineno-0-298" name="__codelineno-0-298"></a><span class="sd">            &gt;&gt;&gt; fd = dem.flow_direction(method="d8")</span>
 <a id="__codelineno-0-299" name="__codelineno-0-299"></a><span class="sd">            &gt;&gt;&gt; acc = dem.flow_accumulation(fd)</span>
-<a id="__codelineno-0-300" name="__codelineno-0-300"></a><span class="sd">            &gt;&gt;&gt; int(acc.read_array().max()) &gt; 0</span>
+<a id="__codelineno-0-300" name="__codelineno-0-300"></a><span class="sd">            &gt;&gt;&gt; int(acc.io.read_array().max()) &gt; 0</span>
 <a id="__codelineno-0-301" name="__codelineno-0-301"></a><span class="sd">            True</span>
 <a id="__codelineno-0-302" name="__codelineno-0-302"></a>
 <a id="__codelineno-0-303" name="__codelineno-0-303"></a><span class="sd">        - A D∞ `FlowDirection` triggers the truncation warning:</span>
@@ -5585,7 +5585,7 @@ True</p>
 <a id="__codelineno-0-359" name="__codelineno-0-359"></a>        <span class="p">)</span>
 <a id="__codelineno-0-360" name="__codelineno-0-360"></a>
 <a id="__codelineno-0-361" name="__codelineno-0-361"></a>    <span class="n">acc</span> <span class="o">=</span> <span class="n">flow_direction</span><span class="o">.</span><span class="n">accumulate</span><span class="p">(</span><span class="n">weights</span><span class="o">=</span><span class="n">weights</span><span class="p">)</span>
-<a id="__codelineno-0-362" name="__codelineno-0-362"></a>    <span class="n">arr</span> <span class="o">=</span> <span class="n">acc</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-0-362" name="__codelineno-0-362"></a>    <span class="n">arr</span> <span class="o">=</span> <span class="n">acc</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <a id="__codelineno-0-363" name="__codelineno-0-363"></a>    <span class="c1"># Restore the dataset no-data sentinel where the original DEM is no-data.</span>
 <a id="__codelineno-0-364" name="__codelineno-0-364"></a>    <span class="n">elev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span>
 <a id="__codelineno-0-365" name="__codelineno-0-365"></a>    <span class="n">nodata_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">elev</span><span class="p">)</span>
@@ -5686,7 +5686,7 @@ contain <code>np.nan</code>.</p>
 <a id="__codelineno-0-387" name="__codelineno-0-387"></a><span class="sd">            contain `np.nan`.</span>
 <a id="__codelineno-0-388" name="__codelineno-0-388"></a><span class="sd">    """</span>
 <a id="__codelineno-0-389" name="__codelineno-0-389"></a>    <span class="n">flow_direction</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">flow_direction</span><span class="p">()</span>
-<a id="__codelineno-0-390" name="__codelineno-0-390"></a>    <span class="n">flow_dir</span> <span class="o">=</span> <span class="n">flow_direction</span><span class="o">.</span><span class="n">read_array</span><span class="p">(</span><span class="n">band</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<a id="__codelineno-0-390" name="__codelineno-0-390"></a>    <span class="n">flow_dir</span> <span class="o">=</span> <span class="n">flow_direction</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">(</span><span class="n">band</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
 <a id="__codelineno-0-391" name="__codelineno-0-391"></a>    <span class="n">no_val</span> <span class="o">=</span> <span class="n">flow_direction</span><span class="o">.</span><span class="n">no_data_value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 <a id="__codelineno-0-392" name="__codelineno-0-392"></a>    <span class="n">flow_dir</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">flow_dir</span><span class="p">,</span> <span class="n">no_val</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">0.00001</span><span class="p">)]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
 <a id="__codelineno-0-393" name="__codelineno-0-393"></a>    <span class="k">return</span> <span class="n">cell_indices_from_directions</span><span class="p">(</span><span class="n">flow_dir</span><span class="p">,</span> <span class="n">DIR_OFFSETS</span><span class="p">)</span>
@@ -5841,7 +5841,7 @@ retained.</p>
 <a id="__codelineno-0-412" name="__codelineno-0-412"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
 <a id="__codelineno-0-413" name="__codelineno-0-413"></a>        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"path: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> input should be string type"</span><span class="p">)</span>
 <a id="__codelineno-0-414" name="__codelineno-0-414"></a>
-<a id="__codelineno-0-415" name="__codelineno-0-415"></a>    <span class="n">basins_a</span> <span class="o">=</span> <span class="n">basins</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<a id="__codelineno-0-415" name="__codelineno-0-415"></a>    <span class="n">basins_a</span> <span class="o">=</span> <span class="n">basins</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <a id="__codelineno-0-416" name="__codelineno-0-416"></a>    <span class="n">no_val</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">(</span><span class="n">basins</span><span class="o">.</span><span class="n">no_data_value</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 <a id="__codelineno-0-417" name="__codelineno-0-417"></a>
 <a id="__codelineno-0-418" name="__codelineno-0-418"></a>    <span class="n">valid_mask</span> <span class="o">=</span> <span class="n">basins_a</span> <span class="o">!=</span> <span class="n">no_val</span>
@@ -6393,7 +6393,7 @@ ds = Dataset.from_array(
 ...     ),
 ...     no_data_value=-9999.0,
 ... )
-tpi = DEM(ds.raster).tpi(window=3).read_array()
+tpi = DEM(ds.raster).tpi(window=3).io.read_array()
 bool(np.allclose(tpi, 0.0))
 True</p>
 </blockquote>
@@ -6420,7 +6420,7 @@ ds = Dataset.from_array(
 ...     ),
 ...     no_data_value=-9999.0,
 ... )
-bool(DEM(ds.raster).tpi(window=3).read_array()[2, 2] &gt; 0)
+bool(DEM(ds.raster).tpi(window=3).io.read_array()[2, 2] &gt; 0)
 True</p>
 </blockquote>
 </blockquote>
@@ -6537,7 +6537,7 @@ True</p>
 <a id="__codelineno-0-238" name="__codelineno-0-238"></a><span class="sd">            ...     ),</span>
 <a id="__codelineno-0-239" name="__codelineno-0-239"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-240" name="__codelineno-0-240"></a><span class="sd">            ... )</span>
-<a id="__codelineno-0-241" name="__codelineno-0-241"></a><span class="sd">            &gt;&gt;&gt; tpi = DEM(ds.raster).tpi(window=3).read_array()</span>
+<a id="__codelineno-0-241" name="__codelineno-0-241"></a><span class="sd">            &gt;&gt;&gt; tpi = DEM(ds.raster).tpi(window=3).io.read_array()</span>
 <a id="__codelineno-0-242" name="__codelineno-0-242"></a><span class="sd">            &gt;&gt;&gt; bool(np.allclose(tpi, 0.0))</span>
 <a id="__codelineno-0-243" name="__codelineno-0-243"></a><span class="sd">            True</span>
 <a id="__codelineno-0-244" name="__codelineno-0-244"></a>
@@ -6558,7 +6558,7 @@ True</p>
 <a id="__codelineno-0-259" name="__codelineno-0-259"></a><span class="sd">            ...     ),</span>
 <a id="__codelineno-0-260" name="__codelineno-0-260"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-261" name="__codelineno-0-261"></a><span class="sd">            ... )</span>
-<a id="__codelineno-0-262" name="__codelineno-0-262"></a><span class="sd">            &gt;&gt;&gt; bool(DEM(ds.raster).tpi(window=3).read_array()[2, 2] &gt; 0)</span>
+<a id="__codelineno-0-262" name="__codelineno-0-262"></a><span class="sd">            &gt;&gt;&gt; bool(DEM(ds.raster).tpi(window=3).io.read_array()[2, 2] &gt; 0)</span>
 <a id="__codelineno-0-263" name="__codelineno-0-263"></a><span class="sd">            True</span>
 <a id="__codelineno-0-264" name="__codelineno-0-264"></a><span class="sd">    """</span>
 <a id="__codelineno-0-265" name="__codelineno-0-265"></a>    <span class="n">z</span><span class="p">,</span> <span class="n">focal_mean</span><span class="p">,</span> <span class="n">_focal_sd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_focal_window_stats</span><span class="p">(</span><span class="n">window</span><span class="p">)</span>
@@ -6688,7 +6688,7 @@ ds = Dataset.from_array(
 ...     no_data_value=-9999.0,
 ... )
 bool(np.allclose(
-...     DEM(ds.raster).deviation_from_mean(window=3).read_array(), 0.0
+...     DEM(ds.raster).deviation_from_mean(window=3).io.read_array(), 0.0
 ... ))
 True</p>
 </blockquote>
@@ -6714,7 +6714,7 @@ ds = Dataset.from_array(
 ...     ),
 ...     no_data_value=-9999.0,
 ... )
-out = DEM(ds.raster).deviation_from_mean(window=3).read_array()
+out = DEM(ds.raster).deviation_from_mean(window=3).io.read_array()
 bool(out[2, 2] &gt; 0)
 True</p>
 </blockquote>
@@ -6825,7 +6825,7 @@ True</p>
 <a id="__codelineno-0-304" name="__codelineno-0-304"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-305" name="__codelineno-0-305"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-306" name="__codelineno-0-306"></a><span class="sd">            &gt;&gt;&gt; bool(np.allclose(</span>
-<a id="__codelineno-0-307" name="__codelineno-0-307"></a><span class="sd">            ...     DEM(ds.raster).deviation_from_mean(window=3).read_array(), 0.0</span>
+<a id="__codelineno-0-307" name="__codelineno-0-307"></a><span class="sd">            ...     DEM(ds.raster).deviation_from_mean(window=3).io.read_array(), 0.0</span>
 <a id="__codelineno-0-308" name="__codelineno-0-308"></a><span class="sd">            ... ))</span>
 <a id="__codelineno-0-309" name="__codelineno-0-309"></a><span class="sd">            True</span>
 <a id="__codelineno-0-310" name="__codelineno-0-310"></a>
@@ -6845,7 +6845,7 @@ True</p>
 <a id="__codelineno-0-324" name="__codelineno-0-324"></a><span class="sd">            ...     ),</span>
 <a id="__codelineno-0-325" name="__codelineno-0-325"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-326" name="__codelineno-0-326"></a><span class="sd">            ... )</span>
-<a id="__codelineno-0-327" name="__codelineno-0-327"></a><span class="sd">            &gt;&gt;&gt; out = DEM(ds.raster).deviation_from_mean(window=3).read_array()</span>
+<a id="__codelineno-0-327" name="__codelineno-0-327"></a><span class="sd">            &gt;&gt;&gt; out = DEM(ds.raster).deviation_from_mean(window=3).io.read_array()</span>
 <a id="__codelineno-0-328" name="__codelineno-0-328"></a><span class="sd">            &gt;&gt;&gt; bool(out[2, 2] &gt; 0)</span>
 <a id="__codelineno-0-329" name="__codelineno-0-329"></a><span class="sd">            True</span>
 <a id="__codelineno-0-330" name="__codelineno-0-330"></a><span class="sd">    """</span>
@@ -6968,7 +6968,7 @@ ds = Dataset.from_array(
 ...     no_data_value=-9999.0,
 ... )
 bool(np.allclose(
-...     DEM(ds.raster).elev_std(window=3).read_array(), 0.0
+...     DEM(ds.raster).elev_std(window=3).io.read_array(), 0.0
 ... ))
 True</p>
 </blockquote>
@@ -6994,7 +6994,7 @@ ds = Dataset.from_array(
 ...     ),
 ...     no_data_value=-9999.0,
 ... )
-sd = DEM(ds.raster).elev_std(window=3).read_array()
+sd = DEM(ds.raster).elev_std(window=3).io.read_array()
 bool((sd[:, 2] &gt; 0).all())
 True</p>
 </blockquote>
@@ -7098,7 +7098,7 @@ True</p>
 <a id="__codelineno-0-371" name="__codelineno-0-371"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-372" name="__codelineno-0-372"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-373" name="__codelineno-0-373"></a><span class="sd">            &gt;&gt;&gt; bool(np.allclose(</span>
-<a id="__codelineno-0-374" name="__codelineno-0-374"></a><span class="sd">            ...     DEM(ds.raster).elev_std(window=3).read_array(), 0.0</span>
+<a id="__codelineno-0-374" name="__codelineno-0-374"></a><span class="sd">            ...     DEM(ds.raster).elev_std(window=3).io.read_array(), 0.0</span>
 <a id="__codelineno-0-375" name="__codelineno-0-375"></a><span class="sd">            ... ))</span>
 <a id="__codelineno-0-376" name="__codelineno-0-376"></a><span class="sd">            True</span>
 <a id="__codelineno-0-377" name="__codelineno-0-377"></a>
@@ -7118,7 +7118,7 @@ True</p>
 <a id="__codelineno-0-391" name="__codelineno-0-391"></a><span class="sd">            ...     ),</span>
 <a id="__codelineno-0-392" name="__codelineno-0-392"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-393" name="__codelineno-0-393"></a><span class="sd">            ... )</span>
-<a id="__codelineno-0-394" name="__codelineno-0-394"></a><span class="sd">            &gt;&gt;&gt; sd = DEM(ds.raster).elev_std(window=3).read_array()</span>
+<a id="__codelineno-0-394" name="__codelineno-0-394"></a><span class="sd">            &gt;&gt;&gt; sd = DEM(ds.raster).elev_std(window=3).io.read_array()</span>
 <a id="__codelineno-0-395" name="__codelineno-0-395"></a><span class="sd">            &gt;&gt;&gt; bool((sd[:, 2] &gt; 0).all())</span>
 <a id="__codelineno-0-396" name="__codelineno-0-396"></a><span class="sd">            True</span>
 <a id="__codelineno-0-397" name="__codelineno-0-397"></a><span class="sd">    """</span>
@@ -7282,7 +7282,7 @@ ds = Dataset.from_array(
 ...     no_data_value=-9999.0,
 ... )
 bool(np.allclose(
-...     DEM(ds.raster).curvature(kind="total").read_array(), 0.0
+...     DEM(ds.raster).curvature(kind="total").io.read_array(), 0.0
 ... ))
 True</p>
 </blockquote>
@@ -7309,8 +7309,8 @@ ds = Dataset.from_array(
 ...     no_data_value=-9999.0,
 ... )
 dem = DEM(ds.raster)
-total = dem.curvature(kind="total").read_array()[2:-2, 2:-2]
-mean = dem.curvature(kind="mean").read_array()[2:-2, 2:-2]
+total = dem.curvature(kind="total").io.read_array()[2:-2, 2:-2]
+mean = dem.curvature(kind="mean").io.read_array()[2:-2, 2:-2]
 bool(np.allclose(mean, total / 2.0, atol=1e-5))
 True</p>
 </blockquote>
@@ -7451,7 +7451,7 @@ True</p>
 <a id="__codelineno-0-456" name="__codelineno-0-456"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-457" name="__codelineno-0-457"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-458" name="__codelineno-0-458"></a><span class="sd">            &gt;&gt;&gt; bool(np.allclose(</span>
-<a id="__codelineno-0-459" name="__codelineno-0-459"></a><span class="sd">            ...     DEM(ds.raster).curvature(kind="total").read_array(), 0.0</span>
+<a id="__codelineno-0-459" name="__codelineno-0-459"></a><span class="sd">            ...     DEM(ds.raster).curvature(kind="total").io.read_array(), 0.0</span>
 <a id="__codelineno-0-460" name="__codelineno-0-460"></a><span class="sd">            ... ))</span>
 <a id="__codelineno-0-461" name="__codelineno-0-461"></a><span class="sd">            True</span>
 <a id="__codelineno-0-462" name="__codelineno-0-462"></a>
@@ -7472,8 +7472,8 @@ True</p>
 <a id="__codelineno-0-477" name="__codelineno-0-477"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-478" name="__codelineno-0-478"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-479" name="__codelineno-0-479"></a><span class="sd">            &gt;&gt;&gt; dem = DEM(ds.raster)</span>
-<a id="__codelineno-0-480" name="__codelineno-0-480"></a><span class="sd">            &gt;&gt;&gt; total = dem.curvature(kind="total").read_array()[2:-2, 2:-2]</span>
-<a id="__codelineno-0-481" name="__codelineno-0-481"></a><span class="sd">            &gt;&gt;&gt; mean = dem.curvature(kind="mean").read_array()[2:-2, 2:-2]</span>
+<a id="__codelineno-0-480" name="__codelineno-0-480"></a><span class="sd">            &gt;&gt;&gt; total = dem.curvature(kind="total").io.read_array()[2:-2, 2:-2]</span>
+<a id="__codelineno-0-481" name="__codelineno-0-481"></a><span class="sd">            &gt;&gt;&gt; mean = dem.curvature(kind="mean").io.read_array()[2:-2, 2:-2]</span>
 <a id="__codelineno-0-482" name="__codelineno-0-482"></a><span class="sd">            &gt;&gt;&gt; bool(np.allclose(mean, total / 2.0, atol=1e-5))</span>
 <a id="__codelineno-0-483" name="__codelineno-0-483"></a><span class="sd">            True</span>
 <a id="__codelineno-0-484" name="__codelineno-0-484"></a><span class="sd">    """</span>
@@ -7590,7 +7590,7 @@ ds = Dataset.from_array(
 ...     no_data_value=-9999.0,
 ... )
 bool(np.allclose(
-...     DEM(ds.raster).normal_vector_deviation(window=3).read_array(),
+...     DEM(ds.raster).normal_vector_deviation(window=3).io.read_array(),
 ...     0.0, atol=1e-5,
 ... ))
 True</p>
@@ -7618,7 +7618,7 @@ ds = Dataset.from_array(
 ...     ),
 ...     no_data_value=-9999.0,
 ... )
-arr = DEM(ds.raster).normal_vector_deviation(window=3).read_array()
+arr = DEM(ds.raster).normal_vector_deviation(window=3).io.read_array()
 bool(np.allclose(arr[2:-2, 2:-2], 0.0, atol=1e-4))
 True</p>
 </blockquote>
@@ -7725,7 +7725,7 @@ True</p>
 <a id="__codelineno-0-519" name="__codelineno-0-519"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-520" name="__codelineno-0-520"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-521" name="__codelineno-0-521"></a><span class="sd">            &gt;&gt;&gt; bool(np.allclose(</span>
-<a id="__codelineno-0-522" name="__codelineno-0-522"></a><span class="sd">            ...     DEM(ds.raster).normal_vector_deviation(window=3).read_array(),</span>
+<a id="__codelineno-0-522" name="__codelineno-0-522"></a><span class="sd">            ...     DEM(ds.raster).normal_vector_deviation(window=3).io.read_array(),</span>
 <a id="__codelineno-0-523" name="__codelineno-0-523"></a><span class="sd">            ...     0.0, atol=1e-5,</span>
 <a id="__codelineno-0-524" name="__codelineno-0-524"></a><span class="sd">            ... ))</span>
 <a id="__codelineno-0-525" name="__codelineno-0-525"></a><span class="sd">            True</span>
@@ -7747,7 +7747,7 @@ True</p>
 <a id="__codelineno-0-541" name="__codelineno-0-541"></a><span class="sd">            ...     ),</span>
 <a id="__codelineno-0-542" name="__codelineno-0-542"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-543" name="__codelineno-0-543"></a><span class="sd">            ... )</span>
-<a id="__codelineno-0-544" name="__codelineno-0-544"></a><span class="sd">            &gt;&gt;&gt; arr = DEM(ds.raster).normal_vector_deviation(window=3).read_array()</span>
+<a id="__codelineno-0-544" name="__codelineno-0-544"></a><span class="sd">            &gt;&gt;&gt; arr = DEM(ds.raster).normal_vector_deviation(window=3).io.read_array()</span>
 <a id="__codelineno-0-545" name="__codelineno-0-545"></a><span class="sd">            &gt;&gt;&gt; bool(np.allclose(arr[2:-2, 2:-2], 0.0, atol=1e-4))</span>
 <a id="__codelineno-0-546" name="__codelineno-0-546"></a><span class="sd">            True</span>
 <a id="__codelineno-0-547" name="__codelineno-0-547"></a><span class="sd">    """</span>
@@ -7916,7 +7916,7 @@ ds = Dataset.from_array(
 ...     ),
 ...     no_data_value=-9999.0,
 ... )
-arr = DEM(ds.raster).openness(search_radius=2).read_array()
+arr = DEM(ds.raster).openness(search_radius=2).io.read_array()
 bool(np.allclose(arr, np.pi / 2.0, atol=1e-5))
 True</p>
 </blockquote>
@@ -7943,7 +7943,7 @@ ds = Dataset.from_array(
 ...     ),
 ...     no_data_value=-9999.0,
 ... )
-arr = DEM(ds.raster).openness(search_radius=3).read_array()
+arr = DEM(ds.raster).openness(search_radius=3).io.read_array()
 bool(arr[2, 2] &gt; arr[1, 2])
 True</p>
 </blockquote>
@@ -8114,7 +8114,7 @@ True</p>
 <a id="__codelineno-0-603" name="__codelineno-0-603"></a><span class="sd">            ...     ),</span>
 <a id="__codelineno-0-604" name="__codelineno-0-604"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-605" name="__codelineno-0-605"></a><span class="sd">            ... )</span>
-<a id="__codelineno-0-606" name="__codelineno-0-606"></a><span class="sd">            &gt;&gt;&gt; arr = DEM(ds.raster).openness(search_radius=2).read_array()</span>
+<a id="__codelineno-0-606" name="__codelineno-0-606"></a><span class="sd">            &gt;&gt;&gt; arr = DEM(ds.raster).openness(search_radius=2).io.read_array()</span>
 <a id="__codelineno-0-607" name="__codelineno-0-607"></a><span class="sd">            &gt;&gt;&gt; bool(np.allclose(arr, np.pi / 2.0, atol=1e-5))</span>
 <a id="__codelineno-0-608" name="__codelineno-0-608"></a><span class="sd">            True</span>
 <a id="__codelineno-0-609" name="__codelineno-0-609"></a>
@@ -8135,7 +8135,7 @@ True</p>
 <a id="__codelineno-0-624" name="__codelineno-0-624"></a><span class="sd">            ...     ),</span>
 <a id="__codelineno-0-625" name="__codelineno-0-625"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-626" name="__codelineno-0-626"></a><span class="sd">            ... )</span>
-<a id="__codelineno-0-627" name="__codelineno-0-627"></a><span class="sd">            &gt;&gt;&gt; arr = DEM(ds.raster).openness(search_radius=3).read_array()</span>
+<a id="__codelineno-0-627" name="__codelineno-0-627"></a><span class="sd">            &gt;&gt;&gt; arr = DEM(ds.raster).openness(search_radius=3).io.read_array()</span>
 <a id="__codelineno-0-628" name="__codelineno-0-628"></a><span class="sd">            &gt;&gt;&gt; bool(arr[2, 2] &gt; arr[1, 2])</span>
 <a id="__codelineno-0-629" name="__codelineno-0-629"></a><span class="sd">            True</span>
 <a id="__codelineno-0-630" name="__codelineno-0-630"></a><span class="sd">    """</span>
@@ -8307,7 +8307,7 @@ ds = Dataset.from_array(
 ...     ),
 ...     no_data_value=-9999.0,
 ... )
-arr = DEM(ds.raster).sky_view_factor(search_radius=2).read_array()
+arr = DEM(ds.raster).sky_view_factor(search_radius=2).io.read_array()
 bool(np.allclose(arr, 1.0, atol=1e-5))
 True</p>
 </blockquote>
@@ -8334,7 +8334,7 @@ ds = Dataset.from_array(
 ...     ),
 ...     no_data_value=-9999.0,
 ... )
-arr = DEM(ds.raster).sky_view_factor(search_radius=2).read_array()
+arr = DEM(ds.raster).sky_view_factor(search_radius=2).io.read_array()
 bool(arr[2, 2] &lt; 1.0)
 True</p>
 </blockquote>
@@ -8487,7 +8487,7 @@ True</p>
 <a id="__codelineno-0-703" name="__codelineno-0-703"></a><span class="sd">            ...     ),</span>
 <a id="__codelineno-0-704" name="__codelineno-0-704"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-705" name="__codelineno-0-705"></a><span class="sd">            ... )</span>
-<a id="__codelineno-0-706" name="__codelineno-0-706"></a><span class="sd">            &gt;&gt;&gt; arr = DEM(ds.raster).sky_view_factor(search_radius=2).read_array()</span>
+<a id="__codelineno-0-706" name="__codelineno-0-706"></a><span class="sd">            &gt;&gt;&gt; arr = DEM(ds.raster).sky_view_factor(search_radius=2).io.read_array()</span>
 <a id="__codelineno-0-707" name="__codelineno-0-707"></a><span class="sd">            &gt;&gt;&gt; bool(np.allclose(arr, 1.0, atol=1e-5))</span>
 <a id="__codelineno-0-708" name="__codelineno-0-708"></a><span class="sd">            True</span>
 <a id="__codelineno-0-709" name="__codelineno-0-709"></a>
@@ -8508,7 +8508,7 @@ True</p>
 <a id="__codelineno-0-724" name="__codelineno-0-724"></a><span class="sd">            ...     ),</span>
 <a id="__codelineno-0-725" name="__codelineno-0-725"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-726" name="__codelineno-0-726"></a><span class="sd">            ... )</span>
-<a id="__codelineno-0-727" name="__codelineno-0-727"></a><span class="sd">            &gt;&gt;&gt; arr = DEM(ds.raster).sky_view_factor(search_radius=2).read_array()</span>
+<a id="__codelineno-0-727" name="__codelineno-0-727"></a><span class="sd">            &gt;&gt;&gt; arr = DEM(ds.raster).sky_view_factor(search_radius=2).io.read_array()</span>
 <a id="__codelineno-0-728" name="__codelineno-0-728"></a><span class="sd">            &gt;&gt;&gt; bool(arr[2, 2] &lt; 1.0)</span>
 <a id="__codelineno-0-729" name="__codelineno-0-729"></a><span class="sd">            True</span>
 <a id="__codelineno-0-730" name="__codelineno-0-730"></a><span class="sd">    """</span>
@@ -8662,7 +8662,7 @@ ds = Dataset.from_array(
 ...     no_data_value=-9999.0,
 ... )
 bool(np.allclose(
-...     DEM(ds.raster).ruggedness(window=3).read_array(), 0.0
+...     DEM(ds.raster).ruggedness(window=3).io.read_array(), 0.0
 ... ))
 True</p>
 </blockquote>
@@ -8689,7 +8689,7 @@ ds = Dataset.from_array(
 ...     ),
 ...     no_data_value=-9999.0,
 ... )
-tri = DEM(ds.raster).ruggedness(window=3).read_array()
+tri = DEM(ds.raster).ruggedness(window=3).io.read_array()
 bool(tri[2, 2] &gt; 0 and tri[1, 2] &gt; 0 and tri[3, 2] &gt; 0)
 True</p>
 </blockquote>
@@ -8829,7 +8829,7 @@ True</p>
 <a id="__codelineno-0-799" name="__codelineno-0-799"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-800" name="__codelineno-0-800"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-801" name="__codelineno-0-801"></a><span class="sd">            &gt;&gt;&gt; bool(np.allclose(</span>
-<a id="__codelineno-0-802" name="__codelineno-0-802"></a><span class="sd">            ...     DEM(ds.raster).ruggedness(window=3).read_array(), 0.0</span>
+<a id="__codelineno-0-802" name="__codelineno-0-802"></a><span class="sd">            ...     DEM(ds.raster).ruggedness(window=3).io.read_array(), 0.0</span>
 <a id="__codelineno-0-803" name="__codelineno-0-803"></a><span class="sd">            ... ))</span>
 <a id="__codelineno-0-804" name="__codelineno-0-804"></a><span class="sd">            True</span>
 <a id="__codelineno-0-805" name="__codelineno-0-805"></a>
@@ -8850,7 +8850,7 @@ True</p>
 <a id="__codelineno-0-820" name="__codelineno-0-820"></a><span class="sd">            ...     ),</span>
 <a id="__codelineno-0-821" name="__codelineno-0-821"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-822" name="__codelineno-0-822"></a><span class="sd">            ... )</span>
-<a id="__codelineno-0-823" name="__codelineno-0-823"></a><span class="sd">            &gt;&gt;&gt; tri = DEM(ds.raster).ruggedness(window=3).read_array()</span>
+<a id="__codelineno-0-823" name="__codelineno-0-823"></a><span class="sd">            &gt;&gt;&gt; tri = DEM(ds.raster).ruggedness(window=3).io.read_array()</span>
 <a id="__codelineno-0-824" name="__codelineno-0-824"></a><span class="sd">            &gt;&gt;&gt; bool(tri[2, 2] &gt; 0 and tri[1, 2] &gt; 0 and tri[3, 2] &gt; 0)</span>
 <a id="__codelineno-0-825" name="__codelineno-0-825"></a><span class="sd">            True</span>
 <a id="__codelineno-0-826" name="__codelineno-0-826"></a><span class="sd">    """</span>
@@ -9966,7 +9966,7 @@ DEM.fill_sinks: Deprecated alias that routes here with
 <a id="__codelineno-0-343" name="__codelineno-0-343"></a>    <span class="c1"># float32, which would make the in-memory fill disagree with the native-precision tiled engine (the</span>
 <a id="__codelineno-0-344" name="__codelineno-0-344"></a>    <span class="c1"># epsilon&gt;0 ramp is shared, so engine="auto" must give identical results). Build the no-data mask from the</span>
 <a id="__codelineno-0-345" name="__codelineno-0-345"></a>    <span class="c1"># sentinel here (read_array returns the raw sentinel, not NaN) to match the tiled path.</span>
-<a id="__codelineno-0-346" name="__codelineno-0-346"></a>    <span class="n">native</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
+<a id="__codelineno-0-346" name="__codelineno-0-346"></a>    <span class="n">native</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
 <a id="__codelineno-0-347" name="__codelineno-0-347"></a>    <span class="n">no_val</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">no_data_value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 <a id="__codelineno-0-348" name="__codelineno-0-348"></a>    <span class="n">nodata_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">native</span><span class="p">)</span>
 <a id="__codelineno-0-349" name="__codelineno-0-349"></a>    <span class="k">if</span> <span class="n">no_val</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">no_val</span><span class="p">):</span>

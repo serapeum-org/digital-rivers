@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -2285,7 +2285,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="o">...</span>     <span class="n">no_data_value</span><span class="o">=-</span><span class="mf">9999.0</span><span class="p">,</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="o">...</span> <span class="p">)</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">terrain</span> <span class="o">=</span> <span class="n">Terrain</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">raster</span><span class="p">)</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">terrain</span><span class="o">.</span><span class="n">roughness</span><span class="p">()</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">terrain</span><span class="o">.</span><span class="n">roughness</span><span class="p">()</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 </code></pre></div></li>
 <li>Derive slope and read back its single float32 band:
@@ -3432,7 +3432,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-56" name="__codelineno-0-56"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-57" name="__codelineno-0-57"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-58" name="__codelineno-0-58"></a><span class="sd">            &gt;&gt;&gt; terrain = Terrain(ds.raster)</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">            &gt;&gt;&gt; terrain.roughness().read_array().shape</span>
+<a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">            &gt;&gt;&gt; terrain.roughness().io.read_array().shape</span>
 <a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">            (3, 3)</span>
 <a id="__codelineno-0-61" name="__codelineno-0-61"></a>
 <a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">            ```</span>
@@ -3592,7 +3592,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-216" name="__codelineno-0-216"></a><span class="sd">                            Metadata: {}</span>
 <a id="__codelineno-0-217" name="__codelineno-0-217"></a><span class="sd">                            File: ...</span>
 <a id="__codelineno-0-218" name="__codelineno-0-218"></a><span class="sd">                &lt;BLANKLINE&gt;</span>
-<a id="__codelineno-0-219" name="__codelineno-0-219"></a><span class="sd">                &gt;&gt;&gt; print(color_relief.band_color)</span>
+<a id="__codelineno-0-219" name="__codelineno-0-219"></a><span class="sd">                &gt;&gt;&gt; print(color_relief.bands.band_color)</span>
 <a id="__codelineno-0-220" name="__codelineno-0-220"></a><span class="sd">                {0: 'red', 1: 'green', 2: 'blue', 3: 'alpha'}</span>
 <a id="__codelineno-0-221" name="__codelineno-0-221"></a>
 <a id="__codelineno-0-222" name="__codelineno-0-222"></a><span class="sd">                ```</span>
@@ -3632,7 +3632,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-256" name="__codelineno-0-256"></a>            <span class="n">dst</span> <span class="o">=</span> <span class="n">gdal</span><span class="o">.</span><span class="n">DEMProcessing</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">raster</span><span class="p">,</span> <span class="s2">"color-relief"</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">)</span>
 <a id="__codelineno-0-257" name="__codelineno-0-257"></a>
 <a id="__codelineno-0-258" name="__codelineno-0-258"></a>        <span class="n">color_relief</span> <span class="o">=</span> <span class="n">Dataset</span><span class="p">(</span><span class="n">dst</span><span class="p">,</span> <span class="n">access</span><span class="o">=</span><span class="s2">"write"</span><span class="p">)</span>
-<a id="__codelineno-0-259" name="__codelineno-0-259"></a>        <span class="n">color_relief</span><span class="o">.</span><span class="n">band_color</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"red"</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s2">"green"</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="s2">"blue"</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="s2">"alpha"</span><span class="p">}</span>
+<a id="__codelineno-0-259" name="__codelineno-0-259"></a>        <span class="n">color_relief</span><span class="o">.</span><span class="n">bands</span><span class="o">.</span><span class="n">band_color</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"red"</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s2">"green"</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="s2">"blue"</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="s2">"alpha"</span><span class="p">}</span>
 <a id="__codelineno-0-260" name="__codelineno-0-260"></a>        <span class="k">return</span> <span class="n">color_relief</span>
 <a id="__codelineno-0-261" name="__codelineno-0-261"></a>
 <a id="__codelineno-0-262" name="__codelineno-0-262"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">hill_shade</span><span class="p">(</span>
@@ -3828,7 +3828,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-452" name="__codelineno-0-452"></a>        <span class="k">else</span><span class="p">:</span>
 <a id="__codelineno-0-453" name="__codelineno-0-453"></a>            <span class="n">hill_shade</span> <span class="o">=</span> <span class="n">Dataset</span><span class="p">(</span><span class="n">hill_shades</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">access</span><span class="o">=</span><span class="s2">"write"</span><span class="p">)</span>
 <a id="__codelineno-0-454" name="__codelineno-0-454"></a>
-<a id="__codelineno-0-455" name="__codelineno-0-455"></a>        <span class="n">hill_shade</span><span class="o">.</span><span class="n">band_color</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"gray_index"</span><span class="p">}</span>
+<a id="__codelineno-0-455" name="__codelineno-0-455"></a>        <span class="n">hill_shade</span><span class="o">.</span><span class="n">bands</span><span class="o">.</span><span class="n">band_color</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"gray_index"</span><span class="p">}</span>
 <a id="__codelineno-0-456" name="__codelineno-0-456"></a>
 <a id="__codelineno-0-457" name="__codelineno-0-457"></a>        <span class="k">return</span> <span class="n">hill_shade</span>
 <a id="__codelineno-0-458" name="__codelineno-0-458"></a>
@@ -4164,7 +4164,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-788" name="__codelineno-0-788"></a><span class="sd">                ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-789" name="__codelineno-0-789"></a><span class="sd">                ... )</span>
 <a id="__codelineno-0-790" name="__codelineno-0-790"></a><span class="sd">                &gt;&gt;&gt; roughness = Terrain(ds.raster).roughness()</span>
-<a id="__codelineno-0-791" name="__codelineno-0-791"></a><span class="sd">                &gt;&gt;&gt; roughness.read_array().shape</span>
+<a id="__codelineno-0-791" name="__codelineno-0-791"></a><span class="sd">                &gt;&gt;&gt; roughness.io.read_array().shape</span>
 <a id="__codelineno-0-792" name="__codelineno-0-792"></a><span class="sd">                (4, 4)</span>
 <a id="__codelineno-0-793" name="__codelineno-0-793"></a>
 <a id="__codelineno-0-794" name="__codelineno-0-794"></a><span class="sd">                ```</span>
@@ -4236,7 +4236,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-860" name="__codelineno-0-860"></a><span class="sd">                ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-861" name="__codelineno-0-861"></a><span class="sd">                ... )</span>
 <a id="__codelineno-0-862" name="__codelineno-0-862"></a><span class="sd">                &gt;&gt;&gt; tpi = Terrain(ds.raster).tpi()</span>
-<a id="__codelineno-0-863" name="__codelineno-0-863"></a><span class="sd">                &gt;&gt;&gt; tpi.read_array().shape</span>
+<a id="__codelineno-0-863" name="__codelineno-0-863"></a><span class="sd">                &gt;&gt;&gt; tpi.io.read_array().shape</span>
 <a id="__codelineno-0-864" name="__codelineno-0-864"></a><span class="sd">                (4, 4)</span>
 <a id="__codelineno-0-865" name="__codelineno-0-865"></a>
 <a id="__codelineno-0-866" name="__codelineno-0-866"></a><span class="sd">                ```</span>
@@ -4315,7 +4315,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-939" name="__codelineno-0-939"></a><span class="sd">                ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-940" name="__codelineno-0-940"></a><span class="sd">                ... )</span>
 <a id="__codelineno-0-941" name="__codelineno-0-941"></a><span class="sd">                &gt;&gt;&gt; tri = Terrain(ds.raster).tri()</span>
-<a id="__codelineno-0-942" name="__codelineno-0-942"></a><span class="sd">                &gt;&gt;&gt; tri.read_array().shape</span>
+<a id="__codelineno-0-942" name="__codelineno-0-942"></a><span class="sd">                &gt;&gt;&gt; tri.io.read_array().shape</span>
 <a id="__codelineno-0-943" name="__codelineno-0-943"></a><span class="sd">                (4, 4)</span>
 <a id="__codelineno-0-944" name="__codelineno-0-944"></a>
 <a id="__codelineno-0-945" name="__codelineno-0-945"></a><span class="sd">                ```</span>
@@ -4417,7 +4417,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-1041" name="__codelineno-0-1041"></a><span class="sd">                &gt;&gt;&gt; vs = Terrain(ds.raster).viewshed(</span>
 <a id="__codelineno-0-1042" name="__codelineno-0-1042"></a><span class="sd">                ...     observer_x=0.5, observer_y=-0.5,</span>
 <a id="__codelineno-0-1043" name="__codelineno-0-1043"></a><span class="sd">                ... )</span>
-<a id="__codelineno-0-1044" name="__codelineno-0-1044"></a><span class="sd">                &gt;&gt;&gt; vs.read_array().shape</span>
+<a id="__codelineno-0-1044" name="__codelineno-0-1044"></a><span class="sd">                &gt;&gt;&gt; vs.io.read_array().shape</span>
 <a id="__codelineno-0-1045" name="__codelineno-0-1045"></a><span class="sd">                (4, 4)</span>
 <a id="__codelineno-0-1046" name="__codelineno-0-1046"></a>
 <a id="__codelineno-0-1047" name="__codelineno-0-1047"></a><span class="sd">                ```</span>
@@ -4839,7 +4839,7 @@ or DataFrame with columns: values, red, green, blue, alpha, (the alpha column is
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>            <span class="n">Metadata</span><span class="p">:</span> <span class="p">{}</span>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>            <span class="n">File</span><span class="p">:</span> <span class="o">...</span>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="o">&lt;</span><span class="n">BLANKLINE</span><span class="o">&gt;</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="o">&gt;&gt;&gt;</span> <span class="nb">print</span><span class="p">(</span><span class="n">color_relief</span><span class="o">.</span><span class="n">band_color</span><span class="p">)</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="o">&gt;&gt;&gt;</span> <span class="nb">print</span><span class="p">(</span><span class="n">color_relief</span><span class="o">.</span><span class="n">bands</span><span class="o">.</span><span class="n">band_color</span><span class="p">)</span>
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="s1">'red'</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s1">'green'</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="s1">'blue'</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="s1">'alpha'</span><span class="p">}</span>
 </code></pre></div></li>
 <li>The result color relief dataset will have 4 bands red, green, blue, and alpha. with values from 0 to 255.</li>
@@ -5071,7 +5071,7 @@ or DataFrame with columns: values, red, green, blue, alpha, (the alpha column is
 <a id="__codelineno-0-216" name="__codelineno-0-216"></a><span class="sd">                        Metadata: {}</span>
 <a id="__codelineno-0-217" name="__codelineno-0-217"></a><span class="sd">                        File: ...</span>
 <a id="__codelineno-0-218" name="__codelineno-0-218"></a><span class="sd">            &lt;BLANKLINE&gt;</span>
-<a id="__codelineno-0-219" name="__codelineno-0-219"></a><span class="sd">            &gt;&gt;&gt; print(color_relief.band_color)</span>
+<a id="__codelineno-0-219" name="__codelineno-0-219"></a><span class="sd">            &gt;&gt;&gt; print(color_relief.bands.band_color)</span>
 <a id="__codelineno-0-220" name="__codelineno-0-220"></a><span class="sd">            {0: 'red', 1: 'green', 2: 'blue', 3: 'alpha'}</span>
 <a id="__codelineno-0-221" name="__codelineno-0-221"></a>
 <a id="__codelineno-0-222" name="__codelineno-0-222"></a><span class="sd">            ```</span>
@@ -5111,7 +5111,7 @@ or DataFrame with columns: values, red, green, blue, alpha, (the alpha column is
 <a id="__codelineno-0-256" name="__codelineno-0-256"></a>        <span class="n">dst</span> <span class="o">=</span> <span class="n">gdal</span><span class="o">.</span><span class="n">DEMProcessing</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">raster</span><span class="p">,</span> <span class="s2">"color-relief"</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">)</span>
 <a id="__codelineno-0-257" name="__codelineno-0-257"></a>
 <a id="__codelineno-0-258" name="__codelineno-0-258"></a>    <span class="n">color_relief</span> <span class="o">=</span> <span class="n">Dataset</span><span class="p">(</span><span class="n">dst</span><span class="p">,</span> <span class="n">access</span><span class="o">=</span><span class="s2">"write"</span><span class="p">)</span>
-<a id="__codelineno-0-259" name="__codelineno-0-259"></a>    <span class="n">color_relief</span><span class="o">.</span><span class="n">band_color</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"red"</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s2">"green"</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="s2">"blue"</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="s2">"alpha"</span><span class="p">}</span>
+<a id="__codelineno-0-259" name="__codelineno-0-259"></a>    <span class="n">color_relief</span><span class="o">.</span><span class="n">bands</span><span class="o">.</span><span class="n">band_color</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"red"</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s2">"green"</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="s2">"blue"</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="s2">"alpha"</span><span class="p">}</span>
 <a id="__codelineno-0-260" name="__codelineno-0-260"></a>    <span class="k">return</span> <span class="n">color_relief</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -5779,7 +5779,7 @@ Dataset.slope: create a slope for a band in the Dataset.</p>
 <a id="__codelineno-0-452" name="__codelineno-0-452"></a>    <span class="k">else</span><span class="p">:</span>
 <a id="__codelineno-0-453" name="__codelineno-0-453"></a>        <span class="n">hill_shade</span> <span class="o">=</span> <span class="n">Dataset</span><span class="p">(</span><span class="n">hill_shades</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">access</span><span class="o">=</span><span class="s2">"write"</span><span class="p">)</span>
 <a id="__codelineno-0-454" name="__codelineno-0-454"></a>
-<a id="__codelineno-0-455" name="__codelineno-0-455"></a>    <span class="n">hill_shade</span><span class="o">.</span><span class="n">band_color</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"gray_index"</span><span class="p">}</span>
+<a id="__codelineno-0-455" name="__codelineno-0-455"></a>    <span class="n">hill_shade</span><span class="o">.</span><span class="n">bands</span><span class="o">.</span><span class="n">band_color</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"gray_index"</span><span class="p">}</span>
 <a id="__codelineno-0-456" name="__codelineno-0-456"></a>
 <a id="__codelineno-0-457" name="__codelineno-0-457"></a>    <span class="k">return</span> <span class="n">hill_shade</span>
 </code></pre></div></td></tr></table></div>
@@ -6767,7 +6767,7 @@ the DEM's vertical units. No-data value is <code>-9999.0</code>.</p>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="o">...</span>     <span class="n">no_data_value</span><span class="o">=-</span><span class="mf">9999.0</span><span class="p">,</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="o">...</span> <span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">roughness</span> <span class="o">=</span> <span class="n">Terrain</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">raster</span><span class="p">)</span><span class="o">.</span><span class="n">roughness</span><span class="p">()</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">roughness</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">roughness</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
 </code></pre></div></li>
 </ul>
@@ -6894,7 +6894,7 @@ Terrain.tri: Terrain Ruggedness Index.</p>
 <a id="__codelineno-0-788" name="__codelineno-0-788"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-789" name="__codelineno-0-789"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-790" name="__codelineno-0-790"></a><span class="sd">            &gt;&gt;&gt; roughness = Terrain(ds.raster).roughness()</span>
-<a id="__codelineno-0-791" name="__codelineno-0-791"></a><span class="sd">            &gt;&gt;&gt; roughness.read_array().shape</span>
+<a id="__codelineno-0-791" name="__codelineno-0-791"></a><span class="sd">            &gt;&gt;&gt; roughness.io.read_array().shape</span>
 <a id="__codelineno-0-792" name="__codelineno-0-792"></a><span class="sd">            (4, 4)</span>
 <a id="__codelineno-0-793" name="__codelineno-0-793"></a>
 <a id="__codelineno-0-794" name="__codelineno-0-794"></a><span class="sd">            ```</span>
@@ -7083,7 +7083,7 @@ in the DEM's vertical units). No-data value is <code>-9999.0</code>.</p>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="o">...</span>     <span class="n">no_data_value</span><span class="o">=-</span><span class="mf">9999.0</span><span class="p">,</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="o">...</span> <span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">tpi</span> <span class="o">=</span> <span class="n">Terrain</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">raster</span><span class="p">)</span><span class="o">.</span><span class="n">tpi</span><span class="p">()</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">tpi</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">tpi</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
 </code></pre></div></li>
 </ul>
@@ -7230,7 +7230,7 @@ DEM.tpi: Native, window-configurable TPI (includes the centre
 <a id="__codelineno-0-860" name="__codelineno-0-860"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-861" name="__codelineno-0-861"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-862" name="__codelineno-0-862"></a><span class="sd">            &gt;&gt;&gt; tpi = Terrain(ds.raster).tpi()</span>
-<a id="__codelineno-0-863" name="__codelineno-0-863"></a><span class="sd">            &gt;&gt;&gt; tpi.read_array().shape</span>
+<a id="__codelineno-0-863" name="__codelineno-0-863"></a><span class="sd">            &gt;&gt;&gt; tpi.io.read_array().shape</span>
 <a id="__codelineno-0-864" name="__codelineno-0-864"></a><span class="sd">            (4, 4)</span>
 <a id="__codelineno-0-865" name="__codelineno-0-865"></a>
 <a id="__codelineno-0-866" name="__codelineno-0-866"></a><span class="sd">            ```</span>
@@ -7441,7 +7441,7 @@ DEM's vertical units. No-data value is <code>-9999.0</code>.</p>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="o">...</span>     <span class="n">no_data_value</span><span class="o">=-</span><span class="mf">9999.0</span><span class="p">,</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="o">...</span> <span class="p">)</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">tri</span> <span class="o">=</span> <span class="n">Terrain</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">raster</span><span class="p">)</span><span class="o">.</span><span class="n">tri</span><span class="p">()</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">tri</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">tri</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
 </code></pre></div></li>
 </ul>
@@ -7598,7 +7598,7 @@ DEM.ruggedness: Native, window-configurable Wilson-form TRI.</p>
 <a id="__codelineno-0-939" name="__codelineno-0-939"></a><span class="sd">            ...     no_data_value=-9999.0,</span>
 <a id="__codelineno-0-940" name="__codelineno-0-940"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-941" name="__codelineno-0-941"></a><span class="sd">            &gt;&gt;&gt; tri = Terrain(ds.raster).tri()</span>
-<a id="__codelineno-0-942" name="__codelineno-0-942"></a><span class="sd">            &gt;&gt;&gt; tri.read_array().shape</span>
+<a id="__codelineno-0-942" name="__codelineno-0-942"></a><span class="sd">            &gt;&gt;&gt; tri.io.read_array().shape</span>
 <a id="__codelineno-0-943" name="__codelineno-0-943"></a><span class="sd">            (4, 4)</span>
 <a id="__codelineno-0-944" name="__codelineno-0-944"></a>
 <a id="__codelineno-0-945" name="__codelineno-0-945"></a><span class="sd">            ```</span>
@@ -7962,7 +7962,7 @@ for visible cells, <code>invisible_value</code> otherwise).</p>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">vs</span> <span class="o">=</span> <span class="n">Terrain</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">raster</span><span class="p">)</span><span class="o">.</span><span class="n">viewshed</span><span class="p">(</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="o">...</span>     <span class="n">observer_x</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">observer_y</span><span class="o">=-</span><span class="mf">0.5</span><span class="p">,</span>
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="o">...</span> <span class="p">)</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">vs</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">vs</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span>
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
 </code></pre></div></li>
 </ul>
@@ -8195,7 +8195,7 @@ for visible cells, <code>invisible_value</code> otherwise).</p>
 <a id="__codelineno-0-1041" name="__codelineno-0-1041"></a><span class="sd">            &gt;&gt;&gt; vs = Terrain(ds.raster).viewshed(</span>
 <a id="__codelineno-0-1042" name="__codelineno-0-1042"></a><span class="sd">            ...     observer_x=0.5, observer_y=-0.5,</span>
 <a id="__codelineno-0-1043" name="__codelineno-0-1043"></a><span class="sd">            ... )</span>
-<a id="__codelineno-0-1044" name="__codelineno-0-1044"></a><span class="sd">            &gt;&gt;&gt; vs.read_array().shape</span>
+<a id="__codelineno-0-1044" name="__codelineno-0-1044"></a><span class="sd">            &gt;&gt;&gt; vs.io.read_array().shape</span>
 <a id="__codelineno-0-1045" name="__codelineno-0-1045"></a><span class="sd">            (4, 4)</span>
 <a id="__codelineno-0-1046" name="__codelineno-0-1046"></a>
 <a id="__codelineno-0-1047" name="__codelineno-0-1047"></a><span class="sd">            ```</span>

@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -2154,7 +2154,7 @@ features:</p>
 <p>Yields one <code>pyramids.dataset.Window</code> per tile so callers can stream a
 continental DEM through any per-tile algorithm without ever
 materialising the full raster in memory. A <code>Window</code> is what
-<code>Dataset.read_array(window=...)</code> and <code>Dataset.write_array(window=...)</code>
+<code>Dataset.io.read_array(window=...)</code> and <code>Dataset.io.write_array(window=...)</code>
 both take, so a tile can be read and written back with the same object.</p>
 <p>Tile size defaults match the COG / Cloud-Optimised GeoTIFF spec
 (512×512 or 1024×1024 internal tiles).</p>
@@ -2325,7 +2325,7 @@ ds = Dataset.from_array(
 ...     ),
 ... )
 win = list(tile_windows(ds, tile_rows=3, tile_cols=3))[1]
-tile = np.asarray(ds.read_array(window=win))
+tile = np.asarray(ds.io.read_array(window=win))
 bool((tile == arr[0:3, 3:5]).all())
 True</p>
 </blockquote>
@@ -2440,7 +2440,7 @@ True</p>
 <a id="__codelineno-0-59" name="__codelineno-0-59"></a><span class="sd">    Yields one `pyramids.dataset.Window` per tile so callers can stream a</span>
 <a id="__codelineno-0-60" name="__codelineno-0-60"></a><span class="sd">    continental DEM through any per-tile algorithm without ever</span>
 <a id="__codelineno-0-61" name="__codelineno-0-61"></a><span class="sd">    materialising the full raster in memory. A `Window` is what</span>
-<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">    `Dataset.read_array(window=...)` and `Dataset.write_array(window=...)`</span>
+<a id="__codelineno-0-62" name="__codelineno-0-62"></a><span class="sd">    `Dataset.io.read_array(window=...)` and `Dataset.io.write_array(window=...)`</span>
 <a id="__codelineno-0-63" name="__codelineno-0-63"></a><span class="sd">    both take, so a tile can be read and written back with the same object.</span>
 <a id="__codelineno-0-64" name="__codelineno-0-64"></a>
 <a id="__codelineno-0-65" name="__codelineno-0-65"></a><span class="sd">    Tile size defaults match the COG / Cloud-Optimised GeoTIFF spec</span>
@@ -2501,7 +2501,7 @@ True</p>
 <a id="__codelineno-0-120" name="__codelineno-0-120"></a><span class="sd">            ...     ),</span>
 <a id="__codelineno-0-121" name="__codelineno-0-121"></a><span class="sd">            ... )</span>
 <a id="__codelineno-0-122" name="__codelineno-0-122"></a><span class="sd">            &gt;&gt;&gt; win = list(tile_windows(ds, tile_rows=3, tile_cols=3))[1]</span>
-<a id="__codelineno-0-123" name="__codelineno-0-123"></a><span class="sd">            &gt;&gt;&gt; tile = np.asarray(ds.read_array(window=win))</span>
+<a id="__codelineno-0-123" name="__codelineno-0-123"></a><span class="sd">            &gt;&gt;&gt; tile = np.asarray(ds.io.read_array(window=win))</span>
 <a id="__codelineno-0-124" name="__codelineno-0-124"></a><span class="sd">            &gt;&gt;&gt; bool((tile == arr[0:3, 3:5]).all())</span>
 <a id="__codelineno-0-125" name="__codelineno-0-125"></a><span class="sd">            True</span>
 <a id="__codelineno-0-126" name="__codelineno-0-126"></a><span class="sd">    """</span>
@@ -2542,7 +2542,7 @@ True</p>
         <p>Dask / chunked-tile backend for continental DEMs — umbrella stub.</p>
 <p>Full Dask-graph integration remains deferred. The chunked-iteration
 half ships as :func:<code>tile_windows</code> — callers process continental DEMs
-by looping <code>for win in tile_windows(ds): chunk = ds.read_array(window=win)</code>
+by looping <code>for win in tile_windows(ds): chunk = ds.io.read_array(window=win)</code>
 without loading the full mosaic in memory.</p>
 
 
@@ -2574,7 +2574,7 @@ rioxarray chunked I/O.</p>
 <a id="__codelineno-0-148" name="__codelineno-0-148"></a>
 <a id="__codelineno-0-149" name="__codelineno-0-149"></a><span class="sd">    Full Dask-graph integration remains deferred. The chunked-iteration</span>
 <a id="__codelineno-0-150" name="__codelineno-0-150"></a><span class="sd">    half ships as :func:`tile_windows` — callers process continental DEMs</span>
-<a id="__codelineno-0-151" name="__codelineno-0-151"></a><span class="sd">    by looping `for win in tile_windows(ds): chunk = ds.read_array(window=win)`</span>
+<a id="__codelineno-0-151" name="__codelineno-0-151"></a><span class="sd">    by looping `for win in tile_windows(ds): chunk = ds.io.read_array(window=win)`</span>
 <a id="__codelineno-0-152" name="__codelineno-0-152"></a><span class="sd">    without loading the full mosaic in memory.</span>
 <a id="__codelineno-0-153" name="__codelineno-0-153"></a>
 <a id="__codelineno-0-154" name="__codelineno-0-154"></a><span class="sd">    References:</span>
@@ -2607,7 +2607,7 @@ rioxarray chunked I/O.</p>
 the canonical COG writer. COG is the standard cloud-native format for
 raster data: internally tiled, internally overviewed, and indexable by
 HTTP range requests — the foundation of every modern STAC-based pipeline.
-Reach for <code>dataset.to_cog(...)</code> directly when you need the full option
+Reach for <code>dataset.cog.to_cog(...)</code> directly when you need the full option
 matrix (overviews, blocksize, tiling scheme, reprojection, etc.).</p>
 
 
@@ -2865,7 +2865,7 @@ True</p>
 <a id="__codelineno-0-168" name="__codelineno-0-168"></a><span class="sd">    the canonical COG writer. COG is the standard cloud-native format for</span>
 <a id="__codelineno-0-169" name="__codelineno-0-169"></a><span class="sd">    raster data: internally tiled, internally overviewed, and indexable by</span>
 <a id="__codelineno-0-170" name="__codelineno-0-170"></a><span class="sd">    HTTP range requests — the foundation of every modern STAC-based pipeline.</span>
-<a id="__codelineno-0-171" name="__codelineno-0-171"></a><span class="sd">    Reach for `dataset.to_cog(...)` directly when you need the full option</span>
+<a id="__codelineno-0-171" name="__codelineno-0-171"></a><span class="sd">    Reach for `dataset.cog.to_cog(...)` directly when you need the full option</span>
 <a id="__codelineno-0-172" name="__codelineno-0-172"></a><span class="sd">    matrix (overviews, blocksize, tiling scheme, reprojection, etc.).</span>
 <a id="__codelineno-0-173" name="__codelineno-0-173"></a>
 <a id="__codelineno-0-174" name="__codelineno-0-174"></a><span class="sd">    Args:</span>
@@ -2925,7 +2925,7 @@ True</p>
 <a id="__codelineno-0-228" name="__codelineno-0-228"></a>    <span class="c1"># `Compression(compress=...)` sets the method only. Passing the bare string</span>
 <a id="__codelineno-0-229" name="__codelineno-0-229"></a>    <span class="c1"># would select a named pyramids *profile* instead, and the "deflate" profile</span>
 <a id="__codelineno-0-230" name="__codelineno-0-230"></a>    <span class="c1"># pins LEVEL=9 — maximum effort on a helper meant for continental DEMs.</span>
-<a id="__codelineno-0-231" name="__codelineno-0-231"></a>    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">dataset</span><span class="o">.</span><span class="n">to_cog</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">compression</span><span class="o">=</span><span class="n">Compression</span><span class="p">(</span><span class="n">compress</span><span class="o">=</span><span class="n">method</span><span class="p">)))</span>
+<a id="__codelineno-0-231" name="__codelineno-0-231"></a>    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">dataset</span><span class="o">.</span><span class="n">cog</span><span class="o">.</span><span class="n">to_cog</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">compression</span><span class="o">=</span><span class="n">Compression</span><span class="p">(</span><span class="n">compress</span><span class="o">=</span><span class="n">method</span><span class="p">)))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
