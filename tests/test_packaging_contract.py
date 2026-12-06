@@ -199,7 +199,7 @@ class TestReleaseRefHandoff:
     @pytest.mark.parametrize(
         "name, job",
         [
-            ("pypi-release.yml", "publish"),
+            ("pypi-release.yml", "build"),
             ("github-pages-mkdocs.yml", "deploy-release"),
         ],
     )
@@ -232,7 +232,7 @@ class TestReleaseRefHandoff:
     @pytest.mark.parametrize(
         "name, job",
         [
-            ("pypi-release.yml", "publish"),
+            ("pypi-release.yml", "build"),
             ("github-pages-mkdocs.yml", "deploy-release"),
         ],
     )
@@ -246,3 +246,31 @@ class TestReleaseRefHandoff:
         condition = str(_workflow(name)["jobs"][job]["if"])
         assert "github.event.workflow_run.head_repository.fork == false" in condition
         assert "github.event.workflow_run.conclusion == 'success'" in condition
+
+    def test_the_publishing_job_performs_no_checkout(self):
+        """Test the job holding `PYPI_PUBLISH` checks nothing out.
+
+        Test scenario:
+            A `workflow_run` workflow runs with the repository's secrets available, so a job that both
+            holds the publish credential and checks out a ref reaching it from the triggering run is a
+            path from "can push a branch" to "can publish to PyPI" -- SonarCloud `githubactions:S7631`
+            and CodeQL `actions/untrusted-checkout/high`. The `build` job checks the tree out and holds
+            no credential; the `publish` job holds the credential and checks nothing out. Collapsing
+            them back into one job is what this pins.
+        """
+        jobs = _workflow("pypi-release.yml")["jobs"]
+        holders = [n for n, job in jobs.items() if "secrets.PYPI_PUBLISH" in str(job)]
+        assert holders == ["publish"], f"PYPI_PUBLISH reachable from {holders}"
+        for name in holders:
+            steps = jobs[name].get("steps", []) or []
+            checkouts = [
+                st for st in steps if "actions/checkout" in str(st.get("uses", ""))
+            ]
+            assert not checkouts, f"{name} holds PYPI_PUBLISH and checks out code"
+
+        # And the converse: the job that does check out must not be able to publish.
+        build_steps = jobs["build"].get("steps", []) or []
+        assert any(
+            "actions/checkout" in str(st.get("uses", "")) for st in build_steps
+        ), "the build job no longer checks out the released commit"
+        assert "secrets.PYPI_PUBLISH" not in str(jobs["build"])
