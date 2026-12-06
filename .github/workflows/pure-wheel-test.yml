@@ -75,9 +75,11 @@ jobs:
         #   * a non-pure wheel -- digital-rivers has no compiled code, so anything other than
         #     `py3-none-any` means a build-time dependency started contributing binaries, and the
         #     single wheel would no longer serve every platform in the matrix below.
-        #   * a leaked top-level package -- `[tool.setuptools.packages.find]` limits the distribution
-        #     to `digitalrivers*`; widening it (or dropping the `include`) ships `tests` as an
-        #     importable top-level package and collides with every other distribution that does so.
+        #   * a stray path -- anything at all outside `digitalrivers/` and the dist-info. Discovery is
+        #     scoped by `where = ["src"]` as well as `include = ["digitalrivers", "digitalrivers.*"]`,
+        #     so `tests/` at the repo root is not reachable by dropping the `include` alone; it would
+        #     take a change to `where` too. The guard is written against the outcome rather than that
+        #     one route, so it catches a stray however it arrives.
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -156,7 +158,16 @@ jobs:
         # Nothing but the wheel: the point is to prove `[project.dependencies]` is complete. scipy comes
         # in through pyramids-core and pyogrio through geopandas, so neither is named here -- if either
         # stops arriving transitively, this job is where it shows up.
-        run: pip install dist/*.whl
+        #
+        # --only-binary=:all: installs from wheels only, so pip never runs a dependency's setup script
+        # on the runner (SonarCloud githubactions:S8541; the same flag is used in this org's other
+        # PyPI-path jobs). It costs nothing here -- every dependency in this graph publishes wheels for
+        # all four interpreters, and this job is the thing that would tell us if that stopped being
+        # true. The resolved versions are deliberately NOT pinned (S8544): resolving
+        # `[project.dependencies]` fresh from PyPI, exactly as a user does, is the point of this job.
+        # A block scalar: the value holds `: ` (in `=:all: dist`), which a plain YAML scalar cannot.
+        run: |
+          pip install --only-binary=:all: dist/*.whl
 
       - name: Verify package import and version
         # __version__ is derived from installed metadata, so a successful install must report the real
@@ -173,7 +184,12 @@ jobs:
           fi
 
       - name: Install test runner
-        run: pip install pytest pytest-mock pytest-env
+        # Pinned, and wheels-only. The runner is tooling rather than part of what this job tests, so an
+        # unpinned resolve would let a pytest release change the outcome of a release gate (SonarCloud
+        # githubactions:S8544 / S8541). These are the versions the suite was verified against; bump
+        # them deliberately.
+        run: |
+          pip install --only-binary=:all: "pytest==9.2.0" "pytest-mock==3.17.0" "pytest-env==1.9.0"
 
       - name: Run test suite against the installed wheel
         shell: bash
