@@ -1,4 +1,7 @@
-"""Coverage-gap tests called out in the Phase 4 review (C1-C4).
+"""Coverage-gap tests called out in the Phase 4 review (C1, C3, C4).
+
+The C2 group covered `grid_lidar_points`, which moved to the `pointclouds` package along with the rest of the
+LiDAR surface; those tests were removed with it.
 
 * C1: ANUDEM with anchors adjacent to the DEM boundary — no periodic-wrap
        contamination after the I2 fix replaced `np.roll` with edge
