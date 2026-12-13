@@ -1,6 +1,6 @@
 # digital-rivers
 
-A GIS utility library for **DEM-hydrology**, **terrain analysis**, and **LiDAR processing**, built
+A GIS utility library for **DEM-hydrology** and **terrain analysis**, built
 on GDAL and the [`pyramids`](https://github.com/serapeum-org/pyramids) raster wrapper.
 
 ## What it does
@@ -28,15 +28,6 @@ on GDAL and the [`pyramids`](https://github.com/serapeum-org/pyramids) raster wr
   gaussian), **normal-vector angular deviation**.
 - **Visibility** — **topographic openness** (Yokoyama 2002), **sky-view factor** (Zakšek et al.
   2011) — shared horizon-walk kernel.
-
-**LiDAR** — LAS/LAZ I/O through gridded DEMs:
-
-- **`LasPoints`** record + **`read_las`** / **`write_las`** via `laspy` (soft-imported).
-- **Ground filter** — Zhang 2003 morphological tophat.
-- **Gridding** — block aggregation (`min` / `max` / `mean` / `median` / `count`) plus interpolation
-  (`idw` / `nn` / `tin` / `rbf`).
-- **Vector ops** — `clip`, `merge`, `filter_classes`.
-- **Forestry** — `detect_trees` (variable-window local-maxima on a CHM).
 
 **Composite / utilities**:
 
@@ -95,14 +86,13 @@ hill_shade = terrain.hill_shade()
 - [Watershed analytics](guides/watershed-analytics.md) — the five partitioning APIs and per-basin
   metrics.
 - [Terrain indices](guides/terrain-indices.md) — TPI / curvature / openness / sky-view factor.
-- [LiDAR pipeline](guides/lidar.md) — LAS I/O → ground classification → gridding → tree detection.
 
 **Reference** (per-module API):
 
 - [DEM](reference/dem.md), [FlowDirection](reference/flow_direction.md),
   [Accumulation](reference/accumulation.md), [StreamRaster](reference/stream_raster.md),
   [WatershedRaster](reference/watershed_raster.md).
-- [Terrain](reference/terrain.md), [LiDAR](reference/lidar.md), [Mesh](reference/mesh.md),
+- [Terrain](reference/terrain.md), [Mesh](reference/mesh.md),
   [Cloud I/O](reference/cloud_io.md), [Topobathy fusion](reference/fusion.md).
 
 **Other**:

@@ -3,9 +3,6 @@
 * C1: ANUDEM with anchors adjacent to the DEM boundary — no periodic-wrap
        contamination after the I2 fix replaced `np.roll` with edge
        padding.
-* C2: `grid_lidar_points` mean / median bucket dispatch correctly
-       isolates cells (one cell's mean is not affected by another cell's
-       contents).
 * C3: `write_cog` produces an output whose GDAL metadata reports the
        internal-tiling layout characteristic of a COG.
 * C4: `ihu_upscale` on a degenerate input (every coarse block has
@@ -84,53 +81,6 @@ def test_anudem_biharmonic_no_periodic_wrap_at_left_column():
     # NaN at (1, 0); left edge has no right-edge contamination, so the
     # filled value should be near the 10-valued neighbours.
     assert abs(float(out[1, 0]) - 10.0) < 5.0
-
-
-# --- C2: lidar bucket dispatch isolation ------------------------------------
-
-
-def test_grid_lidar_mean_isolates_per_cell():
-    """Two cells with distinct point clouds must keep their means
-    independent — no bucket leakage."""
-    from digitalrivers.lidar import grid_lidar_points
-
-    # Cell (0,0) gets points {1, 3}; cell (0,1) gets points {100, 200}.
-    xs = np.array([0.1, 0.4, 1.1, 1.4])
-    ys = np.array([0.1, 0.4, 0.1, 0.4])
-    zs = np.array([1.0, 3.0, 100.0, 200.0])
-    ds = grid_lidar_points(
-        xs,
-        ys,
-        zs,
-        cell_size=1.0,
-        bounds=(0.0, 0.0, 2.0, 1.0),
-        aggregate="mean",
-        epsg=3857,
-    )
-    arr = ds.io.read_array()
-    assert float(arr[0, 0]) == pytest.approx(2.0)  # mean({1, 3})
-    assert float(arr[0, 1]) == pytest.approx(150.0)  # mean({100, 200})
-
-
-def test_grid_lidar_median_isolates_per_cell():
-    """Same isolation check for the median aggregator."""
-    from digitalrivers.lidar import grid_lidar_points
-
-    xs = np.array([0.1, 0.2, 0.3, 1.1, 1.2, 1.3])
-    ys = np.array([0.1, 0.2, 0.3, 0.1, 0.2, 0.3])
-    zs = np.array([1.0, 2.0, 3.0, 100.0, 200.0, 300.0])
-    ds = grid_lidar_points(
-        xs,
-        ys,
-        zs,
-        cell_size=1.0,
-        bounds=(0.0, 0.0, 2.0, 1.0),
-        aggregate="median",
-        epsg=3857,
-    )
-    arr = ds.io.read_array()
-    assert float(arr[0, 0]) == pytest.approx(2.0)
-    assert float(arr[0, 1]) == pytest.approx(200.0)
 
 
 # --- C3: write_cog COG-compliance -------------------------------------------
@@ -301,54 +251,6 @@ def test_anudem_corner_nan_pulls_toward_local_neighbours():
     val = float(filled.values[0, 0])
     # Local neighbours are 10.0; the wrap would have biased toward -100.
     assert abs(val - 10.0) < 5.0
-
-
-# --- (3) grid_lidar_points vectorisation matches naive loop -----------------
-
-
-def test_grid_lidar_mean_5000_points_matches_naive():
-    """Stress: 5,000 random points on a 50x50 grid. The vectorised
-    np.add.at implementation must produce the same per-cell mean as a
-    naive Python-loop reference, and complete quickly."""
-    import time
-
-    from digitalrivers.lidar import grid_lidar_points
-
-    rng = np.random.default_rng(seed=1337)
-    n = 5000
-    xs = rng.uniform(0.0, 50.0, size=n)
-    ys = rng.uniform(0.0, 50.0, size=n)
-    zs = rng.uniform(-100.0, 100.0, size=n)
-    bounds = (0.0, 0.0, 50.0, 50.0)
-    cell_size = 1.0
-
-    t0 = time.perf_counter()
-    ds = grid_lidar_points(
-        xs,
-        ys,
-        zs,
-        cell_size=cell_size,
-        bounds=bounds,
-        aggregate="mean",
-    )
-    elapsed = time.perf_counter() - t0
-    out = ds.io.read_array()
-    assert elapsed < 1.0
-
-    # Naive reference (sum / count per cell).
-    cols = int(np.ceil((50.0 - 0.0) / cell_size))
-    rows = int(np.ceil((50.0 - 0.0) / cell_size))
-    sums = np.zeros((rows, cols), dtype=np.float64)
-    counts = np.zeros((rows, cols), dtype=np.int64)
-    for x, y, z in zip(xs, ys, zs):
-        c = min(cols - 1, max(0, int((x - 0.0) / cell_size)))
-        r = min(rows - 1, max(0, int((50.0 - y) / cell_size)))
-        sums[r, c] += z
-        counts[r, c] += 1
-    nodata = -9999.0
-    with np.errstate(invalid="ignore", divide="ignore"):
-        expected = np.where(counts > 0, sums / counts, nodata).astype(np.float32)
-    np.testing.assert_allclose(out, expected, atol=1e-3)
 
 
 # --- (4) topobathy_fusion: min mode NaN handling + invalid blend ------------
