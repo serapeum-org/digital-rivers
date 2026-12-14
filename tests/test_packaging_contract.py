@@ -22,7 +22,8 @@ import yaml
 
 import digitalrivers
 
-WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+WORKFLOWS = REPO_ROOT / ".github" / "workflows"
 
 
 def _workflow(name: str) -> dict:
@@ -274,3 +275,38 @@ class TestReleaseRefHandoff:
             "actions/checkout" in str(st.get("uses", "")) for st in build_steps
         ), "the build job no longer checks out the released commit"
         assert "secrets.PYPI_PUBLISH" not in str(jobs["build"])
+
+
+class TestChangelogGeneration:
+    """The change log is commitizen's output, produced by `cz bump` during a release."""
+
+    def test_cz_bump_writes_the_changelog(self):
+        """Test commitizen is configured to roll the change log over on bump.
+
+        Test scenario:
+            With `update_changelog_on_bump = false`, `cz bump` moves the version and cuts the
+            tag but never touches `changelog_file` -- so no `## <version>` section is ever
+            written. The release action then cannot find one and falls back to a bare
+            "Release <version>" body (`actions/release/github` "Extract release notes from
+            changelog"), which is why every release after 0.1.0 shipped with empty notes.
+        """
+        config = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        block = config.split("[tool.commitizen]", 1)[1].split("\n[", 1)[0]
+        assert "update_changelog_on_bump = true" in block, (
+            "cz bump must write the change log; with it false the release notes fall back "
+            "to a bare 'Release <version>' body"
+        )
+
+    def test_the_changelog_file_commitizen_writes_exists(self):
+        """Test `changelog_file` names a file that is actually present.
+
+        Test scenario:
+            The release action hard-errors when the configured change log is missing, before
+            it reaches the bump.
+        """
+        config = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        block = config.split("[tool.commitizen]", 1)[1].split("\n[", 1)[0]
+        declared = [ln for ln in block.splitlines() if ln.strip().startswith("changelog_file")]
+        assert declared, "[tool.commitizen] declares no changelog_file"
+        name = declared[0].split("=", 1)[1].strip().strip('"').strip("'")
+        assert (REPO_ROOT / name).exists(), f"changelog_file points at a missing path: {name}"
