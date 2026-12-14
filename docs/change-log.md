@@ -1,9 +1,23 @@
 ## Unreleased
 
+### Removed
+
+- **lidar**: the `digitalrivers.lidar` subpackage is removed entirely. Point-cloud reading, filtering,
+  decimation, gridding, ground classification and tree detection now live in the
+  [`pointclouds`](https://github.com/serapeum-org/pointclouds) package (>=0.3.0), which owns all
+  point-cloud I/O for the stack. digital-rivers no longer ships any point-cloud functionality and adds no
+  dependency on `pointclouds` — install it directly when you need LiDAR. Migration of the removed names:
+  - `read_las` / `write_las` → `pointclouds.PointCloud.read_file` / `.to_file`
+  - `LasPoints` → `pointclouds.PointCloud`
+  - `filter_classes` / `clip` / `merge` → `PointCloud.filter(...)` / `.clip(...)` / `PointCloud.merge([...])`
+  - `grid_lidar_points` → `PointCloud.to_grid(...)`, or `.to_dataset(...)` for a pyramids `Dataset`
+  - `classify_ground` → `pointclouds.classify_ground` / `PointCloud.classify_ground`
+  - `detect_trees` → `pointclouds.detect_trees` (now takes a CHM array + transform, returns `TreeTops`)
+
 ### Refactor
 
 - **structure**: move the package from thirteen flat root modules into domain subpackages
-  (`core/`, `dem/`, `flow/`, `streams/`, `watershed/`, `terrain/`, `lidar/`, `interop/`).
+  (`core/`, `dem/`, `flow/`, `streams/`, `watershed/`, `terrain/`, `interop/`).
 
 #### Moved import paths
 
@@ -11,7 +25,7 @@ The seven names re-exported from the package root are **unchanged** — `from di
 FlowDirection, Accumulation, StreamRaster, WatershedRaster, Terrain, Mesh` works exactly as before, and is the
 import worth using.
 
-`digitalrivers.dem`, `digitalrivers.terrain` and `digitalrivers.lidar` also keep their paths: each became a
+`digitalrivers.dem` and `digitalrivers.terrain` also keep their paths: each became a
 package of the same name.
 
 Seven module paths moved. Each keeps a shim at the old location that re-exports from the new one and raises
