@@ -181,7 +181,14 @@ name = "cz_conventional_commits"
 version_provider = "pep621"
 tag_format = "$version"
 changelog_file = "docs/change-log.md"
-update_changelog_on_bump = false
+# `cz bump` writes the change log itself, in CI, during a release -- it renames the
+# pending section to `## <version> (<date>)` from the Conventional Commit subjects and
+# any `BREAKING CHANGE:` footers. With this false it moved the version and cut the tag
+# but never touched `changelog_file`, so no versioned section was ever written; the
+# release action then found none to extract notes from and fell back to a bare
+# "Release <version>" body, which is why every release after 0.1.0 shipped empty notes.
+# The change log is this file's output and is never hand-edited -- see CLAUDE.md.
+update_changelog_on_bump = true
 major_version_zero = true       # while < 1.0
 style = [
     ["qmark", "fg:#ff9d00 bold"],
