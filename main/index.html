@@ -62,7 +62,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -571,8 +571,6 @@
       
         
       
-        
-      
     
     
     
@@ -704,34 +702,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="guides/lidar/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LiDAR pipeline
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -747,8 +717,6 @@
   
     
     
-      
-        
       
         
       
@@ -948,34 +916,6 @@
     
   
     Stochastic depression analysis
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="examples/06_lidar_pipeline/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LiDAR pipeline
   
 
     
@@ -1223,8 +1163,6 @@
       
         
       
-        
-      
     
     
     
@@ -1427,34 +1365,6 @@
     
   
     Terrain
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="reference/lidar/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LiDAR
   
 
     
@@ -2006,7 +1916,7 @@
 
 
 <h1 id="digital-rivers"><a class="toclink" href="#digital-rivers">digital-rivers</a><a class="headerlink" href="#digital-rivers" title="Permanent link">#</a></h1>
-<p>A GIS utility library for <strong>DEM-hydrology</strong>, <strong>terrain analysis</strong>, and <strong>LiDAR processing</strong>, built
+<p>A GIS utility library for <strong>DEM-hydrology</strong> and <strong>terrain analysis</strong>, built
 on GDAL and the <a href="https://github.com/serapeum-org/pyramids"><code>pyramids</code></a> raster wrapper.</p>
 <h2 id="what-it-does"><a class="toclink" href="#what-it-does">What it does</a><a class="headerlink" href="#what-it-does" title="Permanent link">#</a></h2>
 <p><strong>Hydrology</strong> — full DEM-to-streams pipeline:</p>
@@ -2032,15 +1942,6 @@ on GDAL and the <a href="https://github.com/serapeum-org/pyramids"><code>pyramid
   gaussian), <strong>normal-vector angular deviation</strong>.</li>
 <li><strong>Visibility</strong> — <strong>topographic openness</strong> (Yokoyama 2002), <strong>sky-view factor</strong> (Zakšek et al.
   2011) — shared horizon-walk kernel.</li>
-</ul>
-<p><strong>LiDAR</strong> — LAS/LAZ I/O through gridded DEMs:</p>
-<ul>
-<li><strong><code>LasPoints</code></strong> record + <strong><code>read_las</code></strong> / <strong><code>write_las</code></strong> via <code>laspy</code> (soft-imported).</li>
-<li><strong>Ground filter</strong> — Zhang 2003 morphological tophat.</li>
-<li><strong>Gridding</strong> — block aggregation (<code>min</code> / <code>max</code> / <code>mean</code> / <code>median</code> / <code>count</code>) plus interpolation
-  (<code>idw</code> / <code>nn</code> / <code>tin</code> / <code>rbf</code>).</li>
-<li><strong>Vector ops</strong> — <code>clip</code>, <code>merge</code>, <code>filter_classes</code>.</li>
-<li><strong>Forestry</strong> — <code>detect_trees</code> (variable-window local-maxima on a CHM).</li>
 </ul>
 <p><strong>Composite / utilities</strong>:</p>
 <ul>
@@ -2095,14 +1996,13 @@ on GDAL and the <a href="https://github.com/serapeum-org/pyramids"><code>pyramid
 <li><a href="guides/watershed-analytics/">Watershed analytics</a> — the five partitioning APIs and per-basin
   metrics.</li>
 <li><a href="guides/terrain-indices/">Terrain indices</a> — TPI / curvature / openness / sky-view factor.</li>
-<li><a href="guides/lidar/">LiDAR pipeline</a> — LAS I/O → ground classification → gridding → tree detection.</li>
 </ul>
 <p><strong>Reference</strong> (per-module API):</p>
 <ul>
 <li><a href="reference/dem/">DEM</a>, <a href="reference/flow_direction/">FlowDirection</a>,
   <a href="reference/accumulation/">Accumulation</a>, <a href="reference/stream_raster/">StreamRaster</a>,
   <a href="reference/watershed_raster/">WatershedRaster</a>.</li>
-<li><a href="reference/terrain/">Terrain</a>, <a href="reference/lidar/">LiDAR</a>, <a href="reference/mesh/">Mesh</a>,
+<li><a href="reference/terrain/">Terrain</a>, <a href="reference/mesh/">Mesh</a>,
   <a href="reference/cloud_io/">Cloud I/O</a>, <a href="reference/fusion/">Topobathy fusion</a>.</li>
 </ul>
 <p><strong>Other</strong>:</p>
