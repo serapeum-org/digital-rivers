@@ -37,8 +37,22 @@ requires-python = ">= 3.11, <4"
 # verified against. It stays above the two hard requirements above (>=0.59/0.60
 # for `from_array`, >=0.29.0 for the bundled GDAL that exposes
 # gdal.ViewshedGenerate + the GVM_* viewshed enums used by Terrain.viewshed).
+# pyramids-lazy registers the `pyramids.compute_backend` entry point, and the tiled
+# engine is reached through it: `_outofcore/distributed.py` fans out via
+# `backend.delayed` / `backend.compute`, and `_outofcore/fill.py` parks its stage-1
+# intermediates in `backend.block_store`. A base dependency rather than an extra,
+# because the tiled path is reachable without anyone opting in: `engine="auto"` is the
+# default on `DEM.fill_depressions` and switches to tiled once the estimated peak
+# exceeds half of available RAM (`_outofcore/engine.resolve_engine`, or 50M cells when
+# psutil is absent), and that serial path (`workers=1`) uses the block store too. Behind
+# an extra, a large DEM on a bare install would fail with OptionalPackageDoesNotExist on
+# a dependency the caller never chose. The floor is 0.6.0: 0.5.0 added `block_store`,
+# 0.6.0 added `scheduler=` / `client=` on `compute` (serapeum-org/pyramids-lazy#102).
+# The cost is that every install pulls the plugin's zarr / s3fs / h5py / kerchunk stack,
+# including in-memory-only users — accepted in #88 as the price of the seam.
 dependencies = [
     "pyramids-core >=0.88.0",
+    "pyramids-lazy >=0.6.0",
     "geopandas >=1.0.0",
     "numba >=0.60.0,<1",
     "numpy >=2.0.0",
@@ -74,6 +88,12 @@ viz = ["pyramids-core[viz] >=0.88.0", "cleopatra[tiles] >=0.37.0"]
 # `BlockStore`. Both resolve against that one entry point, so the plugin is now
 # load-bearing rather than incidental, and the unused lazy I/O surface is the accepted
 # cost of that decision.
+#
+# The requirement itself now lives in `[project.dependencies]`, because `engine="auto"`
+# can reach the tiled path without anyone asking for it. This extra therefore adds
+# nothing to a base install and is retained only so `pip install digital-rivers[distributed]`
+# keeps resolving for anyone who already writes it; it restates the same floor rather than
+# naming a second one that could drift.
 distributed = ["pyramids-lazy >=0.6.0"]
 all = ["digital-rivers[viz,distributed]"]
 
@@ -136,6 +156,10 @@ docs = [
 # environment in the matrix — which the comment that stood here was written to prevent. That
 # is the accepted cost of #88: the tiled engine cannot reach the backend seam from an
 # environment where no backend is registered, and the suite exercises that path.
+#
+# Redundant since the plugin became a base dependency, and kept deliberately: the five
+# environments below reference this feature by name, so dropping it would mean editing each
+# of them to say nothing had changed. It restates the base floor rather than a second one.
 tiled = [
     "pyramids-lazy >=0.6.0",
 ]

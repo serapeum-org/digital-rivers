@@ -65,24 +65,49 @@ class TestComputeBackendDeclared:
         not _PYPROJECT.is_file(),
         reason="pyproject.toml is not shipped in an installed package",
     )
-    def test_the_distribution_declares_the_backend(self):
-        """Both the `distributed` extra and the `tiled` group declare the plugin, floored at 0.6.0.
+    def test_the_distribution_requires_the_backend_unconditionally(self):
+        """The plugin is a base dependency, not an extra, and is floored at 0.6.0.
 
-        0.5.0 added `backend.block_store` and 0.6.0 added `scheduler=` / `client=` on
-        `backend.compute` (serapeum-org/pyramids-lazy#102); the fan-out needs both.
+        It has to be unconditional because the tiled path is reachable without opting in:
+        `engine="auto"` is the default and switches to tiled on a large DEM, and that serial
+        path uses `backend.block_store` too. Behind an extra, a bare install would fail there
+        with `OptionalPackageDoesNotExist`. The floor is 0.6.0 because 0.5.0 added
+        `block_store` and 0.6.0 added `scheduler=` / `client=` on `compute`
+        (serapeum-org/pyramids-lazy#102) — the fan-out needs both.
         """
         cfg = tomllib.loads(_PYPROJECT.read_text(encoding="utf-8"))
-        declared = {
+        base = cfg["project"]["dependencies"]
+        lazy = [r for r in base if "pyramids-lazy" in r]
+        assert lazy, (
+            "pyramids-lazy is not in [project.dependencies]; behind an extra, engine='auto' "
+            "on a large DEM would fail on a dependency the caller never chose"
+        )
+        assert all(
+            ">=0.6.0" in r for r in lazy
+        ), f"pyramids-lazy is not floored at 0.6.0: {lazy}"
+
+    @pytest.mark.skipif(
+        not _PYPROJECT.is_file(),
+        reason="pyproject.toml is not shipped in an installed package",
+    )
+    def test_the_extra_and_group_do_not_contradict_the_base_floor(self):
+        """The retained `distributed` extra and `tiled` group restate the base floor, not a new one.
+
+        Both are redundant now the plugin is a base dependency and are kept only so the published
+        extra keeps resolving and the pixi environments keep their feature reference. A different
+        floor in either would be drift, not a second opinion.
+        """
+        cfg = tomllib.loads(_PYPROJECT.read_text(encoding="utf-8"))
+        restated = {
             "distributed extra": cfg["project"]["optional-dependencies"]["distributed"],
             "tiled group": cfg["dependency-groups"]["tiled"],
         }
-        for where, reqs in declared.items():
-            assert any(
-                "pyramids-lazy" in r for r in reqs
-            ), f"{where} does not declare pyramids-lazy"
-            assert any(
-                ">=0.6.0" in r for r in reqs
-            ), f"{where} does not floor pyramids-lazy at 0.6.0"
+        for where, reqs in restated.items():
+            lazy = [r for r in reqs if "pyramids-lazy" in r]
+            assert lazy, f"{where} no longer names pyramids-lazy"
+            assert all(
+                ">=0.6.0" in r for r in lazy
+            ), f"{where} floors pyramids-lazy somewhere other than 0.6.0: {lazy}"
 
 
 def _fill_baseline(arr):
