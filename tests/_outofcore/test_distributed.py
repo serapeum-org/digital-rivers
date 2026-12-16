@@ -43,6 +43,11 @@ DR, DC = _DIR_DR_I32, _DIR_DC_I32
 #: Repo root, from `tests/_outofcore/test_distributed.py`.
 _PYPROJECT = Path(__file__).resolve().parents[2] / "pyproject.toml"
 
+#: The pyramids-lazy floor the manifest assertions below check for. One constant so raising the
+#: floor is a one-line edit whose failure message names the version actually expected, rather than
+#: three assertions reporting "not floored at 0.6.0" when 0.6.0 is no longer the answer.
+_LAZY_FLOOR = ">=0.6.0"
+
 
 class TestComputeBackendDeclared:
     """The tiled engine resolves dask through the compute-backend seam, so the backend must exist.
@@ -84,8 +89,8 @@ class TestComputeBackendDeclared:
             "on a large DEM would fail on a dependency the caller never chose"
         )
         assert all(
-            ">=0.6.0" in r for r in lazy
-        ), f"pyramids-lazy is not floored at 0.6.0: {lazy}"
+            _LAZY_FLOOR in r for r in lazy
+        ), f"pyramids-lazy is not floored at {_LAZY_FLOOR}: {lazy}"
 
     @pytest.mark.skipif(
         not _PYPROJECT.is_file(),
@@ -107,8 +112,8 @@ class TestComputeBackendDeclared:
             lazy = [r for r in reqs if "pyramids-lazy" in r]
             assert lazy, f"{where} no longer names pyramids-lazy"
             assert all(
-                ">=0.6.0" in r for r in lazy
-            ), f"{where} floors pyramids-lazy somewhere other than 0.6.0: {lazy}"
+                _LAZY_FLOOR in r for r in lazy
+            ), f"{where} floors pyramids-lazy somewhere other than {_LAZY_FLOOR}: {lazy}"
 
 
 def _fill_baseline(arr):
