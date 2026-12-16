@@ -50,6 +50,16 @@ requires-python = ">= 3.11, <4"
 # 0.6.0 added `scheduler=` / `client=` on `compute` (serapeum-org/pyramids-lazy#102).
 # The cost is that every install pulls the plugin's zarr / s3fs / h5py / kerchunk stack,
 # including in-memory-only users — accepted in #88 as the price of the seam.
+#
+# KNOWN GAP, accepted deliberately: pyramids-lazy has no conda-forge package. There is no
+# pyramids-lazy-feedstock, and the `pyramids-lazy` builds on that channel (0.72.0-0.79.0) are
+# the old outputs of pyramids-feedstock, which stopped producing them when the backend became
+# its own distribution at pyramids 0.80.0. conda-forge/digital-rivers-feedstock mirrors this
+# list, so its recipe cannot be updated until a feedstock exists, and conda-forge installs stay
+# at 0.4.0. PyPI and source installs are unaffected. Do not "fix" this by dropping the
+# requirement from the recipe: a conda install would then resolve without a backend and every
+# tiled path would raise OptionalPackageDoesNotExist, which is the failure this declaration
+# exists to prevent.
 dependencies = [
     "pyramids-core >=0.88.0",
     "pyramids-lazy >=0.6.0",

@@ -57,6 +57,13 @@ mamba install -c conda-forge digital-rivers
 PyPI has the same distribution name but lags at `0.1.0`, so `pip install "digital-rivers[viz]"`
 will not get you this version.
 
+> **The next conda-forge release is blocked.** `pyramids-lazy` has no conda-forge package — there
+> is no feedstock for it, and the `0.72.0`–`0.79.0` builds on that channel are the old outputs of
+> `pyramids-feedstock`, which stopped producing them when the backend became its own distribution
+> at pyramids 0.80.0. Because it is a base dependency from this release on, the conda-forge recipe
+> cannot be updated until a feedstock exists; conda-forge stays at `0.4.0`. Install from PyPI or
+> from source for the tiled engine.
+
 The `dev` environment installs the extras too, so the tests run against the same set an
 installed user gets.
 

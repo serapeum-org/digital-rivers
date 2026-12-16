@@ -13,6 +13,14 @@ This page covers installation of **digital-rivers** and its native dependencies.
 > **conda-forge carries the current release; PyPI lags.** conda-forge has `0.4.0`, PyPI's newest is
 > `0.1.0`. Install from conda-forge, or from source for anything newer than what PyPI offers.
 
+> **The next conda-forge release is blocked.** `pyramids-lazy`, which registers the compute backend
+> the tiled engine runs on, is a base dependency from this release on, and it has **no conda-forge
+> package**: there is no `pyramids-lazy-feedstock`, and the `pyramids-lazy` builds on the channel
+> (`0.72.0`–`0.79.0`) are the old outputs of `pyramids-feedstock`, which stopped producing them when
+> the backend became its own distribution at pyramids 0.80.0. Until a feedstock exists, the
+> conda-forge recipe for this package cannot be updated past `0.4.0`; install from PyPI or from
+> source for the tiled engine. Tracked at serapeum-org/pyramids-lazy.
+
 ## Dependencies
 
 ### Runtime
@@ -27,7 +35,7 @@ on `sys.path`. Nothing here installs or pins a separate GDAL.
 | Extra | Purpose | Pulls |
 |---|---|---|
 | `viz` | plotting / color tables | `pyramids-gis[viz]`, `cleopatra` |
-| `distributed` | out-of-core / Dask backend | `pyramids-gis[lazy]` |
+| `distributed` | nothing extra — kept so the name keeps resolving | `pyramids-lazy` (already a base dependency) |
 | `all` | both of the above | — |
 
 ### Development dependency groups
