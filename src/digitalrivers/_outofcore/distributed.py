@@ -46,7 +46,9 @@ from digitalrivers._outofcore.tiling import (
 #: The operation `require_backend_method` names when no compute backend is installed, or the
 #: installed one is too old. It names the user-facing entry point rather than the capability, so the
 #: error points at what the caller asked for instead of at a backend method they never mentioned.
-_TILED_OP = 'the tiled engine with workers>1 (engine="tiled", or engine="auto" on a large DEM)'
+_TILED_OP = (
+    'the tiled engine with workers>1 (engine="tiled", or engine="auto" on a large DEM)'
+)
 
 
 def _source_path(dataset) -> str:
