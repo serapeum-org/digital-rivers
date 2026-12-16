@@ -17,7 +17,9 @@ import numpy as np
 import pytest
 from pyramids.dataset import Dataset, GeoReference
 
-pytest.importorskip("dask")
+# The tiled fan-out resolves dask through the compute backend, so the plugin registering the
+# `pyramids.compute_backend` entry point is what these tests need present -- not dask itself.
+pytest.importorskip("pyramids_lazy")
 
 from digitalrivers.dem._kernels.numba import (  # noqa: E402
     priority_flood_numba,
@@ -30,6 +32,7 @@ from digitalrivers.core.directions import (  # noqa: E402
     DIR_DC_I32 as _DIR_DC_I32,
     DIR_DR_I32 as _DIR_DR_I32,
 )
+from digitalrivers._outofcore import distributed as _distributed  # noqa: E402
 from digitalrivers._outofcore.accumulate import flow_accumulation_tiled  # noqa: E402
 from digitalrivers._outofcore.fill import fill_depressions_tiled  # noqa: E402
 
@@ -59,7 +62,8 @@ class TestComputeBackendDeclared:
         )
 
     @pytest.mark.skipif(
-        not _PYPROJECT.is_file(), reason="pyproject.toml is not shipped in an installed package"
+        not _PYPROJECT.is_file(),
+        reason="pyproject.toml is not shipped in an installed package",
     )
     def test_the_distribution_declares_the_backend(self):
         """Both the `distributed` extra and the `tiled` group declare the plugin, floored at 0.6.0.
@@ -73,8 +77,12 @@ class TestComputeBackendDeclared:
             "tiled group": cfg["dependency-groups"]["tiled"],
         }
         for where, reqs in declared.items():
-            assert any("pyramids-lazy" in r for r in reqs), f"{where} does not declare pyramids-lazy"
-            assert any(">=0.6.0" in r for r in reqs), f"{where} does not floor pyramids-lazy at 0.6.0"
+            assert any(
+                "pyramids-lazy" in r for r in reqs
+            ), f"{where} does not declare pyramids-lazy"
+            assert any(
+                ">=0.6.0" in r for r in reqs
+            ), f"{where} does not floor pyramids-lazy at 0.6.0"
 
 
 def _fill_baseline(arr):
@@ -137,6 +145,85 @@ class TestDaskFill:
                 fill_depressions_tiled(
                     dem, os.path.join(tmp, "o.tif"), tile_rows=5, tile_cols=5, workers=2
                 )
+
+
+class TestBackendSeam:
+    """The fan-out resolves `delayed` / `compute` from the compute backend, not from `dask` directly.
+
+    Behaviourally a seam is invisible — routing through `backend.delayed` or calling `dask.delayed`
+    produces the same numbers, which is why the equivalence tests above pass either way. What these
+    two pin is that the seam is the path taken, and that the scheduler survives the trip. Both fail
+    if `_outofcore/distributed.py` goes back to `import dask` (issue #88).
+    """
+
+    @staticmethod
+    def _tiny_tiled_fill(tmp, **kwargs):
+        """Run a 2-tile fill through the dask orchestrator and return nothing but its side effects."""
+        arr = _dem_array(shape=(9, 9))
+        dem = Dataset.from_array(
+            arr,
+            geo_ref=GeoReference(top_left_corner=(0, 0), cell_size=1.0, epsg=4326),
+            no_data_value=NODATA,
+            path=os.path.join(tmp, "seam-in.tif"),
+        )
+        try:
+            out = fill_depressions_tiled(
+                dem,
+                os.path.join(tmp, "seam-out.tif"),
+                tile_rows=5,
+                tile_cols=5,
+                workers=2,
+                **kwargs,
+            )
+            out.close()
+        finally:
+            dem.close()
+
+    def test_delayed_and_compute_come_from_the_backend(self, monkeypatch):
+        """Both capabilities are requested through `require_backend_method`."""
+        seen: list[str] = []
+        real = _distributed.require_backend_method
+
+        def spy(name, operation):
+            seen.append(name)
+            return real(name, operation)
+
+        monkeypatch.setattr(_distributed, "require_backend_method", spy)
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tiny_tiled_fill(tmp)
+
+        assert "delayed" in seen, f"backend.delayed was never requested; saw {seen}"
+        assert "compute" in seen, f"backend.compute was never requested; saw {seen}"
+
+    def test_the_scheduler_reaches_the_backend(self, monkeypatch):
+        """`scheduler=` is forwarded to `backend.compute`, not dropped on the way through.
+
+        pyramids-lazy 0.6.0 added the keyword (serapeum-org/pyramids-lazy#102); the per-tile passes
+        run numba kernels that release the GIL, so landing on threads rather than dask's default is
+        the point of passing it.
+        """
+        captured: list[dict] = []
+        real = _distributed.require_backend_method
+
+        def spy(name, operation):
+            fn = real(name, operation)
+            if name != "compute":
+                return fn
+
+            def recording_compute(*args, **kwargs):
+                captured.append(kwargs)
+                return fn(*args, **kwargs)
+
+            return recording_compute
+
+        monkeypatch.setattr(_distributed, "require_backend_method", spy)
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tiny_tiled_fill(tmp, scheduler="synchronous")
+
+        assert captured, "backend.compute was never called"
+        assert all(
+            c.get("scheduler") == "synchronous" for c in captured
+        ), f"scheduler was not forwarded to backend.compute: {captured}"
 
 
 class TestDaskAccumulation:
