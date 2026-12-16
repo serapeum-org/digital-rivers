@@ -238,8 +238,10 @@ class TestComputeClientForwarding:
 
         dask names the valid schedulers rather than echoing the bad one, hence the match text.
         """
+        tasks = self._tasks()
+
         with pytest.raises(ValueError, match="Expected one of"):
-            _distributed._compute(self._tasks(), "no-such-scheduler", None)
+            _distributed._compute(tasks, "no-such-scheduler", None)
 
 
 class TestSourceAndRoutingGuards:
@@ -265,13 +267,17 @@ class TestSourceAndRoutingGuards:
 
     def test_a_path_that_is_neither_on_disk_nor_vsi_is_refused(self):
         """A description that names no readable source cannot be reopened on a worker."""
+        dataset = self._FakeDataset("not-a-real-file.tif")
+
         with pytest.raises(ValueError, match="not an on-disk file or a GDAL /vsi"):
-            _distributed._source_path(self._FakeDataset("not-a-real-file.tif"))
+            _distributed._source_path(dataset)
 
     def test_an_empty_description_is_refused_as_in_memory(self):
         """An empty description is a MEM dataset, which no worker can reopen."""
+        dataset = self._FakeDataset("")
+
         with pytest.raises(ValueError, match="file-backed source"):
-            _distributed._source_path(self._FakeDataset(""))
+            _distributed._source_path(dataset)
 
     def test_a_vsi_path_is_accepted_without_touching_the_filesystem(self):
         """`/vsi*` is a GDAL virtual path, so it passes without an `os.path.exists` check."""
@@ -286,8 +292,10 @@ class TestSourceAndRoutingGuards:
         class _Dinf:
             routing = "dinf"
 
+        fdir = _Dinf()
+
         with pytest.raises(NotImplementedError, match="D8/rho8 only"):
-            flow_accumulation_dask(_Dinf(), "unused.tif")
+            flow_accumulation_dask(fdir, "unused.tif")
 
 
 class TestDaskAccumulation:
