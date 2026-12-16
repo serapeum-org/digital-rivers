@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -2108,6 +2108,13 @@
 <blockquote>
 <p><strong>conda-forge carries the current release; PyPI lags.</strong> conda-forge has <code>0.4.0</code>, PyPI's newest is
 <code>0.1.0</code>. Install from conda-forge, or from source for anything newer than what PyPI offers.</p>
+<p><strong>The next conda-forge release is blocked.</strong> <code>pyramids-lazy</code>, which registers the compute backend
+the tiled engine runs on, is a base dependency from this release on, and it has <strong>no conda-forge
+package</strong>: there is no <code>pyramids-lazy-feedstock</code>, and the <code>pyramids-lazy</code> builds on the channel
+(<code>0.72.0</code>–<code>0.79.0</code>) are the old outputs of <code>pyramids-feedstock</code>, which stopped producing them when
+the backend became its own distribution at pyramids 0.80.0. Until a feedstock exists, the
+conda-forge recipe for this package cannot be updated past <code>0.4.0</code>; install from PyPI or from
+source for the tiled engine. Tracked at serapeum-org/pyramids-lazy.</p>
 </blockquote>
 <h2 id="dependencies"><a class="toclink" href="#dependencies">Dependencies</a><a class="headerlink" href="#dependencies" title="Permanent link">#</a></h2>
 <h3 id="runtime"><a class="toclink" href="#runtime">Runtime</a><a class="headerlink" href="#runtime" title="Permanent link">#</a></h3>
@@ -2136,8 +2143,8 @@ on <code>sys.path</code>. Nothing here installs or pins a separate GDAL.</li>
 </tr>
 <tr>
 <td><code>distributed</code></td>
-<td>out-of-core / Dask backend</td>
-<td><code>pyramids-gis[lazy]</code></td>
+<td>nothing extra — kept so the name keeps resolving</td>
+<td><code>pyramids-lazy</code> (already a base dependency)</td>
 </tr>
 <tr>
 <td><code>all</code></td>
