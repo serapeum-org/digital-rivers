@@ -34,6 +34,7 @@ from digitalrivers.core.directions import (  # noqa: E402
 )
 from digitalrivers._outofcore import distributed as _distributed  # noqa: E402
 from digitalrivers._outofcore.accumulate import flow_accumulation_tiled  # noqa: E402
+from digitalrivers._outofcore.distributed import flow_accumulation_dask  # noqa: E402
 from digitalrivers._outofcore.fill import fill_depressions_tiled  # noqa: E402
 
 NODATA = -9999.0
@@ -251,7 +252,93 @@ class TestBackendSeam:
         ), f"scheduler was not forwarded to backend.compute: {captured}"
 
 
+class TestSourceAndRoutingGuards:
+    """The two refusals the dask orchestrator makes before it touches a worker.
+
+    Both are cheap to reach and were uncovered, which mattered once `cache.py` (a fully covered
+    module) was deleted: removing well-covered lines pulls the project average down even when the
+    patch itself is fully covered. These cover guards in a module this change already edits.
+    """
+
+    class _FakeRaster:
+        """Minimal stand-in: `_source_path` only ever asks for the description."""
+
+        def __init__(self, description):
+            self._description = description
+
+        def GetDescription(self):
+            return self._description
+
+    class _FakeDataset:
+        def __init__(self, description):
+            self.raster = TestSourceAndRoutingGuards._FakeRaster(description)
+
+    def test_a_path_that_is_neither_on_disk_nor_vsi_is_refused(self):
+        """A description that names no readable source cannot be reopened on a worker."""
+        with pytest.raises(ValueError, match="not an on-disk file or a GDAL /vsi"):
+            _distributed._source_path(self._FakeDataset("not-a-real-file.tif"))
+
+    def test_an_empty_description_is_refused_as_in_memory(self):
+        """An empty description is a MEM dataset, which no worker can reopen."""
+        with pytest.raises(ValueError, match="file-backed source"):
+            _distributed._source_path(self._FakeDataset(""))
+
+    def test_a_vsi_path_is_accepted_without_touching_the_filesystem(self):
+        """`/vsi*` is a GDAL virtual path, so it passes without an `os.path.exists` check."""
+        assert (
+            _distributed._source_path(self._FakeDataset("/vsimem/x.tif"))
+            == "/vsimem/x.tif"
+        )
+
+    def test_tiled_accumulation_refuses_routing_other_than_d8_or_rho8(self):
+        """Only the single-receiver schemes tile; D-infinity and MFD split flow across tiles."""
+
+        class _Dinf:
+            routing = "dinf"
+
+        with pytest.raises(NotImplementedError, match="D8/rho8 only"):
+            flow_accumulation_dask(_Dinf(), "unused.tif")
+
+
 class TestDaskAccumulation:
+    def test_weighted_accumulation_matches_serial(self):
+        """A weights raster reaches the workers by path and sums the same as the serial kernel.
+
+        The weighted branch loads a second raster per tile (`_accum_load`), which the unweighted
+        tests never touch, and it is the other caller of `_source_path` -- both reached here.
+        """
+        fd = _fdir_array()
+        weights = np.linspace(0.5, 2.0, fd.size, dtype=np.float64).reshape(fd.shape)
+        base = kahn_accumulate_d8_numba(fd, weights, DR, DC)
+        with tempfile.TemporaryDirectory() as tmp:
+            geo = GeoReference(top_left_corner=(0, 0), cell_size=1.0, epsg=4326)
+            fdds = Dataset.from_array(
+                fd.astype(np.float32),
+                geo_ref=geo,
+                no_data_value=-1,
+                path=os.path.join(tmp, "fd.tif"),
+            )
+            wds = Dataset.from_array(
+                weights.astype(np.float64),
+                geo_ref=geo,
+                path=os.path.join(tmp, "w.tif"),
+            )
+            out = flow_accumulation_dask(
+                fdds,
+                os.path.join(tmp, "a.tif"),
+                weights=wds,
+                tile_rows=5,
+                tile_cols=5,
+            )
+            try:
+                np.testing.assert_allclose(
+                    np.asarray(out.io.read_array()).astype(np.float64), base
+                )
+            finally:
+                fdds.close()
+                wds.close()
+                out.close()
+
     @pytest.mark.parametrize("scheduler", ["threads", "synchronous"])
     @pytest.mark.parametrize("tile", [(5, 5), (3, 3)])
     def test_dask_accum_matches_serial(self, scheduler, tile):
