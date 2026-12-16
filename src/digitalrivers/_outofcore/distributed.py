@@ -46,7 +46,7 @@ from digitalrivers._outofcore.tiling import (
 #: The operation `require_backend_method` names when no compute backend is installed, or the
 #: installed one is too old. It names the user-facing entry point rather than the capability, so the
 #: error points at what the caller asked for instead of at a backend method they never mentioned.
-_TILED_OP = 'the tiled engine (engine="tiled", workers>1)'
+_TILED_OP = 'the tiled engine with workers>1 (engine="tiled", or engine="auto" on a large DEM)'
 
 
 def _source_path(dataset) -> str:
@@ -73,8 +73,9 @@ def _compute(delayeds, scheduler, client):
     """Evaluate per-tile `delayed` tasks through the backend, on `client` if given else `scheduler`.
 
     `backend.compute` ignores `scheduler` when a `client` is supplied, and returns a tuple from
-    every branch — it normalises that itself. The `list` here is for this module's callers, which
-    unpack the results the way the serial orchestrators do, and those return lists.
+    every branch — it normalises that itself. Every call site here only iterates the result, so the
+    `list` is not required by any of them; it is kept because the serial orchestrators this mirrors
+    return lists, and a function that sometimes hands back a tuple invites a caller to rely on it.
     """
     compute = require_backend_method("compute", _TILED_OP)
     return list(compute(*delayeds, scheduler=scheduler, client=client))

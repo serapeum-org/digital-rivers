@@ -36,7 +36,7 @@ from digitalrivers._outofcore.tiling import (
 
 #: The operation `require_backend_method` names when no compute backend is installed, or the
 #: installed one is too old. Names the user-facing entry point rather than the capability.
-_TILED_OP = 'the tiled engine (engine="tiled")'
+_TILED_OP = 'the tiled engine (engine="tiled", or engine="auto" on a large DEM)'
 
 
 def _nodata_mask(elev: np.ndarray, nodata: float | None) -> np.ndarray:
