@@ -252,6 +252,68 @@ class TestBackendSeam:
         ), f"scheduler was not forwarded to backend.compute: {captured}"
 
 
+class TestComputeClientForwarding:
+    """`_compute`'s `client=` branch, which this change delegated upstream (review M2).
+
+    `client` is a documented keyword on both entry points and is threaded down to `_compute`, but the
+    branch that consumes it was rewritten from in-repo `client.gather(client.compute(...))` into
+    `backend.compute(..., client=client)`. Its sibling `scheduler=` got a test; this is the same pin
+    for the keyword the 0.6.0 floor is newer for.
+
+    Driven through `_compute` directly rather than an orchestrator: the orchestrators also call
+    `pyramids.configure(client=...)`, which is a real-cluster concern and not what is under test.
+    """
+
+    class _StubClient:
+        """Minimal `distributed.Client` stand-in -- upstream calls `compute()` then `gather()`."""
+
+        def __init__(self):
+            self.compute_calls = 0
+            self.gather_calls = 0
+
+        def compute(self, tasks):
+            self.compute_calls += 1
+            return tasks
+
+        def gather(self, tasks):
+            self.gather_calls += 1
+            import dask
+
+            return list(dask.compute(*tasks, scheduler="synchronous"))
+
+    def _tasks(self):
+        delayed = _distributed.require_backend_method("delayed", "test")
+        return [delayed(lambda i: i * 3, i) for i in range(4)]
+
+    def test_the_client_runs_the_tasks_and_outranks_the_scheduler(self):
+        """A supplied client evaluates the tasks, and `scheduler` is ignored rather than also applied.
+
+        `scheduler` is deliberately a name dask would reject, so the call only succeeds if the client
+        branch is the one taken -- which is also what fails if `client=` stops being forwarded.
+        """
+        client = self._StubClient()
+
+        got = _distributed._compute(self._tasks(), "no-such-scheduler", client)
+
+        assert got == [0, 3, 6, 9]
+        assert (
+            client.compute_calls == 1
+        ), "backend.compute did not route through the client"
+        assert client.gather_calls == 1, "the client's results were never gathered"
+
+    def test_without_a_client_the_scheduler_is_honoured(self):
+        """The same call with `client=None` goes down the scheduler branch instead."""
+        assert _distributed._compute(self._tasks(), "synchronous", None) == [0, 3, 6, 9]
+
+    def test_a_bad_scheduler_is_rejected_when_no_client_is_given(self):
+        """Proves the scheduler branch really forwards the name, rather than ignoring it.
+
+        dask names the valid schedulers rather than echoing the bad one, hence the match text.
+        """
+        with pytest.raises(ValueError, match="Expected one of"):
+            _distributed._compute(self._tasks(), "no-such-scheduler", None)
+
+
 class TestSourceAndRoutingGuards:
     """The two refusals the dask orchestrator makes before it touches a worker.
 
