@@ -147,13 +147,42 @@ class TestBlockStore:
         # The reload has to be lossless, or the finalize pass raises tiles to the wrong levels.
         np.testing.assert_array_equal(got, _baseline(arr))
 
+    def test_a_rejected_mode_leaves_no_output_file_behind(self):
+        """The store is built before the output raster, so a bad mode writes nothing (review L1).
+
+        Both raises at this point -- an unknown `cache` mode, and `OptionalPackageDoesNotExist` when
+        no compute backend is installed -- used to happen after `allocate_tiled_output` had created
+        and opened `out_path`, leaving the caller a zero-filled GeoTIFF plus an open GDAL handle that
+        blocks deleting it on Windows.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = os.path.join(tmp, "must-not-exist.tif")
+            dem = Dataset.from_array(
+                _dem_with_seam_pit(0),
+                geo_ref=GeoReference(top_left_corner=(0, 0), cell_size=1.0, epsg=4326),
+                no_data_value=NODATA,
+                path=os.path.join(tmp, "dem.tif"),
+            )
+            try:
+                with pytest.raises(ValueError):
+                    fill_depressions_tiled(
+                        dem, out_path, tile_rows=5, tile_cols=5, cache="bogus"
+                    )
+            finally:
+                dem.close()
+
+            assert not os.path.exists(out_path), (
+                "the output raster was created before the store was validated, so a rejected "
+                "mode leaves a half-written file behind"
+            )
+
     def test_an_unknown_mode_is_rejected_naming_the_three(self):
         """A bad `cache` value fails with the three valid modes named, as it did before #95.
 
-        Built inline rather than through `_run_tiled`: the store is constructed before the output
-        dataset exists, so the raise leaves `_run_tiled` with an open GDAL handle on the source and
-        its `TemporaryDirectory` cleanup fails on Windows, masking the ValueError under a
-        PermissionError.
+        Built inline rather than through `_run_tiled`: the raise happens before
+        `fill_depressions_tiled` returns, so `_run_tiled` never reaches the `finally` that closes
+        the *source* dataset, and its `TemporaryDirectory` cleanup then fails on Windows, masking
+        the ValueError under a PermissionError.
         """
         with tempfile.TemporaryDirectory() as tmp:
             dem = Dataset.from_array(

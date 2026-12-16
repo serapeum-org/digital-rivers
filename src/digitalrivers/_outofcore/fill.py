@@ -257,6 +257,13 @@ def fill_depressions_tiled(
             dtype=dtype,
         )
     rows, cols = dem.rows, dem.columns
+    # Before `allocate_tiled_output`, which creates and opens `out_path`: resolving the store can
+    # raise OptionalPackageDoesNotExist (no backend) or ValueError (unknown mode), and neither
+    # should leave the caller a zero-filled GeoTIFF with an open handle on it. Nothing the store
+    # needs comes from the output.
+    store = require_backend_method("block_store", _TILED_OP)(
+        mode=cache, scratch_dir=scratch_dir
+    )
     out, specs, nodata = allocate_tiled_output(
         dem,
         out_path,
@@ -266,9 +273,6 @@ def fill_depressions_tiled(
     )
     by_grid = {(s.row, s.col): s for s in specs}
     graph = GlobalSpillGraph()
-    store = require_backend_method("block_store", _TILED_OP)(
-        mode=cache, scratch_dir=scratch_dir
-    )
     strips: dict[int, dict[str, tuple[np.ndarray, np.ndarray]]] = {}
     offsets: dict[int, int] = {}
 
