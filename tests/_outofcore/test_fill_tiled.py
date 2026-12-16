@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import pathlib
 import tempfile
 
 import numpy as np
@@ -14,9 +15,18 @@ from digitalrivers.core.directions import (
     DIR_DC_I32 as _DIR_DC_I32,
     DIR_DR_I32 as _DIR_DR_I32,
 )
+from digitalrivers._outofcore import fill as _fill
 from digitalrivers._outofcore.fill import fill_depressions_tiled
 
 NODATA = -9999.0
+
+#: The Coello basin DEM the byte-identical check in `TestBlockStore` runs against.
+_COELLO = (
+    pathlib.Path(__file__).resolve().parents[1]
+    / "data"
+    / "coello"
+    / "coello-dem-4000.tif"
+)
 
 
 def _baseline(arr: np.ndarray) -> np.ndarray:
@@ -88,6 +98,114 @@ class TestEquivalence:
         arr = rng.uniform(0.0, 200.0, size=(40, 55)).astype(np.float32)
         arr[10:20, 10:20] = 1.0  # broad basin
         np.testing.assert_array_equal(_run_tiled(arr, (16, 16)), _baseline(arr))
+
+
+class TestBlockStore:
+    """The stage-1 -> stage-3 intermediates live in the backend's block store (issue #95).
+
+    The local `TileStore` was a duplicate of upstream's `BlockStore` -- same three modes, same
+    `put`/`get` shape -- so it was deleted and the store is now resolved through the
+    compute-backend seam. `TestEquivalence.test_memory_modes_agree` already proves all three modes
+    still produce the right answer; what these pin is that the store comes from the backend, that
+    `cache` mode really spills to the scratch dir and reads it back, and the two contract details
+    `fill.py` depends on.
+    """
+
+    def test_the_store_comes_from_the_backend(self, monkeypatch):
+        """`block_store` is requested through `require_backend_method`, not constructed locally."""
+        seen: list[str] = []
+        real = _fill.require_backend_method
+
+        def spy(name, operation):
+            seen.append(name)
+            return real(name, operation)
+
+        monkeypatch.setattr(_fill, "require_backend_method", spy)
+        _run_tiled(_dem_with_seam_pit(0), (5, 5), cache="retain")
+
+        assert (
+            "block_store" in seen
+        ), f"backend.block_store was never requested; saw {seen}"
+
+    def test_cache_mode_spills_npy_to_the_scratch_dir_and_reads_it_back(self):
+        """`cache` mode writes one `.npy` per stored array and the finalize pass reloads them.
+
+        The filenames are upstream's (`block_<id>_<name>.npy`); the retired local store wrote
+        `tile_<tid>_<key>.npy`, so this also pins which implementation is in play.
+        """
+        arr = _dem_with_seam_pit(0)
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = os.path.join(tmp, "scratch")
+            got = _run_tiled(arr, (5, 5), cache="cache", scratch=scratch)
+            spilled = sorted(os.listdir(scratch))
+
+        assert spilled, "cache mode wrote no .npy files into the scratch dir"
+        assert all(f.endswith(".npy") for f in spilled), spilled
+        assert all(
+            f.startswith("block_") for f in spilled
+        ), f"expected upstream BlockStore naming (block_<id>_<name>.npy), got {spilled[:4]}"
+        # The reload has to be lossless, or the finalize pass raises tiles to the wrong levels.
+        np.testing.assert_array_equal(got, _baseline(arr))
+
+    def test_an_unknown_mode_is_rejected_naming_the_three(self):
+        """A bad `cache` value fails with the three valid modes named, as it did before #95.
+
+        Built inline rather than through `_run_tiled`: the store is constructed before the output
+        dataset exists, so the raise leaves `_run_tiled` with an open GDAL handle on the source and
+        its `TemporaryDirectory` cleanup fails on Windows, masking the ValueError under a
+        PermissionError.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            dem = Dataset.from_array(
+                _dem_with_seam_pit(0),
+                geo_ref=GeoReference(top_left_corner=(0, 0), cell_size=1.0, epsg=4326),
+                no_data_value=NODATA,
+                path=os.path.join(tmp, "dem.tif"),
+            )
+            try:
+                with pytest.raises(ValueError, match="retain"):
+                    fill_depressions_tiled(
+                        dem,
+                        os.path.join(tmp, "out.tif"),
+                        tile_rows=5,
+                        tile_cols=5,
+                        cache="bogus",
+                    )
+            finally:
+                dem.close()
+
+    def test_a_block_that_was_never_stored_comes_back_empty(self):
+        """`get` returns `{}`, not `None` -- the contract the stage-3 branch in fill.py rests on.
+
+        `fill.py` treats a falsy `get` as "recompute this tile", which is how `evict` and a tile
+        that was never stored collapse into one branch. If upstream went back to `None` the
+        `if data:` test would still work, but a `KeyError`/`TypeError` split would reappear, so the
+        shape is worth pinning where it is relied on.
+        """
+        store = _fill.require_backend_method("block_store", "test")(mode="retain")
+        assert store.get(12345) == {}
+
+    def test_coello_tiled_fill_is_unchanged_by_the_store_swap(self):
+        """Tiled fill on the Coello DEM still equals the whole-array baseline, in all three modes.
+
+        The issue asks for byte-identical output across the swap; the pre-change run of this same
+        DEM hashed to 0aac00d9ec18ad99348f578ed6f07b0046e297a6c6005d9b61f3bef08e54d738 in every
+        mode, and the commit body records the post-change hashes. This test is the standing form of
+        that check: the baseline is computed here rather than hard-coded, so it keeps meaning
+        something after the fixture or the kernel changes.
+        """
+        dem = Dataset.read_file(str(_COELLO))
+        try:
+            arr = np.asarray(dem.io.read_array())
+        finally:
+            dem.close()
+        baseline = _baseline(arr.astype(np.float32))
+        for mode in ("evict", "retain", "cache"):
+            np.testing.assert_array_equal(
+                _run_tiled(arr.astype(np.float32), (16, 16), cache=mode),
+                baseline,
+                err_msg=f"cache={mode!r} diverged from the whole-array baseline",
+            )
 
 
 class TestDtypePreservation:

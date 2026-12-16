@@ -2,8 +2,9 @@
 
 This package is **internal** (underscore-prefixed) and not part of the public API. It holds the shared plumbing
 for the tiled DEM-hydrology algorithms (Barnes 2016/2017 master-graph fill and accumulation): a halo-aware tile
-plan, halo-aware tile read / core write over `pyramids`, an overflow-safe global cell-id scheme, and the
-Evict/Retain/Cache intermediate store.
+plan, halo-aware tile read / core write over `pyramids`, and an overflow-safe global cell-id scheme. The
+per-tile intermediate store the multi-pass algorithms need is the compute backend's `block_store`, not a local
+class -- see issue #95.
 
 The public hydrology entry points (``DEM.fill_depressions(engine="tiled")`` etc.) dispatch into the modules here;
 callers never import this package directly.
@@ -15,7 +16,6 @@ here. See ``planning/out-of-core/`` for the design.
 
 from __future__ import annotations
 
-from digitalrivers._outofcore.cache import TileStore
 from digitalrivers._outofcore.tiling import (
     TileSpec,
     gid,
@@ -26,7 +26,6 @@ from digitalrivers._outofcore.tiling import (
 
 __all__ = [
     "TileSpec",
-    "TileStore",
     "gid",
     "plan_tiles",
     "read_tile",
