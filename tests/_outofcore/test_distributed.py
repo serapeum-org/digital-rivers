@@ -1,9 +1,17 @@
-"""Tests for the dask backend (B7): dask fill/accumulation == serial, bit-for-bit / allclose."""
+"""Tests for the dask backend (B7): dask fill/accumulation == serial, bit-for-bit / allclose.
+
+Also pins the dependency those tests rest on. The tiled path reaches dask through the
+`pyramids.compute_backend` seam rather than importing dask itself, so what has to be installed is
+the plugin that registers that entry point — see `TestComputeBackendDeclared`.
+"""
 
 from __future__ import annotations
 
 import os
 import tempfile
+import tomllib
+from importlib.metadata import entry_points
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -27,6 +35,46 @@ from digitalrivers._outofcore.fill import fill_depressions_tiled  # noqa: E402
 
 NODATA = -9999.0
 DR, DC = _DIR_DR_I32, _DIR_DC_I32
+
+#: Repo root, from `tests/_outofcore/test_distributed.py`.
+_PYPROJECT = Path(__file__).resolve().parents[2] / "pyproject.toml"
+
+
+class TestComputeBackendDeclared:
+    """The tiled engine resolves dask through the compute-backend seam, so the backend must exist.
+
+    `_outofcore/distributed.py` fans out through `backend.delayed` / `backend.compute` and
+    `_outofcore/fill.py` stores stage-1 arrays in `backend.block_store`; all three resolve the
+    `pyramids.compute_backend` entry point. With no backend installed each raises
+    `OptionalPackageDoesNotExist` rather than falling back, so dropping the declaration would break
+    every tiled path at runtime while the rest of the suite stayed green. These two assertions are
+    what would fail if that declaration were reverted (issues #88 and #95).
+    """
+
+    def test_a_compute_backend_is_registered(self):
+        """A backend is installed in this environment, so the seam resolves at all."""
+        assert list(entry_points().select(group="pyramids.compute_backend")), (
+            "no pyramids.compute_backend entry point is registered; the tiled engine cannot "
+            "reach backend.delayed / backend.compute / backend.block_store without one"
+        )
+
+    @pytest.mark.skipif(
+        not _PYPROJECT.is_file(), reason="pyproject.toml is not shipped in an installed package"
+    )
+    def test_the_distribution_declares_the_backend(self):
+        """Both the `distributed` extra and the `tiled` group declare the plugin, floored at 0.6.0.
+
+        0.5.0 added `backend.block_store` and 0.6.0 added `scheduler=` / `client=` on
+        `backend.compute` (serapeum-org/pyramids-lazy#102); the fan-out needs both.
+        """
+        cfg = tomllib.loads(_PYPROJECT.read_text(encoding="utf-8"))
+        declared = {
+            "distributed extra": cfg["project"]["optional-dependencies"]["distributed"],
+            "tiled group": cfg["dependency-groups"]["tiled"],
+        }
+        for where, reqs in declared.items():
+            assert any("pyramids-lazy" in r for r in reqs), f"{where} does not declare pyramids-lazy"
+            assert any(">=0.6.0" in r for r in reqs), f"{where} does not floor pyramids-lazy at 0.6.0"
 
 
 def _fill_baseline(arr):
