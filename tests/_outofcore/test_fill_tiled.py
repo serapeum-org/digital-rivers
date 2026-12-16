@@ -17,6 +17,7 @@ from digitalrivers.core.directions import (
 )
 from digitalrivers._outofcore import fill as _fill
 from digitalrivers._outofcore.fill import fill_depressions_tiled
+from digitalrivers._outofcore.tiling import plan_tiles
 
 NODATA = -9999.0
 
@@ -215,23 +216,37 @@ class TestBlockStore:
         assert store.get(12345) == {}
 
     def test_coello_tiled_fill_is_unchanged_by_the_store_swap(self):
-        """Tiled fill on the Coello DEM still equals the whole-array baseline, in all three modes.
+        """Tiled fill on the Coello DEM equals the whole-array baseline, in all three modes.
 
-        The issue asks for byte-identical output across the swap; the pre-change run of this same
-        DEM hashed to 0aac00d9ec18ad99348f578ed6f07b0046e297a6c6005d9b61f3bef08e54d738 in every
-        mode, and the commit body records the post-change hashes. This test is the standing form of
-        that check: the baseline is computed here rather than hard-coded, so it keeps meaning
-        something after the fixture or the kernel changes.
+        Two things this test has to get right to mean anything, both of which an earlier version of
+        it got wrong. The DEM is 13x14, so a 16x16 tile is a **single** tile and exercises no seam
+        at all -- the tile size here must actually partition the raster. And the fixture is `int32`
+        with `no_data_value=2147483647`, so reading it as elevation puts a 2.1e9 cell next to real
+        terrain in half the grid; the sentinel is translated to this module's `NODATA` so both the
+        baseline and the tiled run treat those cells as no-data.
         """
         dem = Dataset.read_file(str(_COELLO))
         try:
-            arr = np.asarray(dem.io.read_array())
+            raw = np.asarray(dem.io.read_array())
+            sentinel = dem.no_data_value[0]
         finally:
             dem.close()
-        baseline = _baseline(arr.astype(np.float32))
+
+        arr = raw.astype(np.float32)
+        arr[raw == sentinel] = NODATA
+        assert (
+            arr == NODATA
+        ).any(), "the no-data translation found nothing to translate"
+
+        tile = (5, 5)
+        assert (
+            len(plan_tiles(arr.shape[0], arr.shape[1], tile[0], tile[1])) > 1
+        ), "tile size does not partition this DEM, so no seam is crossed"
+
+        baseline = _baseline(arr)
         for mode in ("evict", "retain", "cache"):
             np.testing.assert_array_equal(
-                _run_tiled(arr.astype(np.float32), (16, 16), cache=mode),
+                _run_tiled(arr, tile, cache=mode),
                 baseline,
                 err_msg=f"cache={mode!r} diverged from the whole-array baseline",
             )
