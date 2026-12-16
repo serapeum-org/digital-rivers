@@ -72,9 +72,9 @@ def _source_path(dataset) -> str:
 def _compute(delayeds, scheduler, client):
     """Evaluate per-tile `delayed` tasks through the backend, on `client` if given else `scheduler`.
 
-    `backend.compute` ignores `scheduler` when a `client` is supplied and returns a tuple; the
-    callers here unpack the results like the serial paths they mirror, so normalise back to a list
-    rather than let the sequence type depend on which branch ran.
+    `backend.compute` ignores `scheduler` when a `client` is supplied, and returns a tuple from
+    every branch — it normalises that itself. The `list` here is for this module's callers, which
+    unpack the results the way the serial orchestrators do, and those return lists.
     """
     compute = require_backend_method("compute", _TILED_OP)
     return list(compute(*delayeds, scheduler=scheduler, client=client))
