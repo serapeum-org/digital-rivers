@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -2154,12 +2154,15 @@ on <code>sys.path</code>. Nothing here installs or pins a separate GDAL.</li>
 </tbody>
 </table>
 <h3 id="development-dependency-groups"><a class="toclink" href="#development-dependency-groups">Development dependency groups</a><a class="headerlink" href="#development-dependency-groups" title="Permanent link">#</a></h3>
-<p><code>dev</code>, <code>docs</code>, <code>lazy</code> and <code>notebook</code> are <a href="https://peps.python.org/pep-0735/">PEP 735</a>
+<p><code>dev</code>, <code>docs</code>, <code>tiled</code> and <code>notebook</code> are <a href="https://peps.python.org/pep-0735/">PEP 735</a>
 dependency groups, not extras — they are local tooling and are deliberately not published in
 the package metadata. Pixi resolves a group by name wherever an environment lists it, so an
 environment is a set of groups and extras rather than a single same-named group: <code>dev</code> is
-<code>py314</code> + <code>dev</code> + <code>viz</code> + <code>lazy</code>, <code>docs</code> is <code>py314</code> + <code>docs</code>. <code>lazy</code> carries dask and
-distributed for the out-of-core path; <code>notebook</code> is currently referenced by no environment.</p>
+<code>py314</code> + <code>dev</code> + <code>viz</code> + <code>tiled</code>, <code>docs</code> is <code>py314</code> + <code>docs</code>. <code>tiled</code> carries
+<code>pyramids-lazy</code> for the out-of-core path, which is also a base dependency, so the group adds
+nothing a plain install does not already have; it is named <code>tiled</code> rather than <code>distributed</code>
+because a group sharing a name with an extra makes pixi auto-activate that extra.
+<code>notebook</code> is currently referenced by no environment.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pixi<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>dev<span class="w">      </span><span class="c1"># tests, linting, build tooling</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pixi<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>docs<span class="w">     </span><span class="c1"># mkdocs toolchain</span>
 </code></pre></div>
@@ -2199,7 +2202,7 @@ the usual GDAL-wheel headaches do not arise.</p>
 </tr>
 <tr>
 <td><code>dev</code></td>
-<td><code>py314</code>, <code>dev</code>, <code>viz</code>, <code>lazy</code></td>
+<td><code>py314</code>, <code>dev</code>, <code>viz</code>, <code>tiled</code></td>
 <td>tests, linting, build tooling</td>
 </tr>
 <tr>
@@ -2209,30 +2212,31 @@ the usual GDAL-wheel headaches do not arise.</p>
 </tr>
 <tr>
 <td><code>py311</code></td>
-<td><code>py311</code>, <code>dev</code>, <code>viz</code>, <code>lazy</code></td>
+<td><code>py311</code>, <code>dev</code>, <code>viz</code>, <code>tiled</code></td>
 <td>pinned Python 3.11</td>
 </tr>
 <tr>
 <td><code>py312</code></td>
-<td><code>py312</code>, <code>dev</code>, <code>viz</code>, <code>lazy</code></td>
+<td><code>py312</code>, <code>dev</code>, <code>viz</code>, <code>tiled</code></td>
 <td>pinned Python 3.12</td>
 </tr>
 <tr>
 <td><code>py313</code></td>
-<td><code>py313</code>, <code>dev</code>, <code>viz</code>, <code>lazy</code></td>
+<td><code>py313</code>, <code>dev</code>, <code>viz</code>, <code>tiled</code></td>
 <td>pinned Python 3.13</td>
 </tr>
 <tr>
 <td><code>py314</code></td>
-<td><code>py314</code>, <code>dev</code>, <code>viz</code>, <code>lazy</code></td>
+<td><code>py314</code>, <code>dev</code>, <code>viz</code>, <code>tiled</code></td>
 <td>pinned Python 3.14</td>
 </tr>
 </tbody>
 </table>
 <p><code>default</code>, <code>dev</code> and <code>docs</code> are not unpinned — they reuse the <code>py314</code> feature, so they
 resolve Python 3.14 like the matrix environment of that name. <code>viz</code> is a PEP 621 extra;
-<code>dev</code>, <code>docs</code> and <code>lazy</code> are PEP 735 dependency groups. The definitions live in
-<code>pyproject.toml</code> under <code>[tool.pixi.environments]</code>.</p>
+<code>dev</code>, <code>docs</code> and <code>tiled</code> are PEP 735 dependency groups, declared under
+<code>[dependency-groups]</code>; the environments that reference them live in <code>pyproject.toml</code> under
+<code>[tool.pixi.environments]</code>.</p>
 <h2 id="alternative-conda"><a class="toclink" href="#alternative-conda">Alternative: conda</a><a class="headerlink" href="#alternative-conda" title="Permanent link">#</a></h2>
 <p>If you'd rather manage the environment yourself, install the native stack from
 conda-forge and add the package from source:</p>
