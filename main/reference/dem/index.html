@@ -9195,7 +9195,7 @@ because the master graph's label count scales with total tile perimeter.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Tile-store mode for the tiled path. <code>"evict"</code> (default) keeps no
+                <p>Block-store mode for the tiled path. <code>"evict"</code> (default) keeps no
 per-tile interiors and recomputes them in the finalize stage, <code>"retain"</code>
 holds them in RAM, and <code>"cache"</code> spills them to <code>scratch_dir</code>. Ignored by
 the in-memory path.</p>
@@ -9734,7 +9734,7 @@ DEM.fill_sinks: Deprecated alias that routes here with
 <a id="__codelineno-0-201" name="__codelineno-0-201"></a><span class="sd">        tile_size: Core tile shape for the tiled path, as an edge length or an</span>
 <a id="__codelineno-0-202" name="__codelineno-0-202"></a><span class="sd">            explicit `(rows, columns)`. Defaults to 2048; keep it at `&gt;= 512`,</span>
 <a id="__codelineno-0-203" name="__codelineno-0-203"></a><span class="sd">            because the master graph's label count scales with total tile perimeter.</span>
-<a id="__codelineno-0-204" name="__codelineno-0-204"></a><span class="sd">        cache: Tile-store mode for the tiled path. `"evict"` (default) keeps no</span>
+<a id="__codelineno-0-204" name="__codelineno-0-204"></a><span class="sd">        cache: Block-store mode for the tiled path. `"evict"` (default) keeps no</span>
 <a id="__codelineno-0-205" name="__codelineno-0-205"></a><span class="sd">            per-tile interiors and recomputes them in the finalize stage, `"retain"`</span>
 <a id="__codelineno-0-206" name="__codelineno-0-206"></a><span class="sd">            holds them in RAM, and `"cache"` spills them to `scratch_dir`. Ignored by</span>
 <a id="__codelineno-0-207" name="__codelineno-0-207"></a><span class="sd">            the in-memory path.</span>

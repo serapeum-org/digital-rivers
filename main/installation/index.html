@@ -2108,6 +2108,13 @@
 <blockquote>
 <p><strong>conda-forge carries the current release; PyPI lags.</strong> conda-forge has <code>0.4.0</code>, PyPI's newest is
 <code>0.1.0</code>. Install from conda-forge, or from source for anything newer than what PyPI offers.</p>
+<p><strong>The next conda-forge release is blocked.</strong> <code>pyramids-lazy</code>, which registers the compute backend
+the tiled engine runs on, is a base dependency from this release on, and it has <strong>no conda-forge
+package</strong>: there is no <code>pyramids-lazy-feedstock</code>, and the <code>pyramids-lazy</code> builds on the channel
+(<code>0.72.0</code>–<code>0.79.0</code>) are the old outputs of <code>pyramids-feedstock</code>, which stopped producing them when
+the backend became its own distribution at pyramids 0.80.0. Until a feedstock exists, the
+conda-forge recipe for this package cannot be updated past <code>0.4.0</code>; install from PyPI or from
+source for the tiled engine. Tracked at serapeum-org/pyramids-lazy.</p>
 </blockquote>
 <h2 id="dependencies"><a class="toclink" href="#dependencies">Dependencies</a><a class="headerlink" href="#dependencies" title="Permanent link">#</a></h2>
 <h3 id="runtime"><a class="toclink" href="#runtime">Runtime</a><a class="headerlink" href="#runtime" title="Permanent link">#</a></h3>
@@ -2136,8 +2143,8 @@ on <code>sys.path</code>. Nothing here installs or pins a separate GDAL.</li>
 </tr>
 <tr>
 <td><code>distributed</code></td>
-<td>out-of-core / Dask backend</td>
-<td><code>pyramids-gis[lazy]</code></td>
+<td>nothing extra — kept so the name keeps resolving</td>
+<td><code>pyramids-lazy</code> (already a base dependency)</td>
 </tr>
 <tr>
 <td><code>all</code></td>
@@ -2147,12 +2154,15 @@ on <code>sys.path</code>. Nothing here installs or pins a separate GDAL.</li>
 </tbody>
 </table>
 <h3 id="development-dependency-groups"><a class="toclink" href="#development-dependency-groups">Development dependency groups</a><a class="headerlink" href="#development-dependency-groups" title="Permanent link">#</a></h3>
-<p><code>dev</code>, <code>docs</code>, <code>lazy</code> and <code>notebook</code> are <a href="https://peps.python.org/pep-0735/">PEP 735</a>
+<p><code>dev</code>, <code>docs</code>, <code>tiled</code> and <code>notebook</code> are <a href="https://peps.python.org/pep-0735/">PEP 735</a>
 dependency groups, not extras — they are local tooling and are deliberately not published in
 the package metadata. Pixi resolves a group by name wherever an environment lists it, so an
 environment is a set of groups and extras rather than a single same-named group: <code>dev</code> is
-<code>py314</code> + <code>dev</code> + <code>viz</code> + <code>lazy</code>, <code>docs</code> is <code>py314</code> + <code>docs</code>. <code>lazy</code> carries dask and
-distributed for the out-of-core path; <code>notebook</code> is currently referenced by no environment.</p>
+<code>py314</code> + <code>dev</code> + <code>viz</code> + <code>tiled</code>, <code>docs</code> is <code>py314</code> + <code>docs</code>. <code>tiled</code> carries
+<code>pyramids-lazy</code> for the out-of-core path, which is also a base dependency, so the group adds
+nothing a plain install does not already have; it is named <code>tiled</code> rather than <code>distributed</code>
+because a group sharing a name with an extra makes pixi auto-activate that extra.
+<code>notebook</code> is currently referenced by no environment.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pixi<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>dev<span class="w">      </span><span class="c1"># tests, linting, build tooling</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pixi<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>docs<span class="w">     </span><span class="c1"># mkdocs toolchain</span>
 </code></pre></div>
@@ -2192,7 +2202,7 @@ the usual GDAL-wheel headaches do not arise.</p>
 </tr>
 <tr>
 <td><code>dev</code></td>
-<td><code>py314</code>, <code>dev</code>, <code>viz</code>, <code>lazy</code></td>
+<td><code>py314</code>, <code>dev</code>, <code>viz</code>, <code>tiled</code></td>
 <td>tests, linting, build tooling</td>
 </tr>
 <tr>
@@ -2202,30 +2212,31 @@ the usual GDAL-wheel headaches do not arise.</p>
 </tr>
 <tr>
 <td><code>py311</code></td>
-<td><code>py311</code>, <code>dev</code>, <code>viz</code>, <code>lazy</code></td>
+<td><code>py311</code>, <code>dev</code>, <code>viz</code>, <code>tiled</code></td>
 <td>pinned Python 3.11</td>
 </tr>
 <tr>
 <td><code>py312</code></td>
-<td><code>py312</code>, <code>dev</code>, <code>viz</code>, <code>lazy</code></td>
+<td><code>py312</code>, <code>dev</code>, <code>viz</code>, <code>tiled</code></td>
 <td>pinned Python 3.12</td>
 </tr>
 <tr>
 <td><code>py313</code></td>
-<td><code>py313</code>, <code>dev</code>, <code>viz</code>, <code>lazy</code></td>
+<td><code>py313</code>, <code>dev</code>, <code>viz</code>, <code>tiled</code></td>
 <td>pinned Python 3.13</td>
 </tr>
 <tr>
 <td><code>py314</code></td>
-<td><code>py314</code>, <code>dev</code>, <code>viz</code>, <code>lazy</code></td>
+<td><code>py314</code>, <code>dev</code>, <code>viz</code>, <code>tiled</code></td>
 <td>pinned Python 3.14</td>
 </tr>
 </tbody>
 </table>
 <p><code>default</code>, <code>dev</code> and <code>docs</code> are not unpinned — they reuse the <code>py314</code> feature, so they
 resolve Python 3.14 like the matrix environment of that name. <code>viz</code> is a PEP 621 extra;
-<code>dev</code>, <code>docs</code> and <code>lazy</code> are PEP 735 dependency groups. The definitions live in
-<code>pyproject.toml</code> under <code>[tool.pixi.environments]</code>.</p>
+<code>dev</code>, <code>docs</code> and <code>tiled</code> are PEP 735 dependency groups, declared under
+<code>[dependency-groups]</code>; the environments that reference them live in <code>pyproject.toml</code> under
+<code>[tool.pixi.environments]</code>.</p>
 <h2 id="alternative-conda"><a class="toclink" href="#alternative-conda">Alternative: conda</a><a class="headerlink" href="#alternative-conda" title="Permanent link">#</a></h2>
 <p>If you'd rather manage the environment yourself, install the native stack from
 conda-forge and add the package from source:</p>
