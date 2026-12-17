@@ -37,8 +37,32 @@ requires-python = ">= 3.11, <4"
 # verified against. It stays above the two hard requirements above (>=0.59/0.60
 # for `from_array`, >=0.29.0 for the bundled GDAL that exposes
 # gdal.ViewshedGenerate + the GVM_* viewshed enums used by Terrain.viewshed).
+# pyramids-lazy registers the `pyramids.compute_backend` entry point, and the tiled
+# engine is reached through it: `_outofcore/distributed.py` fans out via
+# `backend.delayed` / `backend.compute`, and `_outofcore/fill.py` parks its stage-1
+# intermediates in `backend.block_store`. A base dependency rather than an extra,
+# because the tiled path is reachable without anyone opting in: `engine="auto"` is the
+# default on `DEM.fill_depressions` and switches to tiled once the estimated peak
+# exceeds half of available RAM (`_outofcore/engine.resolve_engine`, or 50M cells when
+# psutil is absent), and that serial path (`workers=1`) uses the block store too. Behind
+# an extra, a large DEM on a bare install would fail with OptionalPackageDoesNotExist on
+# a dependency the caller never chose. The floor is 0.6.0: 0.5.0 added `block_store`,
+# 0.6.0 added `scheduler=` / `client=` on `compute` (serapeum-org/pyramids-lazy#102).
+# The cost is that every install pulls the plugin's zarr / s3fs / h5py / kerchunk stack,
+# including in-memory-only users — accepted in #88 as the price of the seam.
+#
+# KNOWN GAP, accepted deliberately: pyramids-lazy has no conda-forge package. There is no
+# pyramids-lazy-feedstock, and the `pyramids-lazy` builds on that channel (0.72.0-0.79.0) are
+# the old outputs of pyramids-feedstock, which stopped producing them when the backend became
+# its own distribution at pyramids 0.80.0. conda-forge/digital-rivers-feedstock mirrors this
+# list, so its recipe cannot be updated until a feedstock exists, and conda-forge installs stay
+# at 0.4.0. PyPI and source installs are unaffected. Do not "fix" this by dropping the
+# requirement from the recipe: a conda install would then resolve without a backend and every
+# tiled path would raise OptionalPackageDoesNotExist, which is the failure this declaration
+# exists to prevent.
 dependencies = [
     "pyramids-core >=0.88.0",
+    "pyramids-lazy >=0.6.0",
     "geopandas >=1.0.0",
     "numba >=0.60.0,<1",
     "numpy >=2.0.0",
@@ -49,25 +73,38 @@ dependencies = [
 # explicitly at the release this package is written against: the typed render
 # groups (`plot(color=ColorScaling...)`) are 0.31+, and 0.37 is current.
 viz = ["pyramids-core[viz] >=0.88.0", "cleopatra[tiles] >=0.37.0"]
-# dask alone. This extra exists for the one consumer the test environments do not
-# represent: a `pip install digital-rivers[distributed]` user calling
-# `fill_depressions(engine="tiled", workers>1)`. That path does `import dask` in
-# `_outofcore/distributed.py`, so the distribution declares it.
+# The compute backend the tiled path runs on. `_outofcore/distributed.py` reaches dask
+# through the `pyramids.compute_backend` seam — `backend.delayed` / `backend.compute` —
+# rather than importing dask itself, so the plugin registering that entry point is the
+# dependency and dask arrives through it (pyramids-lazy declares dask, distributed, zarr,
+# fsspec, s3fs, kerchunk and h5py as its own).
+#
+# `>=0.6.0` is the floor and both halves of it are load-bearing: 0.5.0 added
+# `backend.block_store`, the per-block intermediate store `_outofcore/fill.py` parks its
+# stage-1 arrays in, and 0.6.0 added `scheduler=` / `client=` on `backend.compute`
+# (serapeum-org/pyramids-lazy#102), without which the fan-out cannot keep its per-tile
+# passes on a threaded scheduler — the numba kernels release the GIL, so that matters.
 #
 # Not `pyramids-core[lazy]`, which 0.80.0 removed — the dask/zarr backend became its own
 # distribution behind the `pyramids.compute_backend` entry point. The old spelling still
 # resolves, because pip treats an unknown extra as a warning rather than an error, and
 # installs nothing.
 #
-# And not `pyramids-lazy` either. That plugin backs lazy representation and I/O —
-# read_array_lazy, build_lazy_cube, to_kerchunk, open_mfdataset, to_dask_dataframe,
-# to_zarr / from_zarr. On Dataset exactly two methods gate on it, `to_zarr` and
-# `from_zarr`, and this package calls neither; nor any of the collection kerchunk/zarr
-# or lazy-vector entry points. `_outofcore` is a different thing from a lazy array: it
-# reads each tile eagerly through Dataset + Window and uses `dask.delayed` only to fan
-# out the per-tile passes. Depending on the plugin would install a surface nothing here
-# touches. Aligning the tiled engine with that lazy layer is tracked in issue #88.
-distributed = ["dask >=2024.1.0"]
+# This reverses the decision #86 recorded here, which argued the plugin backed only lazy
+# representation and I/O (read_array_lazy, to_kerchunk, to_zarr / from_zarr) — none of it
+# called from this package — so depending on it would install a surface nothing here
+# touches. What changed: #88 decided the tiled engine routes through the backend seam
+# instead of calling dask directly, and #95 retired the local `TileStore` for the plugin's
+# `BlockStore`. Both resolve against that one entry point, so the plugin is now
+# load-bearing rather than incidental, and the unused lazy I/O surface is the accepted
+# cost of that decision.
+#
+# The requirement itself now lives in `[project.dependencies]`, because `engine="auto"`
+# can reach the tiled path without anyone asking for it. This extra therefore adds
+# nothing to a base install and is retained only so `pip install digital-rivers[distributed]`
+# keeps resolving for anyone who already writes it; it restates the same floor rather than
+# naming a second one that could drift.
+distributed = ["pyramids-lazy >=0.6.0"]
 all = ["digital-rivers[viz,distributed]"]
 
 [dependency-groups]
@@ -110,27 +147,31 @@ docs = [
     "mkdocs-panzoom-plugin",
     "notebook<7.0",
 ]
-# The tiled hydrology path needs dask and nothing else: `_outofcore/distributed.py`
-# does `import dask`, reached from `fill_depressions(engine="tiled", workers>1)`.
-# Nothing under `_outofcore` imports s3fs, zarr, h5py or kerchunk.
+# The tiled hydrology path runs on the pyramids-lazy compute backend:
+# `_outofcore/distributed.py` fans its per-tile passes out through `backend.delayed` and
+# evaluates them with `backend.compute(scheduler=...)`, and `_outofcore/fill.py` parks its
+# stage-1 intermediates in `backend.block_store(...)`. Nothing under `_outofcore` imports
+# dask, zarr, s3fs, h5py or kerchunk directly — each arrives as a dependency of the plugin.
 #
 # A PEP 735 group, like `dev` and `docs` — every dependency in this file is declared
 # through a standard mechanism, so there is no `[tool.pixi.feature.*.dependencies]`
 # conda table anywhere. The environments reference this by name and pixi resolves it
 # exactly as it does the other groups.
 #
-# PyPI `dask` is the library. The conda-forge package of that name is a metapackage
-# that also drags in the distributed scheduler, bokeh, pyarrow and the AWS/Azure C++
-# client libraries, which is why the conda spelling had to say `dask-core`; on PyPI
-# that distinction does not exist and plain `dask` is the narrow thing.
+# Still named `tiled` rather than `distributed`: a group sharing a name with an extra makes
+# pixi auto-activate that extra, and the two stay independently resolvable even now that
+# they name the same requirement.
 #
-# Named `tiled`, deliberately NOT `distributed`: a group sharing a name with an extra
-# makes pixi auto-activate that extra, which would pull `pyramids-lazy` and its
-# AWS/S3 and Zarr/HDF5 stacks into every environment in the matrix. The published
-# `distributed` extra is the right shape for a PyPI user who wants the cloud I/O; it
-# is not what CI should install to run the suite.
+# This group puts the plugin, and with it the AWS/S3 and Zarr/HDF5 stacks, into every
+# environment in the matrix — which the comment that stood here was written to prevent. That
+# is the accepted cost of #88: the tiled engine cannot reach the backend seam from an
+# environment where no backend is registered, and the suite exercises that path.
+#
+# Redundant since the plugin became a base dependency, and kept deliberately: the five
+# environments below reference this feature by name, so dropping it would mean editing each
+# of them to say nothing had changed. It restates the base floor rather than a second one.
 tiled = [
-    "dask >=2024.1.0",
+    "pyramids-lazy >=0.6.0",
 ]
 notebook = [
     "pip",

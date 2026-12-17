@@ -201,7 +201,7 @@ class ConditioningMixin:
             tile_size: Core tile shape for the tiled path, as an edge length or an
                 explicit `(rows, columns)`. Defaults to 2048; keep it at `>= 512`,
                 because the master graph's label count scales with total tile perimeter.
-            cache: Tile-store mode for the tiled path. `"evict"` (default) keeps no
+            cache: Block-store mode for the tiled path. `"evict"` (default) keeps no
                 per-tile interiors and recomputes them in the finalize stage, `"retain"`
                 holds them in RAM, and `"cache"` spills them to `scratch_dir`. Ignored by
                 the in-memory path.

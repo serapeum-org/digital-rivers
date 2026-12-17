@@ -19,6 +19,7 @@ from __future__ import annotations
 import warnings
 
 import numpy as np
+from pyramids.base._compute_backend import require_backend_method
 
 from digitalrivers._outofcore.spillgraph import (
     GlobalSpillGraph,
@@ -32,6 +33,10 @@ from digitalrivers._outofcore.tiling import (
     require_single_band,
     write_core,
 )
+
+#: The operation `require_backend_method` names when no compute backend is installed, or the
+#: installed one is too old. Names the user-facing entry point rather than the capability.
+_TILED_OP = 'the tiled engine (engine="tiled", or engine="auto" on a large DEM)'
 
 
 def _nodata_mask(elev: np.ndarray, nodata: float | None) -> np.ndarray:
@@ -179,7 +184,8 @@ def fill_depressions_tiled(
         tile_rows: Core tile height in cells. Defaults to 2048.
         tile_cols: Core tile width in cells. Defaults to 2048.
         epsilon: Per-step lift. `0.0` (default) is exact / bit-for-bit. For `epsilon > 0` see `eps_fill`.
-        cache: `TileStore` mode — `"evict"` (default), `"retain"`, or `"cache"`.
+        cache: Block-store mode — `"evict"` (default), `"retain"`, or `"cache"`. Resolved
+            through the compute backend; see `backend.block_store`.
         workers: `> 1` (or a non-None `client`) runs the per-tile passes through the dask backend (B7).
             Only the `epsilon = 0` path is dask-parallelised; `epsilon > 0` runs serially.
         scratch_dir: Scratch directory for `cache` mode.
@@ -250,9 +256,14 @@ def fill_depressions_tiled(
             client=client,
             dtype=dtype,
         )
-    from digitalrivers._outofcore.cache import TileStore  # noqa: PLC0415
-
     rows, cols = dem.rows, dem.columns
+    # Before `allocate_tiled_output`, which creates and opens `out_path`: resolving the store can
+    # raise OptionalPackageDoesNotExist (no backend) or ValueError (unknown mode), and neither
+    # should leave the caller a zero-filled GeoTIFF with an open handle on it. Nothing the store
+    # needs comes from the output.
+    store = require_backend_method("block_store", _TILED_OP)(
+        mode=cache, scratch_dir=scratch_dir
+    )
     out, specs, nodata = allocate_tiled_output(
         dem,
         out_path,
@@ -262,7 +273,6 @@ def fill_depressions_tiled(
     )
     by_grid = {(s.row, s.col): s for s in specs}
     graph = GlobalSpillGraph()
-    store = TileStore(cache, scratch_dir)
     strips: dict[int, dict[str, tuple[np.ndarray, np.ndarray]]] = {}
     offsets: dict[int, int] = {}
 
@@ -277,8 +287,8 @@ def fill_depressions_tiled(
         graph.add_adjacency(glabels, filled)
         _add_outlet_edges(graph, s, glabels, filled, halo_arr, core, nodata, rows, cols)
         strips[s.tid] = _edge_strips(glabels, filled)
-        if not store.recompute:
-            store.put(s.tid, filled=filled, glabels=glabels)
+        # A no-op under "evict", which is what makes the stage-3 branch below a single test.
+        store.put(s.tid, filled=filled, glabels=glabels)
 
     # --- stage 2: reduce (stitch seams + global solve) ---
     stitch_seams(specs, by_grid, strips, graph)
@@ -286,13 +296,15 @@ def fill_depressions_tiled(
 
     # --- stage 3: map (raise + write) ---
     for s in specs:
-        if store.recompute:
+        # "evict" and a tile that was never stored both come back empty, so one test covers
+        # both: nothing kept means recompute the stage-1 flood for this tile.
+        data = store.get(s.tid)
+        if data:
+            filled, glabels = data["filled"], data["glabels"]
+        else:
             filled, glabels, _, _, _ = _flood_tile(
                 dem, s, rows, cols, nodata, offsets[s.tid]
             )
-        else:
-            data = store.get(s.tid)
-            filled, glabels = data["filled"], data["glabels"]
         clipped = np.clip(glabels, 0, label_offset)
         levels = drainvec[clipped]
         raised = np.where(glabels >= 1, np.maximum(filled, levels), filled)

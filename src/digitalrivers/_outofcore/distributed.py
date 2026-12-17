@@ -1,9 +1,10 @@
 """Dask-distributed execution for the tiled fill / accumulation (B7).
 
 The Barnes design is "two MapReduce operations": the per-tile **map** passes are embarrassingly parallel and the
-edge **reduce** is a cheap serial graph solve on the producer. This module runs the map passes through
-`dask.delayed` (any scheduler, or a `distributed.Client`) while the reduce stays in-process — reusing the same
-kernels and graph as the serial path, so the result is identical.
+edge **reduce** is a cheap serial graph solve on the producer. This module runs the map passes through the
+`pyramids.compute_backend` seam — `backend.delayed` to build the tasks and `backend.compute` to evaluate them
+under a chosen scheduler or `distributed.Client` — while the reduce stays in-process, reusing the same kernels
+and graph as the serial path, so the result is identical.
 
 Design notes:
 
@@ -21,6 +22,7 @@ from __future__ import annotations
 import os
 
 import numpy as np
+from pyramids.base._compute_backend import require_backend_method
 from pyramids.dataset import Dataset, GeoReference
 
 from digitalrivers._outofcore.fill import (
@@ -39,6 +41,13 @@ from digitalrivers._outofcore.tiling import (
     perimeter_cells,
     plan_tiles,
     write_core,
+)
+
+#: The operation `require_backend_method` names when no compute backend is installed, or the
+#: installed one is too old. It names the user-facing entry point rather than the capability, so the
+#: error points at what the caller asked for instead of at a backend method they never mentioned.
+_TILED_OP = (
+    'the tiled engine with workers>1 (engine="tiled", or engine="auto" on a large DEM)'
 )
 
 
@@ -63,11 +72,15 @@ def _source_path(dataset) -> str:
 
 
 def _compute(delayeds, scheduler, client):
-    import dask  # noqa: PLC0415
+    """Evaluate per-tile `delayed` tasks through the backend, on `client` if given else `scheduler`.
 
-    if client is not None:
-        return client.gather(client.compute(list(delayeds)))
-    return list(dask.compute(*delayeds, scheduler=scheduler))
+    `backend.compute` ignores `scheduler` when a `client` is supplied, and returns a tuple from
+    every branch — it normalises that itself. Every call site here only iterates the result, so the
+    `list` is not required by any of them; it is kept because the serial orchestrators this mirrors
+    return lists, and a function that sometimes hands back a tuple invites a caller to rely on it.
+    """
+    compute = require_backend_method("compute", _TILED_OP)
+    return list(compute(*delayeds, scheduler=scheduler, client=client))
 
 
 # --- fill (Barnes 2016) workers ---------------------------------------------------------------
@@ -120,7 +133,7 @@ def fill_depressions_dask(
     `dtype` overrides the output band dtype (`None` uses the source band dtype), matching the serial
     :func:`digitalrivers._outofcore.fill.fill_depressions_tiled`.
     """
-    import dask  # noqa: PLC0415
+    delayed = require_backend_method("delayed", _TILED_OP)
 
     if client is not None:
         from pyramids import configure  # noqa: PLC0415
@@ -140,7 +153,7 @@ def fill_depressions_dask(
 
     # stage 1: parallel map -> local payloads
     consumed = _compute(
-        (dask.delayed(_consume_fill_tile)(path, s, rows, cols, nodata) for s in specs),
+        (delayed(_consume_fill_tile, path, s, rows, cols, nodata) for s in specs),
         scheduler,
         client,
     )
@@ -177,8 +190,16 @@ def fill_depressions_dask(
     # stage 3: parallel map -> finished core tiles; producer writes sequentially
     finalized = _compute(
         (
-            dask.delayed(_finalize_fill_tile)(
-                path, s, rows, cols, nodata, offsets[s.tid], drainvec, dtype
+            delayed(
+                _finalize_fill_tile,
+                path,
+                s,
+                rows,
+                cols,
+                nodata,
+                offsets[s.tid],
+                drainvec,
+                dtype,
             )
             for s in specs
         ),
@@ -275,7 +296,7 @@ def flow_accumulation_dask(
     client=None,
 ):
     """Dask-distributed D8/Rho8 tiled accumulation. Result identical to the serial engine."""
-    import dask  # noqa: PLC0415
+    delayed = require_backend_method("delayed", _TILED_OP)
 
     routing = getattr(fdir, "routing", "d8")
     if routing not in ("d8", "rho8"):
@@ -322,8 +343,15 @@ def flow_accumulation_dask(
         buckets = buckets_for(inflow)
         results = _compute(
             (
-                dask.delayed(_accum_tile)(
-                    path, weights_path, s, rows, cols, buckets.get(s.tid, []), False
+                delayed(
+                    _accum_tile,
+                    path,
+                    weights_path,
+                    s,
+                    rows,
+                    cols,
+                    buckets.get(s.tid, []),
+                    False,
                 )
                 for s in specs
             ),
@@ -347,8 +375,15 @@ def flow_accumulation_dask(
     buckets = buckets_for(inflow)
     finalized = _compute(
         (
-            dask.delayed(_accum_tile)(
-                path, weights_path, s, rows, cols, buckets.get(s.tid, []), True
+            delayed(
+                _accum_tile,
+                path,
+                weights_path,
+                s,
+                rows,
+                cols,
+                buckets.get(s.tid, []),
+                True,
             )
             for s in specs
         ),

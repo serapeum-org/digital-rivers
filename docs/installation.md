@@ -13,6 +13,14 @@ This page covers installation of **digital-rivers** and its native dependencies.
 > **conda-forge carries the current release; PyPI lags.** conda-forge has `0.4.0`, PyPI's newest is
 > `0.1.0`. Install from conda-forge, or from source for anything newer than what PyPI offers.
 
+> **The next conda-forge release is blocked.** `pyramids-lazy`, which registers the compute backend
+> the tiled engine runs on, is a base dependency from this release on, and it has **no conda-forge
+> package**: there is no `pyramids-lazy-feedstock`, and the `pyramids-lazy` builds on the channel
+> (`0.72.0`–`0.79.0`) are the old outputs of `pyramids-feedstock`, which stopped producing them when
+> the backend became its own distribution at pyramids 0.80.0. Until a feedstock exists, the
+> conda-forge recipe for this package cannot be updated past `0.4.0`; install from PyPI or from
+> source for the tiled engine. Tracked at serapeum-org/pyramids-lazy.
+
 ## Dependencies
 
 ### Runtime
@@ -27,16 +35,19 @@ on `sys.path`. Nothing here installs or pins a separate GDAL.
 | Extra | Purpose | Pulls |
 |---|---|---|
 | `viz` | plotting / color tables | `pyramids-gis[viz]`, `cleopatra` |
-| `distributed` | out-of-core / Dask backend | `pyramids-gis[lazy]` |
+| `distributed` | nothing extra — kept so the name keeps resolving | `pyramids-lazy` (already a base dependency) |
 | `all` | both of the above | — |
 
 ### Development dependency groups
-`dev`, `docs`, `lazy` and `notebook` are [PEP 735](https://peps.python.org/pep-0735/)
+`dev`, `docs`, `tiled` and `notebook` are [PEP 735](https://peps.python.org/pep-0735/)
 dependency groups, not extras — they are local tooling and are deliberately not published in
 the package metadata. Pixi resolves a group by name wherever an environment lists it, so an
 environment is a set of groups and extras rather than a single same-named group: `dev` is
-`py314` + `dev` + `viz` + `lazy`, `docs` is `py314` + `docs`. `lazy` carries dask and
-distributed for the out-of-core path; `notebook` is currently referenced by no environment.
+`py314` + `dev` + `viz` + `tiled`, `docs` is `py314` + `docs`. `tiled` carries
+`pyramids-lazy` for the out-of-core path, which is also a base dependency, so the group adds
+nothing a plain install does not already have; it is named `tiled` rather than `distributed`
+because a group sharing a name with an extra makes pixi auto-activate that extra.
+`notebook` is currently referenced by no environment.
 
 ```bash
 pixi install -e dev      # tests, linting, build tooling
@@ -72,17 +83,18 @@ pixi run notebooks     # validate example notebooks
 | Environment | Features | Purpose |
 |---|---|---|
 | `default` | `py314` | minimal runtime |
-| `dev` | `py314`, `dev`, `viz`, `lazy` | tests, linting, build tooling |
+| `dev` | `py314`, `dev`, `viz`, `tiled` | tests, linting, build tooling |
 | `docs` | `py314`, `docs` | docs site (`mkdocs serve`) |
-| `py311` | `py311`, `dev`, `viz`, `lazy` | pinned Python 3.11 |
-| `py312` | `py312`, `dev`, `viz`, `lazy` | pinned Python 3.12 |
-| `py313` | `py313`, `dev`, `viz`, `lazy` | pinned Python 3.13 |
-| `py314` | `py314`, `dev`, `viz`, `lazy` | pinned Python 3.14 |
+| `py311` | `py311`, `dev`, `viz`, `tiled` | pinned Python 3.11 |
+| `py312` | `py312`, `dev`, `viz`, `tiled` | pinned Python 3.12 |
+| `py313` | `py313`, `dev`, `viz`, `tiled` | pinned Python 3.13 |
+| `py314` | `py314`, `dev`, `viz`, `tiled` | pinned Python 3.14 |
 
 `default`, `dev` and `docs` are not unpinned — they reuse the `py314` feature, so they
 resolve Python 3.14 like the matrix environment of that name. `viz` is a PEP 621 extra;
-`dev`, `docs` and `lazy` are PEP 735 dependency groups. The definitions live in
-`pyproject.toml` under `[tool.pixi.environments]`.
+`dev`, `docs` and `tiled` are PEP 735 dependency groups, declared under
+`[dependency-groups]`; the environments that reference them live in `pyproject.toml` under
+`[tool.pixi.environments]`.
 
 ## Alternative: conda
 

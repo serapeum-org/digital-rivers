@@ -1,4 +1,10 @@
-"""Tests for the dask backend (B7): dask fill/accumulation == serial, bit-for-bit / allclose."""
+"""Tests for the dask backend (B7): dask fill/accumulation == serial, bit-for-bit / allclose.
+
+The tiled path reaches dask through the `pyramids.compute_backend` seam rather than importing dask
+itself, so these tests need the plugin that registers that entry point. The manifest contract that
+guarantees it is installed lives in `test_dependency_contract.py`, which deliberately does not skip
+when the plugin is absent — see the module docstring there.
+"""
 
 from __future__ import annotations
 
@@ -9,7 +15,11 @@ import numpy as np
 import pytest
 from pyramids.dataset import Dataset, GeoReference
 
-pytest.importorskip("dask")
+# The tiled fan-out resolves dask through the compute backend, so the plugin registering the
+# `pyramids.compute_backend` entry point is what these tests need present -- not dask itself.
+pytest.importorskip("pyramids_lazy")
+
+import dask  # noqa: E402
 
 from digitalrivers.dem._kernels.numba import (  # noqa: E402
     priority_flood_numba,
@@ -22,7 +32,9 @@ from digitalrivers.core.directions import (  # noqa: E402
     DIR_DC_I32 as _DIR_DC_I32,
     DIR_DR_I32 as _DIR_DR_I32,
 )
+from digitalrivers._outofcore import distributed as _distributed  # noqa: E402
 from digitalrivers._outofcore.accumulate import flow_accumulation_tiled  # noqa: E402
+from digitalrivers._outofcore.distributed import flow_accumulation_dask  # noqa: E402
 from digitalrivers._outofcore.fill import fill_depressions_tiled  # noqa: E402
 
 NODATA = -9999.0
@@ -91,7 +103,240 @@ class TestDaskFill:
                 )
 
 
+class TestBackendSeam:
+    """The fan-out resolves `delayed` / `compute` from the compute backend, not from `dask` directly.
+
+    Behaviourally a seam is invisible — routing through `backend.delayed` or calling `dask.delayed`
+    produces the same numbers, which is why the equivalence tests above pass either way. What these
+    two pin is that the seam is the path taken, and that the scheduler survives the trip. Both fail
+    if `_outofcore/distributed.py` goes back to `import dask` (issue #88).
+    """
+
+    @staticmethod
+    def _tiny_tiled_fill(tmp, **kwargs):
+        """Run a 2-tile fill through the dask orchestrator and return nothing but its side effects."""
+        arr = _dem_array(shape=(9, 9))
+        dem = Dataset.from_array(
+            arr,
+            geo_ref=GeoReference(top_left_corner=(0, 0), cell_size=1.0, epsg=4326),
+            no_data_value=NODATA,
+            path=os.path.join(tmp, "seam-in.tif"),
+        )
+        try:
+            out = fill_depressions_tiled(
+                dem,
+                os.path.join(tmp, "seam-out.tif"),
+                tile_rows=5,
+                tile_cols=5,
+                workers=2,
+                **kwargs,
+            )
+            out.close()
+        finally:
+            dem.close()
+
+    def test_delayed_and_compute_come_from_the_backend(self, monkeypatch):
+        """Both capabilities are requested through `require_backend_method`."""
+        seen: list[str] = []
+        real = _distributed.require_backend_method
+
+        def spy(name, operation):
+            seen.append(name)
+            return real(name, operation)
+
+        monkeypatch.setattr(_distributed, "require_backend_method", spy)
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tiny_tiled_fill(tmp)
+
+        assert "delayed" in seen, f"backend.delayed was never requested; saw {seen}"
+        assert "compute" in seen, f"backend.compute was never requested; saw {seen}"
+
+    def test_the_scheduler_reaches_the_backend(self, monkeypatch):
+        """`scheduler=` is forwarded to `backend.compute`, not dropped on the way through.
+
+        pyramids-lazy 0.6.0 added the keyword (serapeum-org/pyramids-lazy#102); the per-tile passes
+        run numba kernels that release the GIL, so landing on threads rather than dask's default is
+        the point of passing it.
+        """
+        captured: list[dict] = []
+        real = _distributed.require_backend_method
+
+        def spy(name, operation):
+            fn = real(name, operation)
+            if name != "compute":
+                return fn
+
+            def recording_compute(*args, **kwargs):
+                captured.append(kwargs)
+                return fn(*args, **kwargs)
+
+            return recording_compute
+
+        monkeypatch.setattr(_distributed, "require_backend_method", spy)
+        with tempfile.TemporaryDirectory() as tmp:
+            self._tiny_tiled_fill(tmp, scheduler="synchronous")
+
+        assert captured, "backend.compute was never called"
+        assert all(
+            c.get("scheduler") == "synchronous" for c in captured
+        ), f"scheduler was not forwarded to backend.compute: {captured}"
+
+
+class TestComputeClientForwarding:
+    """`_compute`'s `client=` branch, which this change delegated upstream (review M2).
+
+    `client` is a documented keyword on both entry points and is threaded down to `_compute`, but the
+    branch that consumes it was rewritten from in-repo `client.gather(client.compute(...))` into
+    `backend.compute(..., client=client)`. Its sibling `scheduler=` got a test; this is the same pin
+    for the keyword the 0.6.0 floor is newer for.
+
+    Driven through `_compute` directly rather than an orchestrator: the orchestrators also call
+    `pyramids.configure(client=...)`, which is a real-cluster concern and not what is under test.
+    """
+
+    class _StubClient:
+        """Minimal `distributed.Client` stand-in -- upstream calls `compute()` then `gather()`."""
+
+        def __init__(self):
+            self.compute_calls = 0
+            self.gather_calls = 0
+
+        def compute(self, tasks):
+            self.compute_calls += 1
+            return tasks
+
+        def gather(self, tasks):
+            self.gather_calls += 1
+            return list(dask.compute(*tasks, scheduler="synchronous"))
+
+    def _tasks(self):
+        delayed = _distributed.require_backend_method("delayed", "test")
+        return [delayed(lambda i: i * 3, i) for i in range(4)]
+
+    def test_the_client_runs_the_tasks_and_outranks_the_scheduler(self):
+        """A supplied client evaluates the tasks, and `scheduler` is ignored rather than also applied.
+
+        `scheduler` is deliberately a name dask would reject, so the call only succeeds if the client
+        branch is the one taken -- which is also what fails if `client=` stops being forwarded.
+        """
+        client = self._StubClient()
+
+        got = _distributed._compute(self._tasks(), "no-such-scheduler", client)
+
+        assert got == [0, 3, 6, 9]
+        assert (
+            client.compute_calls == 1
+        ), "backend.compute did not route through the client"
+        assert client.gather_calls == 1, "the client's results were never gathered"
+
+    def test_without_a_client_the_scheduler_is_honoured(self):
+        """The same call with `client=None` goes down the scheduler branch instead."""
+        assert _distributed._compute(self._tasks(), "synchronous", None) == [0, 3, 6, 9]
+
+    def test_a_bad_scheduler_is_rejected_when_no_client_is_given(self):
+        """Proves the scheduler branch really forwards the name, rather than ignoring it.
+
+        dask names the valid schedulers rather than echoing the bad one, hence the match text.
+        """
+        tasks = self._tasks()
+
+        with pytest.raises(ValueError, match="Expected one of"):
+            _distributed._compute(tasks, "no-such-scheduler", None)
+
+
+class TestSourceAndRoutingGuards:
+    """The two refusals the dask orchestrator makes before it touches a worker.
+
+    Both are cheap to reach and were uncovered, which mattered once `cache.py` (a fully covered
+    module) was deleted: removing well-covered lines pulls the project average down even when the
+    patch itself is fully covered. These cover guards in a module this change already edits.
+    """
+
+    class _FakeRaster:
+        """Minimal stand-in: `_source_path` only ever asks for the description."""
+
+        def __init__(self, description):
+            self._description = description
+
+        def GetDescription(self):
+            return self._description
+
+    class _FakeDataset:
+        def __init__(self, description):
+            self.raster = TestSourceAndRoutingGuards._FakeRaster(description)
+
+    def test_a_path_that_is_neither_on_disk_nor_vsi_is_refused(self):
+        """A description that names no readable source cannot be reopened on a worker."""
+        dataset = self._FakeDataset("not-a-real-file.tif")
+
+        with pytest.raises(ValueError, match="not an on-disk file or a GDAL /vsi"):
+            _distributed._source_path(dataset)
+
+    def test_an_empty_description_is_refused_as_in_memory(self):
+        """An empty description is a MEM dataset, which no worker can reopen."""
+        dataset = self._FakeDataset("")
+
+        with pytest.raises(ValueError, match="file-backed source"):
+            _distributed._source_path(dataset)
+
+    def test_a_vsi_path_is_accepted_without_touching_the_filesystem(self):
+        """`/vsi*` is a GDAL virtual path, so it passes without an `os.path.exists` check."""
+        assert (
+            _distributed._source_path(self._FakeDataset("/vsimem/x.tif"))
+            == "/vsimem/x.tif"
+        )
+
+    def test_tiled_accumulation_refuses_routing_other_than_d8_or_rho8(self):
+        """Only the single-receiver schemes tile; D-infinity and MFD split flow across tiles."""
+
+        class _Dinf:
+            routing = "dinf"
+
+        fdir = _Dinf()
+
+        with pytest.raises(NotImplementedError, match="D8/rho8 only"):
+            flow_accumulation_dask(fdir, "unused.tif")
+
+
 class TestDaskAccumulation:
+    def test_weighted_accumulation_matches_serial(self):
+        """A weights raster reaches the workers by path and sums the same as the serial kernel.
+
+        The weighted branch loads a second raster per tile (`_accum_load`), which the unweighted
+        tests never touch, and it is the other caller of `_source_path` -- both reached here.
+        """
+        fd = _fdir_array()
+        weights = np.linspace(0.5, 2.0, fd.size, dtype=np.float64).reshape(fd.shape)
+        base = kahn_accumulate_d8_numba(fd, weights, DR, DC)
+        with tempfile.TemporaryDirectory() as tmp:
+            geo = GeoReference(top_left_corner=(0, 0), cell_size=1.0, epsg=4326)
+            fdds = Dataset.from_array(
+                fd.astype(np.float32),
+                geo_ref=geo,
+                no_data_value=-1,
+                path=os.path.join(tmp, "fd.tif"),
+            )
+            wds = Dataset.from_array(
+                weights.astype(np.float64),
+                geo_ref=geo,
+                path=os.path.join(tmp, "w.tif"),
+            )
+            out = flow_accumulation_dask(
+                fdds,
+                os.path.join(tmp, "a.tif"),
+                weights=wds,
+                tile_rows=5,
+                tile_cols=5,
+            )
+            try:
+                np.testing.assert_allclose(
+                    np.asarray(out.io.read_array()).astype(np.float64), base
+                )
+            finally:
+                fdds.close()
+                wds.close()
+                out.close()
+
     @pytest.mark.parametrize("scheduler", ["threads", "synchronous"])
     @pytest.mark.parametrize("tile", [(5, 5), (3, 3)])
     def test_dask_accum_matches_serial(self, scheduler, tile):
