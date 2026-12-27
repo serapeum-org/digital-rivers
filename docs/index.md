@@ -36,8 +36,9 @@ on GDAL and the [`pyramids`](https://github.com/serapeum-org/pyramids) raster wr
 - **`topobathy_fusion`** — blend a topographic DEM with a bathymetric DEM (4 modes).
 - **`cloud_io`** — `tile_windows` iterator and Cloud-Optimized GeoTIFF (COG) writer.
 
-Every typed class subclasses `pyramids.dataset.Dataset`, so all pyramids methods (`crop`, `to_crs`,
-`plot`, `stats`, …) are available alongside the digital-rivers additions.
+Every typed class subclasses `pyramids.dataset.Dataset`, so the pyramids operations (`dem.spatial.crop`,
+`dem.spatial.to_crs`, `dem.analysis.stats`, `dem.plot`, …) are available alongside the digital-rivers
+additions.
 
 ## Quick start
 
