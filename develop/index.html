@@ -62,7 +62,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -1161,8 +1161,6 @@
       
         
       
-        
-      
     
     
     
@@ -1365,34 +1363,6 @@
     
   
     Terrain
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="reference/mesh/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Mesh
   
 
     
@@ -1948,11 +1918,11 @@ on GDAL and the <a href="https://github.com/serapeum-org/pyramids"><code>pyramid
 <li><strong><code>DEM.full_hydro_pipeline(...)</code></strong> — one-call fill → flow_direction → accumulate (+ optional
   streams).</li>
 <li><strong><code>topobathy_fusion</code></strong> — blend a topographic DEM with a bathymetric DEM (4 modes).</li>
-<li><strong><code>Mesh</code></strong> — triangle-mesh container with Laplacian smoothing and aspect-ratio QC.</li>
 <li><strong><code>cloud_io</code></strong> — <code>tile_windows</code> iterator and Cloud-Optimized GeoTIFF (COG) writer.</li>
 </ul>
-<p>Every typed class subclasses <code>pyramids.dataset.Dataset</code>, so all pyramids methods (<code>crop</code>, <code>to_crs</code>,
-<code>plot</code>, <code>stats</code>, …) are available alongside the digital-rivers additions.</p>
+<p>Every typed class subclasses <code>pyramids.dataset.Dataset</code>, so the pyramids operations (<code>dem.spatial.crop</code>,
+<code>dem.spatial.to_crs</code>, <code>dem.analysis.stats</code>, <code>dem.plot</code>, …) are available alongside the digital-rivers
+additions.</p>
 <h2 id="quick-start"><a class="toclink" href="#quick-start">Quick start</a><a class="headerlink" href="#quick-start" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">digitalrivers</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEM</span><span class="p">,</span> <span class="n">Terrain</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2002,8 +1972,8 @@ on GDAL and the <a href="https://github.com/serapeum-org/pyramids"><code>pyramid
 <li><a href="reference/dem/">DEM</a>, <a href="reference/flow_direction/">FlowDirection</a>,
   <a href="reference/accumulation/">Accumulation</a>, <a href="reference/stream_raster/">StreamRaster</a>,
   <a href="reference/watershed_raster/">WatershedRaster</a>.</li>
-<li><a href="reference/terrain/">Terrain</a>, <a href="reference/mesh/">Mesh</a>,
-  <a href="reference/cloud_io/">Cloud I/O</a>, <a href="reference/fusion/">Topobathy fusion</a>.</li>
+<li><a href="reference/terrain/">Terrain</a>, <a href="reference/cloud_io/">Cloud I/O</a>,
+  <a href="reference/fusion/">Topobathy fusion</a>.</li>
 </ul>
 <p><strong>Other</strong>:</p>
 <ul>
