@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -3020,7 +3020,7 @@ print(f"DEM shape={z.shape}  range=[{z.min():.1f}, {z.max():.1f}] m")</div>
 <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([])</span>
 
 <span class="c1"># Panel 1: pyramids hillshade with a semi-transparent DEM overlay.</span>
-<span class="n">shade</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">hillshade</span><span class="p">(</span><span class="n">azimuth</span><span class="o">=</span><span class="mf">315.0</span><span class="p">,</span> <span class="n">altitude</span><span class="o">=</span><span class="mf">45.0</span><span class="p">)</span>
+<span class="n">shade</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">terrain</span><span class="o">.</span><span class="n">hillshade</span><span class="p">(</span><span class="n">azimuth</span><span class="o">=</span><span class="mf">315.0</span><span class="p">,</span> <span class="n">altitude</span><span class="o">=</span><span class="mf">45.0</span><span class="p">)</span>
 <span class="n">Dataset</span><span class="o">.</span><span class="n">dataset_like</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">shade</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">band</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">,</span> <span class="n">add_colorbar</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Hillshade overlay"</span><span class="p">,</span>
 <span class="p">)</span>
@@ -3043,7 +3043,7 @@ axes[0].set_xticks([])
 axes[0].set_yticks([])
 
 # Panel 1: pyramids hillshade with a semi-transparent DEM overlay.
-shade = dem.hillshade(azimuth=315.0, altitude=45.0)
+shade = dem.terrain.hillshade(azimuth=315.0, altitude=45.0)
 Dataset.dataset_like(ds, np.asarray(shade).astype(np.float32)).plot(
     band=0, ax=axes[1], cmap="gray", add_colorbar=False, title="Hillshade overlay",
 )
@@ -3110,13 +3110,13 @@ plt.show()
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">tpi</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">tpi</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">tpi</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">tpi</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="n">centre</span> <span class="o">=</span> <span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">15</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TPI at hill summit:   </span><span class="si">{</span><span class="n">tpi</span><span class="p">[</span><span class="n">centre</span><span class="p">]</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TPI at corner:        </span><span class="si">{</span><span class="n">tpi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TPI range:            [</span><span class="si">{</span><span class="n">tpi</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">tpi</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-4">tpi = dem.tpi(window=5).read_array()
+<div class="clipboard-copy-txt" id="cell-4">tpi = dem.tpi(window=5).io.read_array()
 centre = (15, 15)
 print(f"TPI at hill summit:   {tpi[centre]:+.3f}")
 print(f"TPI at corner:        {tpi[0, 0]:+.3f}")
@@ -3172,11 +3172,11 @@ very different relief.</p>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">dev</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">deviation_from_mean</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">dev</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">deviation_from_mean</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Deviation at summit:  </span><span class="si">{</span><span class="n">dev</span><span class="p">[</span><span class="n">centre</span><span class="p">]</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Deviation range:      [</span><span class="si">{</span><span class="n">dev</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">dev</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-5">dev = dem.deviation_from_mean(window=5).read_array()
+<div class="clipboard-copy-txt" id="cell-5">dev = dem.deviation_from_mean(window=5).io.read_array()
 print(f"Deviation at summit:  {dev[centre]:+.3f}")
 print(f"Deviation range:      [{dev.min():+.3f}, {dev.max():+.3f}]")</div>
 </div>
@@ -3229,12 +3229,12 @@ rapidly.</p>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">sd</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">elev_std</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">sd</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">elev_std</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="n">valid_sd</span> <span class="o">=</span> <span class="n">sd</span><span class="p">[</span><span class="n">sd</span> <span class="o">!=</span> <span class="o">-</span><span class="mf">9999.0</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Elevation SD range:   [</span><span class="si">{</span><span class="n">valid_sd</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">valid_sd</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">] m"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mean SD:              </span><span class="si">{</span><span class="n">valid_sd</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> m"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-6">sd = dem.elev_std(window=5).read_array()
+<div class="clipboard-copy-txt" id="cell-6">sd = dem.elev_std(window=5).io.read_array()
 valid_sd = sd[sd != -9999.0]
 print(f"Elevation SD range:   [{valid_sd.min():.3f}, {valid_sd.max():.3f}] m")
 print(f"Mean SD:              {valid_sd.mean():.3f} m")</div>
@@ -3288,11 +3288,11 @@ elevation unit.</p>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">rug</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">ruggedness</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">rug</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">ruggedness</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="n">valid_rug</span> <span class="o">=</span> <span class="n">rug</span><span class="p">[</span><span class="n">rug</span> <span class="o">!=</span> <span class="o">-</span><span class="mf">9999.0</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ruggedness range:     [</span><span class="si">{</span><span class="n">valid_rug</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">valid_rug</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">] m"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-7">rug = dem.ruggedness(window=3).read_array()
+<div class="clipboard-copy-txt" id="cell-7">rug = dem.ruggedness(window=3).io.read_array()
 valid_rug = rug[rug != -9999.0]
 print(f"Ruggedness range:     [{valid_rug.min():.3f}, {valid_rug.max():.3f}] m")</div>
 </div>
@@ -3479,24 +3479,24 @@ plt.show()
 </clipboard-copy>
 </div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"plan"</span><span class="p">,</span> <span class="s2">"profile"</span><span class="p">,</span> <span class="s2">"total"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"gaussian"</span><span class="p">):</span>
-    <span class="n">arr</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">curvature</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+    <span class="n">arr</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">curvature</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
     <span class="n">finite</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">arr</span> <span class="o">!=</span> <span class="o">-</span><span class="mf">9999.0</span><span class="p">]</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">kind</span><span class="si">:</span><span class="s2">9s</span><span class="si">}</span><span class="s2">  range=[</span><span class="si">{</span><span class="n">finite</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">finite</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2">]  shape=</span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="c1"># Sanity: mean = total / 2 on the interior</span>
-<span class="n">total</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">curvature</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s2">"total"</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
-<span class="n">mean</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">curvature</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">total</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">curvature</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s2">"total"</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">mean</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">curvature</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">mean</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span><span class="o">-</span><span class="mi">2</span><span class="p">],</span> <span class="n">total</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="mf">2.0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Identity mean == total / 2 holds (interior)."</span><span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-9">for kind in ("plan", "profile", "total", "mean", "gaussian"):
-    arr = dem.curvature(kind=kind).read_array()
+    arr = dem.curvature(kind=kind).io.read_array()
     finite = arr[arr != -9999.0]
     print(f"  {kind:9s}  range=[{finite.min():+.4f}, {finite.max():+.4f}]  shape={arr.shape}")
 
 # Sanity: mean = total / 2 on the interior
-total = dem.curvature(kind="total").read_array()
-mean = dem.curvature(kind="mean").read_array()
+total = dem.curvature(kind="total").io.read_array()
+mean = dem.curvature(kind="mean").io.read_array()
 np.testing.assert_allclose(mean[2:-2, 2:-2], total[2:-2, 2:-2] / 2.0, atol=1e-5)
 print("\nIdentity mean == total / 2 holds (interior).")</div>
 </div>
@@ -3563,7 +3563,7 @@ Identity mean == total / 2 holds (interior).
 
 <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">9</span><span class="p">))</span>
 <span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">kind</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="o">.</span><span class="n">flat</span><span class="p">[:</span><span class="mi">5</span><span class="p">],</span> <span class="p">(</span><span class="s2">"plan"</span><span class="p">,</span> <span class="s2">"profile"</span><span class="p">,</span> <span class="s2">"total"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"gaussian"</span><span class="p">)):</span>
-    <span class="n">arr</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">curvature</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+    <span class="n">arr</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">curvature</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
     <span class="n">vlim</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nanpercentile</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">_mask</span><span class="p">(</span><span class="n">arr</span><span class="p">)),</span> <span class="mi">95</span><span class="p">)</span>
     <span class="n">Dataset</span><span class="o">.</span><span class="n">dataset_like</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">arr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
         <span class="n">band</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Curvature: </span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"RdBu_r"</span><span class="p">,</span>
@@ -3573,7 +3573,7 @@ Identity mean == total / 2 holds (interior).
     <span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([])</span>
 
 <span class="c1"># 6th panel: normal-vector angular deviation</span>
-<span class="n">nvd_arr</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">normal_vector_deviation</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">nvd_arr</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">normal_vector_deviation</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="n">Dataset</span><span class="o">.</span><span class="n">dataset_like</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">nvd_arr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">band</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="o">.</span><span class="n">flat</span><span class="p">[</span><span class="mi">5</span><span class="p">],</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Normal-vector deviation (rad)"</span><span class="p">,</span>
     <span class="n">cmap</span><span class="o">=</span><span class="s2">"magma"</span><span class="p">,</span> <span class="n">exclude_value</span><span class="o">=</span><span class="n">no_val</span><span class="p">,</span>
@@ -3593,7 +3593,7 @@ def _mask(a):
 
 fig, axes = plt.subplots(2, 3, figsize=(15, 9))
 for ax, kind in zip(axes.flat[:5], ("plan", "profile", "total", "mean", "gaussian")):
-    arr = dem.curvature(kind=kind).read_array()
+    arr = dem.curvature(kind=kind).io.read_array()
     vlim = np.nanpercentile(np.abs(_mask(arr)), 95)
     Dataset.dataset_like(ds, arr.astype(np.float32)).plot(
         band=0, ax=ax, title=f"Curvature: {kind}", cmap="RdBu_r",
@@ -3603,7 +3603,7 @@ for ax, kind in zip(axes.flat[:5], ("plan", "profile", "total", "mean", "gaussia
     ax.set_yticks([])
 
 # 6th panel: normal-vector angular deviation
-nvd_arr = dem.normal_vector_deviation(window=3).read_array()
+nvd_arr = dem.normal_vector_deviation(window=3).io.read_array()
 Dataset.dataset_like(ds, nvd_arr.astype(np.float32)).plot(
     band=0, ax=axes.flat[5], title="Normal-vector deviation (rad)",
     cmap="magma", exclude_value=no_val,
@@ -3668,12 +3668,12 @@ plt.show()
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">nvd</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">normal_vector_deviation</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">nvd</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">normal_vector_deviation</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="n">valid_nvd</span> <span class="o">=</span> <span class="n">nvd</span><span class="p">[</span><span class="n">nvd</span> <span class="o">!=</span> <span class="o">-</span><span class="mf">9999.0</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Normal deviation range: [</span><span class="si">{</span><span class="n">valid_nvd</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">valid_nvd</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">] rad"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Equivalent in degrees:  [</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">rad2deg</span><span class="p">(</span><span class="n">valid_nvd</span><span class="o">.</span><span class="n">min</span><span class="p">())</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">rad2deg</span><span class="p">(</span><span class="n">valid_nvd</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">]°"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-11">nvd = dem.normal_vector_deviation(window=3).read_array()
+<div class="clipboard-copy-txt" id="cell-11">nvd = dem.normal_vector_deviation(window=3).io.read_array()
 valid_nvd = nvd[nvd != -9999.0]
 print(f"Normal deviation range: [{valid_nvd.min():.4f}, {valid_nvd.max():.4f}] rad")
 print(f"Equivalent in degrees:  [{np.rad2deg(valid_nvd.min()):.3f}, {np.rad2deg(valid_nvd.max()):.3f}]°")</div>
@@ -3727,15 +3727,15 @@ Negative openness: how deeply each cell is enclosed by surroundings (large = pit
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">pos</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">openness</span><span class="p">(</span><span class="n">search_radius</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"positive"</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
-<span class="n">neg</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">openness</span><span class="p">(</span><span class="n">search_radius</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"negative"</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">pos</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">openness</span><span class="p">(</span><span class="n">search_radius</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"positive"</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">neg</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">openness</span><span class="p">(</span><span class="n">search_radius</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"negative"</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Positive openness at summit: </span><span class="si">{</span><span class="n">pos</span><span class="p">[</span><span class="n">centre</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> rad"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Positive openness at corner: </span><span class="si">{</span><span class="n">pos</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> rad"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Negative openness at summit: </span><span class="si">{</span><span class="n">neg</span><span class="p">[</span><span class="n">centre</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> rad"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Negative openness range:     [</span><span class="si">{</span><span class="n">neg</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">neg</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">] rad"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-12">pos = dem.openness(search_radius=5, kind="positive").read_array()
-neg = dem.openness(search_radius=5, kind="negative").read_array()
+<div class="clipboard-copy-txt" id="cell-12">pos = dem.openness(search_radius=5, kind="positive").io.read_array()
+neg = dem.openness(search_radius=5, kind="negative").io.read_array()
 print(f"Positive openness at summit: {pos[centre]:.4f} rad")
 print(f"Positive openness at corner: {pos[0, 0]:.4f} rad")
 print(f"Negative openness at summit: {neg[centre]:.4f} rad")
@@ -3792,7 +3792,7 @@ Negative openness range:     [1.2313, 1.5708] rad
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">svf</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">sky_view_factor</span><span class="p">(</span><span class="n">search_radius</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">svf</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">sky_view_factor</span><span class="p">(</span><span class="n">search_radius</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="n">valid_svf</span> <span class="o">=</span> <span class="n">svf</span><span class="p">[</span><span class="n">svf</span> <span class="o">!=</span> <span class="o">-</span><span class="mf">9999.0</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SVF range:        [</span><span class="si">{</span><span class="n">valid_svf</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">valid_svf</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SVF at summit:    </span><span class="si">{</span><span class="n">svf</span><span class="p">[</span><span class="n">centre</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -3800,7 +3800,7 @@ Negative openness range:     [1.2313, 1.5708] rad
 
 <span class="k">assert</span> <span class="p">(</span><span class="n">valid_svf</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">and</span> <span class="p">(</span><span class="n">valid_svf</span> <span class="o">&lt;=</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="mf">1e-6</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-13">svf = dem.sky_view_factor(search_radius=5).read_array()
+<div class="clipboard-copy-txt" id="cell-13">svf = dem.sky_view_factor(search_radius=5).io.read_array()
 valid_svf = svf[svf != -9999.0]
 print(f"SVF range:        [{valid_svf.min():.4f}, {valid_svf.max():.4f}]")
 print(f"SVF at summit:    {svf[centre]:.4f}")

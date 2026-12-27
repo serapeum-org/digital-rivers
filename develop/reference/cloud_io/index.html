@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -2020,7 +2020,7 @@ features:</p>
   <code>pyramids.dataset.Window</code> tiles for streaming a continental DEM through
   any per-tile algorithm without materialising the full raster in memory.</li>
 <li>:func:<code>write_cog</code> — Cloud-Optimised GeoTIFF writer; a thin convenience
-  wrapper that delegates to pyramids' <code>Dataset.to_cog</code>.</li>
+  wrapper that delegates to pyramids' <code>Dataset.cog.to_cog</code>.</li>
 </ul>
 <p>Deferred (umbrella raises <code>NotImplementedError</code> with a deferral note):</p>
 <ul>
@@ -2513,7 +2513,7 @@ rioxarray chunked I/O.</p>
     <div class="doc doc-contents ">
 
         <p>Cloud-Optimised GeoTIFF writer.</p>
-<p>Thin convenience wrapper that delegates to pyramids' <code>Dataset.to_cog</code>,
+<p>Thin convenience wrapper that delegates to pyramids' <code>Dataset.cog.to_cog</code>,
 the canonical COG writer. COG is the standard cloud-native format for
 raster data: internally tiled, internally overviewed, and indexable by
 HTTP range requests — the foundation of every modern STAC-based pipeline.
@@ -2771,7 +2771,7 @@ True</p>
 <span class="normal"><a href="#__codelineno-0-231">231</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-164" name="__codelineno-0-164"></a><span class="k">def</span><span class="w"> </span><span class="nf">write_cog</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">compress</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"deflate"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <a id="__codelineno-0-165" name="__codelineno-0-165"></a><span class="w">    </span><span class="sd">"""Cloud-Optimised GeoTIFF writer.</span>
 <a id="__codelineno-0-166" name="__codelineno-0-166"></a>
-<a id="__codelineno-0-167" name="__codelineno-0-167"></a><span class="sd">    Thin convenience wrapper that delegates to pyramids' `Dataset.to_cog`,</span>
+<a id="__codelineno-0-167" name="__codelineno-0-167"></a><span class="sd">    Thin convenience wrapper that delegates to pyramids' `Dataset.cog.to_cog`,</span>
 <a id="__codelineno-0-168" name="__codelineno-0-168"></a><span class="sd">    the canonical COG writer. COG is the standard cloud-native format for</span>
 <a id="__codelineno-0-169" name="__codelineno-0-169"></a><span class="sd">    raster data: internally tiled, internally overviewed, and indexable by</span>
 <a id="__codelineno-0-170" name="__codelineno-0-170"></a><span class="sd">    HTTP range requests — the foundation of every modern STAC-based pipeline.</span>

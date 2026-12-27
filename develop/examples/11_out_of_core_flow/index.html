@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -2869,8 +2869,8 @@ print(f"DEM: {dem.rows} x {dem.columns} cells, elevation {crop.min():.0f}-{crop.
 <span class="n">acc_tiled</span> <span class="o">=</span> <span class="n">fdir</span><span class="o">.</span><span class="n">accumulate</span><span class="p">(</span>
     <span class="n">engine</span><span class="o">=</span><span class="s2">"tiled"</span><span class="p">,</span> <span class="n">out_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">WORK</span> <span class="o">/</span> <span class="s2">"acc_tiled.tif"</span><span class="p">),</span> <span class="n">tile_size</span><span class="o">=</span><span class="mi">128</span>
 <span class="p">)</span>
-<span class="n">am</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">acc_mem</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
-<span class="n">at</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">acc_tiled</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">am</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">acc_mem</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">at</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">acc_tiled</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"tiled accumulation == in-memory (allclose):"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">am</span><span class="p">,</span> <span class="n">at</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"max upstream cells:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">am</span><span class="o">.</span><span class="n">max</span><span class="p">()))</span>
 </pre></div>
@@ -2881,8 +2881,8 @@ acc_mem = fdir.accumulate()
 acc_tiled = fdir.accumulate(
     engine="tiled", out_path=str(WORK / "acc_tiled.tif"), tile_size=128
 )
-am = np.asarray(acc_mem.read_array()).astype(float)
-at = np.asarray(acc_tiled.read_array()).astype(float)
+am = np.asarray(acc_mem.io.read_array()).astype(float)
+at = np.asarray(acc_tiled.io.read_array()).astype(float)
 print("tiled accumulation == in-memory (allclose):", np.allclose(am, at))
 print("max upstream cells:", int(am.max()))</div>
 </div>
@@ -2994,12 +2994,12 @@ g.ax.set_yticks([])</div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="n">acc2</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">flow_accumulation</span><span class="p">(</span>
     <span class="n">fdir</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s2">"tiled"</span><span class="p">,</span> <span class="n">out_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">WORK</span> <span class="o">/</span> <span class="s2">"acc2.tif"</span><span class="p">),</span> <span class="n">tile_size</span><span class="o">=</span><span class="mi">128</span>
 <span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"matches:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">acc2</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">at</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"matches:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">acc2</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">at</span><span class="p">))</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-5">acc2 = filled.flow_accumulation(
     fdir, engine="tiled", out_path=str(WORK / "acc2.tif"), tile_size=128
 )
-print("matches:", np.allclose(np.asarray(acc2.read_array()).astype(float), at))</div>
+print("matches:", np.allclose(np.asarray(acc2.io.read_array()).astype(float), at))</div>
 </div>
 </div>
 </div>
@@ -3053,8 +3053,8 @@ tile-by-tile and is bit-for-bit identical to the whole-array slope.</p>
 <span class="n">slope_tiled</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">slope</span><span class="p">(</span>
     <span class="n">engine</span><span class="o">=</span><span class="s2">"tiled"</span><span class="p">,</span> <span class="n">out_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">WORK</span> <span class="o">/</span> <span class="s2">"slope_tiled.tif"</span><span class="p">),</span> <span class="n">tile_size</span><span class="o">=</span><span class="mi">128</span>
 <span class="p">)</span>
-<span class="n">sm</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">slope_mem</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
-<span class="n">st</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">slope_tiled</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
+<span class="n">sm</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">slope_mem</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
+<span class="n">st</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">slope_tiled</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"tiled slope == in-memory slope:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">sm</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">st</span><span class="p">)))</span>
 
 <span class="c1"># slope_tiled is itself a Dataset — render it directly through pyramids.</span>
@@ -3066,8 +3066,8 @@ tile-by-tile and is bit-for-bit identical to the whole-array slope.</p>
 slope_tiled = dem.slope(
     engine="tiled", out_path=str(WORK / "slope_tiled.tif"), tile_size=128
 )
-sm = np.asarray(slope_mem.read_array())
-st = np.asarray(slope_tiled.read_array())
+sm = np.asarray(slope_mem.io.read_array())
+st = np.asarray(slope_tiled.io.read_array())
 print("tiled slope == in-memory slope:", np.allclose(np.nan_to_num(sm), np.nan_to_num(st)))
 
 # slope_tiled is itself a Dataset — render it directly through pyramids.

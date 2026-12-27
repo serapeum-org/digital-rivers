@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -3504,7 +3504,7 @@ print(f"Mount Hood DEM    : {dem.values.shape}  "
 
 <span class="c1"># Panel 1: pyramids hillshade as the base, then a translucent elevation overlay.</span>
 <span class="c1"># The alpha-blended overlay is kept in matplotlib (Dataset.plot has no alpha).</span>
-<span class="n">shade</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dem</span><span class="o">.</span><span class="n">hillshade</span><span class="p">(</span><span class="n">azimuth</span><span class="o">=</span><span class="mf">315.0</span><span class="p">,</span> <span class="n">altitude</span><span class="o">=</span><span class="mf">45.0</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">shade</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dem</span><span class="o">.</span><span class="n">terrain</span><span class="o">.</span><span class="n">hillshade</span><span class="p">(</span><span class="n">azimuth</span><span class="o">=</span><span class="mf">315.0</span><span class="p">,</span> <span class="n">altitude</span><span class="o">=</span><span class="mf">45.0</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
 <span class="n">elev</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">values</span>
 <span class="n">elev_for_plot</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">elev</span> <span class="o">==</span> <span class="n">dem</span><span class="o">.</span><span class="n">no_data_value</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">elev</span><span class="p">)</span>
 <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">shade</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="s2">"upper"</span><span class="p">)</span>
@@ -3527,7 +3527,7 @@ axes[0].set_yticks([])
 
 # Panel 1: pyramids hillshade as the base, then a translucent elevation overlay.
 # The alpha-blended overlay is kept in matplotlib (Dataset.plot has no alpha).
-shade = np.asarray(dem.hillshade(azimuth=315.0, altitude=45.0), dtype=np.float32)
+shade = np.asarray(dem.terrain.hillshade(azimuth=315.0, altitude=45.0), dtype=np.float32)
 elev = dem.values
 elev_for_plot = np.where(elev == dem.no_data_value[0], np.nan, elev)
 axes[1].imshow(shade, cmap="gray", origin="upper")
@@ -3594,10 +3594,10 @@ plt.show()
 <span class="n">acc</span> <span class="o">=</span> <span class="n">bundle</span><span class="p">[</span><span class="s2">"accumulation"</span><span class="p">]</span>
 <span class="n">streams</span> <span class="o">=</span> <span class="n">bundle</span><span class="p">[</span><span class="s2">"streams"</span><span class="p">]</span>
 
-<span class="n">sm</span> <span class="o">=</span> <span class="n">streams</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
+<span class="n">sm</span> <span class="o">=</span> <span class="n">streams</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Stream cells       : </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">sm</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">:</span><span class="s2">&gt;8d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Accumulation max   : </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">acc</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="si">:</span><span class="s2">&gt;8d</span><span class="si">}</span><span class="s2"> cells"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Largest catchment  : </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">acc</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cell_size_m</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cell_size_m</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> km²"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Accumulation max   : </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">acc</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="si">:</span><span class="s2">&gt;8d</span><span class="si">}</span><span class="s2"> cells"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Largest catchment  : </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">acc</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cell_size_m</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cell_size_m</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> km²"</span><span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-6">bundle = dem.full_hydro_pipeline(
     fill_method="priority_flood",
@@ -3609,10 +3609,10 @@ fd = bundle["flow_direction"]
 acc = bundle["accumulation"]
 streams = bundle["streams"]
 
-sm = streams.read_array().astype(bool)
+sm = streams.io.read_array().astype(bool)
 print(f"Stream cells       : {int(sm.sum()):&gt;8d}")
-print(f"Accumulation max   : {int(acc.read_array().max()):&gt;8d} cells")
-print(f"Largest catchment  : {int(acc.read_array().max()) * cell_size_m * cell_size_m / 1e6:.2f} km²")</div>
+print(f"Accumulation max   : {int(acc.io.read_array().max()):&gt;8d} cells")
+print(f"Largest catchment  : {int(acc.io.read_array().max()) * cell_size_m * cell_size_m / 1e6:.2f} km²")</div>
 </div>
 </div>
 </div>
@@ -3676,7 +3676,7 @@ Largest catchment  : 5.02 km²
 <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([])</span>
 
 <span class="c1"># D8 flow-direction codes (0-7); mask the negative no-data via a dataset_like.</span>
-<span class="n">fd_arr</span> <span class="o">=</span> <span class="n">fd</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">fd_arr</span> <span class="o">=</span> <span class="n">fd</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="n">fd_show</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">fd_arr</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">fd_arr</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
 <span class="n">Dataset</span><span class="o">.</span><span class="n">dataset_like</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="n">fd_show</span><span class="p">)</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">band</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"tab10"</span><span class="p">,</span>
@@ -3712,7 +3712,7 @@ axes[0, 0].set_xticks([])
 axes[0, 0].set_yticks([])
 
 # D8 flow-direction codes (0-7); mask the negative no-data via a dataset_like.
-fd_arr = fd.read_array()
+fd_arr = fd.io.read_array()
 fd_show = np.where(fd_arr &lt; 0, np.nan, fd_arr).astype(np.float32)
 Dataset.dataset_like(fd, fd_show).plot(
     band=0, ax=axes[0, 1], cmap="tab10",
@@ -3786,17 +3786,17 @@ plt.show()
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">strahler</span> <span class="o">=</span> <span class="n">streams</span><span class="o">.</span><span class="n">order</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"strahler"</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">fd</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
-<span class="n">hack</span> <span class="o">=</span> <span class="n">streams</span><span class="o">.</span><span class="n">order</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"hack"</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">fd</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
-<span class="n">topo</span> <span class="o">=</span> <span class="n">streams</span><span class="o">.</span><span class="n">order</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"topological"</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">fd</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">strahler</span> <span class="o">=</span> <span class="n">streams</span><span class="o">.</span><span class="n">order</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"strahler"</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">fd</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">hack</span> <span class="o">=</span> <span class="n">streams</span><span class="o">.</span><span class="n">order</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"hack"</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">fd</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">topo</span> <span class="o">=</span> <span class="n">streams</span><span class="o">.</span><span class="n">order</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"topological"</span><span class="p">,</span> <span class="n">flow_direction</span><span class="o">=</span><span class="n">fd</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Strahler orders present:"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">strahler</span><span class="p">[</span><span class="n">sm</span><span class="p">])))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Hack orders present    :"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">hack</span><span class="p">[</span><span class="n">sm</span><span class="p">])))</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Topological index max  : </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">topo</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="si">}</span><span class="s2"> (== stream-cell count </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">sm</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-8">strahler = streams.order(method="strahler", flow_direction=fd).read_array()
-hack = streams.order(method="hack", flow_direction=fd).read_array()
-topo = streams.order(method="topological", flow_direction=fd).read_array()
+<div class="clipboard-copy-txt" id="cell-8">strahler = streams.order(method="strahler", flow_direction=fd).io.read_array()
+hack = streams.order(method="hack", flow_direction=fd).io.read_array()
+topo = streams.order(method="topological", flow_direction=fd).io.read_array()
 
 print("Strahler orders present:", sorted(set(int(v) for v in strahler[sm])))
 print("Hack orders present    :", sorted(set(int(v) for v in hack[sm])))
@@ -4190,7 +4190,7 @@ basin_id
 </div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
-<span class="n">basin_arr</span> <span class="o">=</span> <span class="n">basins</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+<span class="n">basin_arr</span> <span class="o">=</span> <span class="n">basins</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
 <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2026</span><span class="p">)</span>
 <span class="n">n_max</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">basin_arr</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="o">+</span> <span class="mi">1</span>
 <span class="n">permutation</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">n_max</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
@@ -4206,7 +4206,7 @@ basin_id
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-13">import matplotlib.pyplot as plt
 
-basin_arr = basins.read_array().astype(np.int64)
+basin_arr = basins.io.read_array().astype(np.int64)
 rng = np.random.default_rng(2026)
 n_max = int(basin_arr.max()) + 1
 permutation = rng.permutation(n_max).astype(np.float32)
@@ -4340,7 +4340,7 @@ Mean sub-basin area:  0.330 km² (target 1.0)
 </div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
-<span class="n">iso_arr</span> <span class="o">=</span> <span class="n">iso</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+<span class="n">iso_arr</span> <span class="o">=</span> <span class="n">iso</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
 <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">11</span><span class="p">)</span>
 <span class="n">n_max</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">iso_arr</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="o">+</span> <span class="mi">1</span>
 <span class="n">permutation</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">n_max</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
@@ -4356,7 +4356,7 @@ Mean sub-basin area:  0.330 km² (target 1.0)
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-15">import matplotlib.pyplot as plt
 
-iso_arr = iso.read_array().astype(np.int64)
+iso_arr = iso.io.read_array().astype(np.int64)
 rng = np.random.default_rng(11)
 n_max = int(iso_arr.max()) + 1
 permutation = rng.permutation(n_max).astype(np.float32)
@@ -4417,8 +4417,8 @@ plt.show()
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">hand_d8</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">hand</span><span class="p">(</span><span class="n">streams</span><span class="p">,</span> <span class="n">fd</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"d8"</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
-<span class="n">hand_eu</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">hand</span><span class="p">(</span><span class="n">streams</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"euclidean"</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">hand_d8</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">hand</span><span class="p">(</span><span class="n">streams</span><span class="p">,</span> <span class="n">fd</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"d8"</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">hand_eu</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">hand</span><span class="p">(</span><span class="n">streams</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"euclidean"</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">arr</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"D8"</span><span class="p">,</span> <span class="n">hand_d8</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Euclidean"</span><span class="p">,</span> <span class="n">hand_eu</span><span class="p">)):</span>
     <span class="n">valid_h</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">arr</span> <span class="o">!=</span> <span class="o">-</span><span class="mf">9999.0</span><span class="p">]</span>
@@ -4428,8 +4428,8 @@ plt.show()
 <span class="c1"># Sanity: stream cells must have HAND ≈ 0 in both variants.</span>
 <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">hand_d8</span><span class="p">[</span><span class="n">sm</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">1e-3</span><span class="p">)</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">hand_d8</span><span class="p">[</span><span class="n">sm</span><span class="p">])</span> <span class="o">|</span> <span class="p">(</span><span class="n">hand_d8</span><span class="p">[</span><span class="n">sm</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">))</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-16">hand_d8 = filled.hand(streams, fd, method="d8").read_array()
-hand_eu = filled.hand(streams, method="euclidean").read_array()
+<div class="clipboard-copy-txt" id="cell-16">hand_d8 = filled.hand(streams, fd, method="d8").io.read_array()
+hand_eu = filled.hand(streams, method="euclidean").io.read_array()
 
 for name, arr in (("D8", hand_d8), ("Euclidean", hand_eu)):
     valid_h = arr[arr != -9999.0]
@@ -4573,18 +4573,18 @@ clamping internally.</p>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">twi</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">twi</span><span class="p">(</span><span class="n">acc</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
-<span class="n">spi</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">spi</span><span class="p">(</span><span class="n">acc</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
-<span class="n">sti</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">sti</span><span class="p">(</span><span class="n">acc</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">twi</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">twi</span><span class="p">(</span><span class="n">acc</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">spi</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">spi</span><span class="p">(</span><span class="n">acc</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">sti</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">sti</span><span class="p">(</span><span class="n">acc</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">arr</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"TWI"</span><span class="p">,</span> <span class="n">twi</span><span class="p">),</span> <span class="p">(</span><span class="s2">"SPI"</span><span class="p">,</span> <span class="n">spi</span><span class="p">),</span> <span class="p">(</span><span class="s2">"STI"</span><span class="p">,</span> <span class="n">sti</span><span class="p">)):</span>
     <span class="n">valid_a</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[(</span><span class="n">arr</span> <span class="o">!=</span> <span class="o">-</span><span class="mf">9999.0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">arr</span><span class="p">)]</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: range=[</span><span class="si">{</span><span class="n">valid_a</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">&gt;10.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">valid_a</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">&gt;12.3f</span><span class="si">}</span><span class="s2">]  "</span>
           <span class="sa">f</span><span class="s2">"mean=</span><span class="si">{</span><span class="n">valid_a</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">&gt;9.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-18">twi = filled.twi(acc).read_array()
-spi = filled.spi(acc).read_array()
-sti = filled.sti(acc).read_array()
+<div class="clipboard-copy-txt" id="cell-18">twi = filled.twi(acc).io.read_array()
+spi = filled.spi(acc).io.read_array()
+sti = filled.sti(acc).io.read_array()
 
 for name, arr in (("TWI", twi), ("SPI", spi), ("STI", sti)):
     valid_a = arr[(arr != -9999.0) &amp; np.isfinite(arr)]
@@ -4750,10 +4750,10 @@ five-variant curvature family.</p>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">tpi</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">tpi</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
-<span class="n">dev</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">deviation_from_mean</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
-<span class="n">sd</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">elev_std</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
-<span class="n">rug</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">ruggedness</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">tpi</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">tpi</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">dev</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">deviation_from_mean</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">sd</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">elev_std</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">rug</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">ruggedness</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 
 <span class="n">no_val</span> <span class="o">=</span> <span class="o">-</span><span class="mf">9999.0</span>
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">arr</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"TPI"</span><span class="p">,</span> <span class="n">tpi</span><span class="p">),</span> <span class="p">(</span><span class="s2">"DevFromMean"</span><span class="p">,</span> <span class="n">dev</span><span class="p">),</span> <span class="p">(</span><span class="s2">"ElevStd"</span><span class="p">,</span> <span class="n">sd</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Ruggedness"</span><span class="p">,</span> <span class="n">rug</span><span class="p">)):</span>
@@ -4763,14 +4763,14 @@ five-variant curvature family.</p>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Curvature family (each variant on the same DEM):"</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"plan"</span><span class="p">,</span> <span class="s2">"profile"</span><span class="p">,</span> <span class="s2">"total"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"gaussian"</span><span class="p">):</span>
-    <span class="n">arr</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">curvature</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+    <span class="n">arr</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">curvature</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
     <span class="n">valid_a</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[(</span><span class="n">arr</span> <span class="o">!=</span> <span class="n">no_val</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">arr</span><span class="p">)]</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">kind</span><span class="si">:</span><span class="s2">9s</span><span class="si">}</span><span class="s2">: range=[</span><span class="si">{</span><span class="n">valid_a</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">&gt;+10.4f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">valid_a</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">&gt;+10.4f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-20">tpi = dem.tpi(window=11).read_array()
-dev = dem.deviation_from_mean(window=11).read_array()
-sd = dem.elev_std(window=11).read_array()
-rug = dem.ruggedness(window=3).read_array()
+<div class="clipboard-copy-txt" id="cell-20">tpi = dem.tpi(window=11).io.read_array()
+dev = dem.deviation_from_mean(window=11).io.read_array()
+sd = dem.elev_std(window=11).io.read_array()
+rug = dem.ruggedness(window=3).io.read_array()
 
 no_val = -9999.0
 for name, arr in (("TPI", tpi), ("DevFromMean", dev), ("ElevStd", sd), ("Ruggedness", rug)):
@@ -4780,7 +4780,7 @@ for name, arr in (("TPI", tpi), ("DevFromMean", dev), ("ElevStd", sd), ("Ruggedn
 
 print("\nCurvature family (each variant on the same DEM):")
 for kind in ("plan", "profile", "total", "mean", "gaussian"):
-    arr = dem.curvature(kind=kind).read_array()
+    arr = dem.curvature(kind=kind).io.read_array()
     valid_a = arr[(arr != no_val) &amp; np.isfinite(arr)]
     print(f"  {kind:9s}: range=[{valid_a.min():&gt;+10.4f}, {valid_a.max():&gt;+10.4f}]")</div>
 </div>
@@ -4880,7 +4880,7 @@ Curvature family (each variant on the same DEM):
 <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([])</span>
 
 <span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">kind</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="p">:],</span> <span class="p">(</span><span class="s2">"plan"</span><span class="p">,</span> <span class="s2">"profile"</span><span class="p">,</span> <span class="s2">"total"</span><span class="p">)):</span>
-    <span class="n">arr</span> <span class="o">=</span> <span class="n">_maskna</span><span class="p">(</span><span class="n">dem</span><span class="o">.</span><span class="n">curvature</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
+    <span class="n">arr</span> <span class="o">=</span> <span class="n">_maskna</span><span class="p">(</span><span class="n">dem</span><span class="o">.</span><span class="n">curvature</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
     <span class="n">vlim</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nanpercentile</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">arr</span><span class="p">),</span> <span class="mi">95</span><span class="p">))</span>
     <span class="n">Dataset</span><span class="o">.</span><span class="n">dataset_like</span><span class="p">(</span><span class="n">dem</span><span class="p">,</span> <span class="n">arr</span><span class="p">)</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
         <span class="n">band</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"RdBu_r"</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="n">vlim</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">vlim</span><span class="p">,</span>
@@ -4918,7 +4918,7 @@ axes[0, 2].set_xticks([])
 axes[0, 2].set_yticks([])
 
 for ax, kind in zip(axes[1, :], ("plan", "profile", "total")):
-    arr = _maskna(dem.curvature(kind=kind).read_array())
+    arr = _maskna(dem.curvature(kind=kind).io.read_array())
     vlim = float(np.nanpercentile(np.abs(arr), 95))
     Dataset.dataset_like(dem, arr).plot(
         band=0, ax=ax, cmap="RdBu_r", vmin=-vlim, vmax=vlim,
@@ -4987,9 +4987,9 @@ subset. Larger radii give smoother surfaces but cost O(N · radius).</p>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">openness_pos</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">openness</span><span class="p">(</span><span class="n">search_radius</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"positive"</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
-<span class="n">openness_neg</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">openness</span><span class="p">(</span><span class="n">search_radius</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"negative"</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
-<span class="n">svf</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">sky_view_factor</span><span class="p">(</span><span class="n">search_radius</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">openness_pos</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">openness</span><span class="p">(</span><span class="n">search_radius</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"positive"</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">openness_neg</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">openness</span><span class="p">(</span><span class="n">search_radius</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"negative"</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">svf</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">sky_view_factor</span><span class="p">(</span><span class="n">search_radius</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">arr</span> <span class="ow">in</span> <span class="p">(</span>
     <span class="p">(</span><span class="s2">"Positive openness (rad)"</span><span class="p">,</span> <span class="n">openness_pos</span><span class="p">),</span>
@@ -5000,9 +5000,9 @@ subset. Larger radii give smoother surfaces but cost O(N · radius).</p>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: range=[</span><span class="si">{</span><span class="n">valid_a</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">&gt;6.4f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">valid_a</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">&gt;7.4f</span><span class="si">}</span><span class="s2">]  "</span>
           <span class="sa">f</span><span class="s2">"mean=</span><span class="si">{</span><span class="n">valid_a</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">&gt;6.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-22">openness_pos = dem.openness(search_radius=15, kind="positive").read_array()
-openness_neg = dem.openness(search_radius=15, kind="negative").read_array()
-svf = dem.sky_view_factor(search_radius=15).read_array()
+<div class="clipboard-copy-txt" id="cell-22">openness_pos = dem.openness(search_radius=15, kind="positive").io.read_array()
+openness_neg = dem.openness(search_radius=15, kind="negative").io.read_array()
+svf = dem.sky_view_factor(search_radius=15).io.read_array()
 
 for name, arr in (
     ("Positive openness (rad)", openness_pos),
@@ -5172,7 +5172,7 @@ with 20 realisations to flag which depressions are robust to noise vs likely art
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">stoch</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">stochastic_depressions</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">n_runs</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2026</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">stoch</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">stochastic_depressions</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">n_runs</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2026</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 
 <span class="c1"># Build a baseline depression mask from the filled DEM (cells lifted by the fill).</span>
 <span class="n">elev</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">values</span>
@@ -5187,7 +5187,7 @@ with 20 realisations to flag which depressions are robust to noise vs likely art
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Robust (P &gt;= 0.80):            </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">robust</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">:</span><span class="s2">&gt;6d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Fragile (P &lt; 0.20, likely noise): </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">fragile</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">:</span><span class="s2">&gt;6d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-24">stoch = dem.stochastic_depressions(sigma=5.0, n_runs=20, seed=2026).read_array()
+<div class="clipboard-copy-txt" id="cell-24">stoch = dem.stochastic_depressions(sigma=5.0, n_runs=20, seed=2026).io.read_array()
 
 # Build a baseline depression mask from the filled DEM (cells lifted by the fill).
 elev = dem.values

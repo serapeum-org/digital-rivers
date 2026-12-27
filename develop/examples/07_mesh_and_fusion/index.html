@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -2720,6 +2720,12 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong><code>topobathy_fusion(topo, bathy, blend=...)</code></strong> — fuse a topographic DEM with a bathymetric DEM
 via one of four blend modes (<code>max</code> / <code>min</code> / <code>topo_above</code> / <code>bathy_below</code>).</li>
 </ul>
+<blockquote>
+<p><strong><code>Mesh</code> is deprecated and will be removed in 0.8.0.</strong> It is now a thin adapter over pyramids-core's
+<code>Mesh2d</code> and warns on construction. For new code, build the mesh with
+<code>pyramids.netcdf.ugrid.MeshDataset.from_arrays(node_x, node_y, face_node_connectivity).mesh</code> and call the
+same four methods on it.</p>
+</blockquote>
 </div>
 </div>
 </div>
@@ -3161,13 +3167,13 @@ bathy_ds = Dataset.from_array(
 </div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="k">for</span> <span class="n">blend</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"max"</span><span class="p">,</span> <span class="s2">"min"</span><span class="p">,</span> <span class="s2">"topo_above"</span><span class="p">,</span> <span class="s2">"bathy_below"</span><span class="p">):</span>
     <span class="n">fused</span> <span class="o">=</span> <span class="n">topobathy_fusion</span><span class="p">(</span><span class="n">topo_ds</span><span class="p">,</span> <span class="n">bathy_ds</span><span class="p">,</span> <span class="n">shoreline_elev</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">blend</span><span class="o">=</span><span class="n">blend</span><span class="p">)</span>
-    <span class="n">arr</span> <span class="o">=</span> <span class="n">fused</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+    <span class="n">arr</span> <span class="o">=</span> <span class="n">fused</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  blend=</span><span class="si">{</span><span class="n">blend</span><span class="si">:</span><span class="s2">12s</span><span class="si">}</span><span class="s2">  range=[</span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">+.1f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">+.1f</span><span class="si">}</span><span class="s2">]  "</span>
           <span class="sa">f</span><span class="s2">"mean=</span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-7">for blend in ("max", "min", "topo_above", "bathy_below"):
     fused = topobathy_fusion(topo_ds, bathy_ds, shoreline_elev=0.0, blend=blend)
-    arr = fused.read_array()
+    arr = fused.io.read_array()
     print(f"  blend={blend:12s}  range=[{arr.min():+.1f}, {arr.max():+.1f}]  "
           f"mean={arr.mean():+.2f}")</div>
 </div>

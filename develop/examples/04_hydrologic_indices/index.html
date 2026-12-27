@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -2819,7 +2819,7 @@ plt.rcParams["savefig.dpi"] = 80
 <span class="n">filled</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">fill_depressions</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"priority_flood"</span><span class="p">)</span>
 <span class="n">fd</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">flow_direction</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"d8"</span><span class="p">)</span>
 <span class="n">acc</span> <span class="o">=</span> <span class="n">fd</span><span class="o">.</span><span class="n">accumulate</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Accumulation max: </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">acc</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="si">}</span><span class="s2"> cells"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Accumulation max: </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">acc</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="si">}</span><span class="s2"> cells"</span><span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-2">import numpy as np
 from pyramids.dataset import Dataset, GeoReference
@@ -2844,7 +2844,7 @@ dem = DEM(ds.raster)
 filled = dem.fill_depressions(method="priority_flood")
 fd = filled.flow_direction(method="d8")
 acc = fd.accumulate()
-print(f"Accumulation max: {int(acc.read_array().max())} cells")</div>
+print(f"Accumulation max: {int(acc.io.read_array().max())} cells")</div>
 </div>
 </div>
 </div>
@@ -2911,7 +2911,7 @@ print(f"Accumulation max: {int(acc.read_array().max())} cells")</div>
 <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([])</span>
 <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([])</span>
 
-<span class="n">acc_arr</span> <span class="o">=</span> <span class="n">acc</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">acc_arr</span> <span class="o">=</span> <span class="n">acc</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="n">acc_masked</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">acc_arr</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">acc_arr</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
 <span class="n">Dataset</span><span class="o">.</span><span class="n">dataset_like</span><span class="p">(</span><span class="n">acc</span><span class="p">,</span> <span class="n">acc_masked</span><span class="p">)</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">band</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Flow accumulation (log)"</span><span class="p">,</span>
@@ -2933,7 +2933,7 @@ filled.plot(band=0, ax=axes[0], title="Filled DEM", cmap="terrain")
 axes[0].set_xticks([])
 axes[0].set_yticks([])
 
-acc_arr = acc.read_array()
+acc_arr = acc.io.read_array()
 acc_masked = np.where(acc_arr &lt; 1, np.nan, acc_arr).astype(np.float32)
 Dataset.dataset_like(acc, acc_masked).plot(
     band=0, ax=axes[1], title="Flow accumulation (log)",
@@ -3000,13 +3000,13 @@ AND low slope. The classic stream-bottom cells score highest.</p>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">twi</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">twi</span><span class="p">(</span><span class="n">acc</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">twi</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">twi</span><span class="p">(</span><span class="n">acc</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="n">valid_twi</span> <span class="o">=</span> <span class="n">twi</span><span class="p">[</span><span class="n">twi</span> <span class="o">!=</span> <span class="o">-</span><span class="mf">9999.0</span><span class="p">]</span>
 <span class="n">valid_twi</span> <span class="o">=</span> <span class="n">valid_twi</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">valid_twi</span><span class="p">)]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TWI range:     [</span><span class="si">{</span><span class="n">valid_twi</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">valid_twi</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mean TWI:      </span><span class="si">{</span><span class="n">valid_twi</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-4">twi = filled.twi(acc).read_array()
+<div class="clipboard-copy-txt" id="cell-4">twi = filled.twi(acc).io.read_array()
 valid_twi = twi[twi != -9999.0]
 valid_twi = valid_twi[np.isfinite(valid_twi)]
 print(f"TWI range:     [{valid_twi.min():.3f}, {valid_twi.max():.3f}]")
@@ -3061,7 +3061,7 @@ erosion risk. Steep cells with large upstream area score highest.</p>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">spi</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">spi</span><span class="p">(</span><span class="n">acc</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">spi</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">spi</span><span class="p">(</span><span class="n">acc</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="n">valid_spi</span> <span class="o">=</span> <span class="n">spi</span><span class="p">[(</span><span class="n">spi</span> <span class="o">!=</span> <span class="o">-</span><span class="mf">9999.0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">spi</span><span class="p">)]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SPI range:     [</span><span class="si">{</span><span class="n">valid_spi</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">valid_spi</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mean SPI:      </span><span class="si">{</span><span class="n">valid_spi</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -3069,7 +3069,7 @@ erosion risk. Steep cells with large upstream area score highest.</p>
 <span class="c1"># SPI must be ≥ 0 (SCA and tan(slope) both non-negative on valid cells)</span>
 <span class="k">assert</span> <span class="p">(</span><span class="n">valid_spi</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-5">spi = filled.spi(acc).read_array()
+<div class="clipboard-copy-txt" id="cell-5">spi = filled.spi(acc).io.read_array()
 valid_spi = spi[(spi != -9999.0) &amp; np.isfinite(spi)]
 print(f"SPI range:     [{valid_spi.min():.3f}, {valid_spi.max():.3f}]")
 print(f"Mean SPI:      {valid_spi.mean():.3f}")
@@ -3126,14 +3126,14 @@ factor. Predicts where flow will transport sediment rather than deposit it.</p>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">sti</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">sti</span><span class="p">(</span><span class="n">acc</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">sti</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">sti</span><span class="p">(</span><span class="n">acc</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="n">valid_sti</span> <span class="o">=</span> <span class="n">sti</span><span class="p">[(</span><span class="n">sti</span> <span class="o">!=</span> <span class="o">-</span><span class="mf">9999.0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">sti</span><span class="p">)]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"STI range:     [</span><span class="si">{</span><span class="n">valid_sti</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">valid_sti</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mean STI:      </span><span class="si">{</span><span class="n">valid_sti</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="k">assert</span> <span class="p">(</span><span class="n">valid_sti</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-6">sti = filled.sti(acc).read_array()
+<div class="clipboard-copy-txt" id="cell-6">sti = filled.sti(acc).io.read_array()
 valid_sti = sti[(sti != -9999.0) &amp; np.isfinite(sti)]
 print(f"STI range:     [{valid_sti.min():.3f}, {valid_sti.max():.3f}]")
 print(f"Mean STI:      {valid_sti.mean():.3f}")
@@ -3314,7 +3314,7 @@ slope raster handy.</p>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">slope_ratio</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">slope</span><span class="p">()</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>  <span class="c1"># m/m</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">slope_ratio</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">slope</span><span class="p">()</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>  <span class="c1"># m/m</span>
 <span class="n">slope_deg_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arctan</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
     <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">slope_ratio</span><span class="p">),</span> <span class="n">slope_ratio</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span>
 <span class="p">)))</span>
@@ -3323,7 +3323,7 @@ slope raster handy.</p>
     <span class="n">geo_ref</span><span class="o">=</span><span class="n">GeoReference</span><span class="p">(</span><span class="n">geo</span><span class="o">=</span><span class="n">filled</span><span class="o">.</span><span class="n">geotransform</span><span class="p">,</span> <span class="n">epsg</span><span class="o">=</span><span class="n">filled</span><span class="o">.</span><span class="n">epsg</span><span class="p">),</span>
     <span class="n">no_data_value</span><span class="o">=-</span><span class="mf">9999.0</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">twi_reused</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">twi</span><span class="p">(</span><span class="n">acc</span><span class="p">,</span> <span class="n">slope_deg</span><span class="o">=</span><span class="n">slope_deg</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">twi_reused</span> <span class="o">=</span> <span class="n">filled</span><span class="o">.</span><span class="n">twi</span><span class="p">(</span><span class="n">acc</span><span class="p">,</span> <span class="n">slope_deg</span><span class="o">=</span><span class="n">slope_deg</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span>
     <span class="n">twi_reused</span><span class="p">[</span><span class="n">twi_reused</span> <span class="o">!=</span> <span class="o">-</span><span class="mf">9999.0</span><span class="p">],</span>
     <span class="n">twi</span><span class="p">[</span><span class="n">twi</span> <span class="o">!=</span> <span class="o">-</span><span class="mf">9999.0</span><span class="p">],</span>
@@ -3331,7 +3331,7 @@ slope raster handy.</p>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"TWI with reused slope matches default-computed TWI."</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-8">slope_ratio = filled.slope().read_array()  # m/m
+<div class="clipboard-copy-txt" id="cell-8">slope_ratio = filled.slope().io.read_array()  # m/m
 slope_deg_arr = np.degrees(np.arctan(np.where(
     np.isfinite(slope_ratio), slope_ratio, 0.0,
 )))
@@ -3340,7 +3340,7 @@ slope_deg = Dataset.from_array(
     geo_ref=GeoReference(geo=filled.geotransform, epsg=filled.epsg),
     no_data_value=-9999.0,
 )
-twi_reused = filled.twi(acc, slope_deg=slope_deg).read_array()
+twi_reused = filled.twi(acc, slope_deg=slope_deg).io.read_array()
 np.testing.assert_allclose(
     twi_reused[twi_reused != -9999.0],
     twi[twi != -9999.0],
