@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -1188,8 +1188,6 @@
       
         
       
-        
-      
     
     
     
@@ -1392,34 +1390,6 @@
     
   
     Terrain
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/mesh/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Mesh
   
 
     
@@ -2914,12 +2884,12 @@ any noise realisation; the shallow pit is right at the noise scale.</p>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">prob_low</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">stochastic_depressions</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">n_runs</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">prob_low</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">stochastic_depressions</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">n_runs</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Probability at deep pit    (5, 5):  </span><span class="si">{</span><span class="n">prob_low</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Probability at shallow pit (15, 15): </span><span class="si">{</span><span class="n">prob_low</span><span class="p">[</span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Probability at flat cell   (0, 0):   </span><span class="si">{</span><span class="n">prob_low</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-4">prob_low = dem.stochastic_depressions(sigma=0.5, n_runs=50, seed=42).read_array()
+<div class="clipboard-copy-txt" id="cell-4">prob_low = dem.stochastic_depressions(sigma=0.5, n_runs=50, seed=42).io.read_array()
 print(f"Probability at deep pit    (5, 5):  {prob_low[5, 5]:.3f}")
 print(f"Probability at shallow pit (15, 15): {prob_low[15, 15]:.3f}")
 print(f"Probability at flat cell   (0, 0):   {prob_low[0, 0]:.3f}")</div>
@@ -2974,11 +2944,11 @@ register most of the time, but no longer ~100%.</p>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">prob_high</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">stochastic_depressions</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">n_runs</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">prob_high</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">stochastic_depressions</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">n_runs</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Probability at deep pit    (5, 5):  </span><span class="si">{</span><span class="n">prob_high</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Probability at shallow pit (15, 15): </span><span class="si">{</span><span class="n">prob_high</span><span class="p">[</span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-5">prob_high = dem.stochastic_depressions(sigma=5.0, n_runs=50, seed=42).read_array()
+<div class="clipboard-copy-txt" id="cell-5">prob_high = dem.stochastic_depressions(sigma=5.0, n_runs=50, seed=42).io.read_array()
 print(f"Probability at deep pit    (5, 5):  {prob_high[5, 5]:.3f}")
 print(f"Probability at shallow pit (15, 15): {prob_high[15, 15]:.3f}")</div>
 </div>
@@ -3110,13 +3080,13 @@ plt.show()</div>
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">p1</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">stochastic_depressions</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">n_runs</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">99</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
-<span class="n">p2</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">stochastic_depressions</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">n_runs</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">99</span><span class="p">)</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">p1</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">stochastic_depressions</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">n_runs</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">99</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+<span class="n">p2</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">stochastic_depressions</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">n_runs</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">99</span><span class="p">)</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
 <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">p1</span><span class="p">,</span> <span class="n">p2</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Same seed produces bit-identical output across calls."</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-7">p1 = dem.stochastic_depressions(sigma=1.0, n_runs=10, seed=99).read_array()
-p2 = dem.stochastic_depressions(sigma=1.0, n_runs=10, seed=99).read_array()
+<div class="clipboard-copy-txt" id="cell-7">p1 = dem.stochastic_depressions(sigma=1.0, n_runs=10, seed=99).io.read_array()
+p2 = dem.stochastic_depressions(sigma=1.0, n_runs=10, seed=99).io.read_array()
 np.testing.assert_array_equal(p1, p2)
 print("Same seed produces bit-identical output across calls.")</div>
 </div>

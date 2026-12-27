@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -1199,8 +1199,6 @@
       
         
       
-        
-      
     
     
     
@@ -1403,34 +1401,6 @@
     
   
     Terrain
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/mesh/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Mesh
   
 
     
@@ -2713,10 +2683,10 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="mesh-smoothing-topobathy-fusion">Mesh smoothing + topobathy fusion<a class="anchor-link" href="#mesh-smoothing-topobathy-fusion">¶</a></h1><p>Two helpers that don't fit elsewhere:</p>
+<h1 id="mesh-smoothing-topobathy-fusion">Mesh smoothing + topobathy fusion<a class="anchor-link" href="#mesh-smoothing-topobathy-fusion">¶</a></h1><p>Two short walkthroughs:</p>
 <ul>
-<li><strong><code>digitalrivers.Mesh</code></strong> — triangle-mesh container with Laplacian smoothing (Persson &amp; Strang
-2004) and aspect-ratio quality metrics.</li>
+<li><strong><code>Mesh2d</code></strong> — pyramids-core's 2-D mesh type, with Laplacian smoothing (Persson &amp; Strang 2004)
+and aspect-ratio quality metrics. It replaces the former <code>digitalrivers.Mesh</code>.</li>
 <li><strong><code>topobathy_fusion(topo, bathy, blend=...)</code></strong> — fuse a topographic DEM with a bathymetric DEM
 via one of four blend modes (<code>max</code> / <code>min</code> / <code>topo_above</code> / <code>bathy_below</code>).</li>
 </ul>
@@ -2787,7 +2757,7 @@ smoothing to reduce the per-triangle aspect-ratio spread.</p>
 </clipboard-copy>
 </div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">digitalrivers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mesh</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyramids.netcdf.ugrid</span><span class="w"> </span><span class="kn">import</span> <span class="n">MeshDataset</span>
 
 <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
 <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span>
@@ -2810,12 +2780,14 @@ smoothing to reduce the per-triangle aspect-ratio spread.</p>
         <span class="n">tris</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">idx00</span><span class="p">,</span> <span class="n">idx11</span><span class="p">,</span> <span class="n">idx10</span><span class="p">])</span>
 <span class="n">triangles</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">tris</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
 
-<span class="n">mesh</span> <span class="o">=</span> <span class="n">Mesh</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="n">vertices</span><span class="p">,</span> <span class="n">triangles</span><span class="o">=</span><span class="n">triangles</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mesh: </span><span class="si">{</span><span class="n">mesh</span><span class="o">.</span><span class="n">n_vertices</span><span class="si">}</span><span class="s2"> vertices, </span><span class="si">{</span><span class="n">mesh</span><span class="o">.</span><span class="n">n_triangles</span><span class="si">}</span><span class="s2"> triangles"</span><span class="p">)</span>
+<span class="n">mesh</span> <span class="o">=</span> <span class="n">MeshDataset</span><span class="o">.</span><span class="n">from_arrays</span><span class="p">(</span>
+    <span class="n">node_x</span><span class="o">=</span><span class="n">vertices</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">node_y</span><span class="o">=</span><span class="n">vertices</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">face_node_connectivity</span><span class="o">=</span><span class="n">triangles</span>
+<span class="p">)</span><span class="o">.</span><span class="n">mesh</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mesh: </span><span class="si">{</span><span class="n">mesh</span><span class="o">.</span><span class="n">n_node</span><span class="si">}</span><span class="s2"> vertices, </span><span class="si">{</span><span class="n">mesh</span><span class="o">.</span><span class="n">n_face</span><span class="si">}</span><span class="s2"> triangles"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Boundary vertices: </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">boundary_vertex_mask</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-2">import numpy as np
-from digitalrivers import Mesh
+from pyramids.netcdf.ugrid import MeshDataset
 
 rng = np.random.default_rng(seed=7)
 rows, cols = 5, 5
@@ -2838,8 +2810,10 @@ for r in range(rows - 1):
         tris.append([idx00, idx11, idx10])
 triangles = np.asarray(tris, dtype=np.int64)
 
-mesh = Mesh(vertices=vertices, triangles=triangles)
-print(f"Mesh: {mesh.n_vertices} vertices, {mesh.n_triangles} triangles")
+mesh = MeshDataset.from_arrays(
+    node_x=vertices[:, 0], node_y=vertices[:, 1], face_node_connectivity=triangles
+).mesh
+print(f"Mesh: {mesh.n_node} vertices, {mesh.n_face} triangles")
 print(f"Boundary vertices: {int(mesh.boundary_vertex_mask().sum())}")</div>
 </div>
 </div>
@@ -3019,9 +2993,9 @@ Mean aspect-ratio change: +0.1117
 <span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">title</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
     <span class="n">axes</span><span class="p">,</span> <span class="p">(</span><span class="n">mesh</span><span class="p">,</span> <span class="n">smoothed</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Before smoothing"</span><span class="p">,</span> <span class="s2">"After 30 Laplacian iterations"</span><span class="p">),</span>
 <span class="p">):</span>
-    <span class="n">tri</span> <span class="o">=</span> <span class="n">Triangulation</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">vertices</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">m</span><span class="o">.</span><span class="n">vertices</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">m</span><span class="o">.</span><span class="n">triangles</span><span class="p">)</span>
+    <span class="n">tri</span> <span class="o">=</span> <span class="n">Triangulation</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">node_x</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">node_y</span><span class="p">,</span> <span class="n">triangles</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">triplot</span><span class="p">(</span><span class="n">tri</span><span class="p">,</span> <span class="s2">"k-"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">vertices</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">m</span><span class="o">.</span><span class="n">vertices</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">c</span><span class="o">=</span><span class="s2">"red"</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">node_x</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">node_y</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s2">"red"</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">);</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">"equal"</span><span class="p">);</span> <span class="n">ax</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
 <span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
@@ -3033,9 +3007,9 @@ fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 for ax, m, title in zip(
     axes, (mesh, smoothed), ("Before smoothing", "After 30 Laplacian iterations"),
 ):
-    tri = Triangulation(m.vertices[:, 0], m.vertices[:, 1], m.triangles)
+    tri = Triangulation(m.node_x, m.node_y, triangles)
     ax.triplot(tri, "k-", lw=0.7)
-    ax.scatter(m.vertices[:, 0], m.vertices[:, 1], c="red", s=15, zorder=3)
+    ax.scatter(m.node_x, m.node_y, c="red", s=15, zorder=3)
     ax.set_title(title); ax.set_aspect("equal"); ax.axis("off")
 fig.tight_layout()
 plt.show()
@@ -3161,13 +3135,13 @@ bathy_ds = Dataset.from_array(
 </div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="k">for</span> <span class="n">blend</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"max"</span><span class="p">,</span> <span class="s2">"min"</span><span class="p">,</span> <span class="s2">"topo_above"</span><span class="p">,</span> <span class="s2">"bathy_below"</span><span class="p">):</span>
     <span class="n">fused</span> <span class="o">=</span> <span class="n">topobathy_fusion</span><span class="p">(</span><span class="n">topo_ds</span><span class="p">,</span> <span class="n">bathy_ds</span><span class="p">,</span> <span class="n">shoreline_elev</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">blend</span><span class="o">=</span><span class="n">blend</span><span class="p">)</span>
-    <span class="n">arr</span> <span class="o">=</span> <span class="n">fused</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
+    <span class="n">arr</span> <span class="o">=</span> <span class="n">fused</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  blend=</span><span class="si">{</span><span class="n">blend</span><span class="si">:</span><span class="s2">12s</span><span class="si">}</span><span class="s2">  range=[</span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">+.1f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">+.1f</span><span class="si">}</span><span class="s2">]  "</span>
           <span class="sa">f</span><span class="s2">"mean=</span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-7">for blend in ("max", "min", "topo_above", "bathy_below"):
     fused = topobathy_fusion(topo_ds, bathy_ds, shoreline_elev=0.0, blend=blend)
-    arr = fused.read_array()
+    arr = fused.io.read_array()
     print(f"  blend={blend:12s}  range=[{arr.min():+.1f}, {arr.max():+.1f}]  "
           f"mean={arr.mean():+.2f}")</div>
 </div>

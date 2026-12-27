@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -1188,8 +1188,6 @@
       
         
       
-        
-      
     
     
     
@@ -1392,34 +1390,6 @@
     
   
     Terrain
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/mesh/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Mesh
   
 
     
@@ -2696,7 +2666,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong><code>cloud_io.tile_windows(dataset, tile_rows, tile_cols, overlap)</code></strong> — generator yielding
 <code>pyramids.dataset.Window</code> tiles in row-major order. A <code>Window</code> is x-first
 (<code>col_off</code>, <code>row_off</code>, <code>cols</code>, <code>rows</code>) and is exactly what
-<code>Dataset.read_array(window=...)</code> takes, so each tile can be streamed straight through
+<code>Dataset.io.read_array(window=...)</code> takes, so each tile can be streamed straight through
 any per-tile algorithm.</li>
 <li><strong><code>cloud_io.write_cog(dataset, path, compress="deflate")</code></strong> — write a Cloud-Optimized GeoTIFF
 (tiled layout + internal overviews) ready for <code>s3://</code> / HTTP range reads.</li>
@@ -2990,7 +2960,7 @@ at a time.</p>
 <span class="n">running_count</span> <span class="o">=</span> <span class="mi">0</span>
 <span class="k">for</span> <span class="n">win</span> <span class="ow">in</span> <span class="n">tile_windows</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">tile_rows</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">tile_cols</span><span class="o">=</span><span class="mi">128</span><span class="p">):</span>
     <span class="c1"># The window reads its own tile — no full-grid load, no manual slicing.</span>
-    <span class="n">tile</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">read_array</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="n">win</span><span class="p">))</span>
+    <span class="n">tile</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="n">win</span><span class="p">))</span>
     <span class="n">valid</span> <span class="o">=</span> <span class="n">tile</span> <span class="o">!=</span> <span class="o">-</span><span class="mf">9999.0</span>
     <span class="n">running_sum</span> <span class="o">+=</span> <span class="nb">float</span><span class="p">(</span><span class="n">tile</span><span class="p">[</span><span class="n">valid</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
     <span class="n">running_count</span> <span class="o">+=</span> <span class="nb">int</span><span class="p">(</span><span class="n">valid</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
@@ -3005,7 +2975,7 @@ at a time.</p>
 running_count = 0
 for win in tile_windows(ds, tile_rows=128, tile_cols=128):
     # The window reads its own tile — no full-grid load, no manual slicing.
-    tile = np.asarray(ds.read_array(window=win))
+    tile = np.asarray(ds.io.read_array(window=win))
     valid = tile != -9999.0
     running_sum += float(tile[valid].sum())
     running_count += int(valid.sum())

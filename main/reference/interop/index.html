@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -1074,8 +1074,6 @@
       
         
       
-        
-      
     
     
     
@@ -1279,34 +1277,6 @@
     
   
     Terrain
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../mesh/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Mesh
   
 
     
@@ -2802,17 +2772,7 @@ the bottom edge is <code>y0 + rows * dy</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/digitalrivers/interop/export.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-271">271</a></span>
-<span class="normal"><a href="#__codelineno-0-272">272</a></span>
-<span class="normal"><a href="#__codelineno-0-273">273</a></span>
-<span class="normal"><a href="#__codelineno-0-274">274</a></span>
-<span class="normal"><a href="#__codelineno-0-275">275</a></span>
-<span class="normal"><a href="#__codelineno-0-276">276</a></span>
-<span class="normal"><a href="#__codelineno-0-277">277</a></span>
-<span class="normal"><a href="#__codelineno-0-278">278</a></span>
-<span class="normal"><a href="#__codelineno-0-279">279</a></span>
-<span class="normal"><a href="#__codelineno-0-280">280</a></span>
-<span class="normal"><a href="#__codelineno-0-281">281</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-281">281</a></span>
 <span class="normal"><a href="#__codelineno-0-282">282</a></span>
 <span class="normal"><a href="#__codelineno-0-283">283</a></span>
 <span class="normal"><a href="#__codelineno-0-284">284</a></span>
@@ -2823,28 +2783,38 @@ the bottom edge is <code>y0 + rows * dy</code>.</p>
 <span class="normal"><a href="#__codelineno-0-289">289</a></span>
 <span class="normal"><a href="#__codelineno-0-290">290</a></span>
 <span class="normal"><a href="#__codelineno-0-291">291</a></span>
-<span class="normal"><a href="#__codelineno-0-292">292</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-271" name="__codelineno-0-271"></a><span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">grid</span><span class="p">:</span> <span class="n">ExportGrid</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<a id="__codelineno-0-272" name="__codelineno-0-272"></a><span class="w">    </span><span class="sd">"""Dispatch to the writer for `target`.</span>
-<a id="__codelineno-0-273" name="__codelineno-0-273"></a>
-<a id="__codelineno-0-274" name="__codelineno-0-274"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-275" name="__codelineno-0-275"></a><span class="sd">        target: One of the keys of :data:`TARGETS`.</span>
-<a id="__codelineno-0-276" name="__codelineno-0-276"></a><span class="sd">        grid: The surface to write.</span>
-<a id="__codelineno-0-277" name="__codelineno-0-277"></a><span class="sd">        path: Output path; each writer appends its own extension when missing.</span>
-<a id="__codelineno-0-278" name="__codelineno-0-278"></a><span class="sd">        **kwargs: Passed through to the writer.</span>
-<a id="__codelineno-0-279" name="__codelineno-0-279"></a>
-<a id="__codelineno-0-280" name="__codelineno-0-280"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-281" name="__codelineno-0-281"></a><span class="sd">        `dict` mapping artefact label to the path written.</span>
-<a id="__codelineno-0-282" name="__codelineno-0-282"></a>
-<a id="__codelineno-0-283" name="__codelineno-0-283"></a><span class="sd">    Raises:</span>
-<a id="__codelineno-0-284" name="__codelineno-0-284"></a><span class="sd">        ValueError: For an unknown `target`.</span>
-<a id="__codelineno-0-285" name="__codelineno-0-285"></a><span class="sd">    """</span>
-<a id="__codelineno-0-286" name="__codelineno-0-286"></a>    <span class="k">try</span><span class="p">:</span>
-<a id="__codelineno-0-287" name="__codelineno-0-287"></a>        <span class="n">writer</span> <span class="o">=</span> <span class="n">TARGETS</span><span class="p">[</span><span class="n">target</span><span class="p">]</span>
-<a id="__codelineno-0-288" name="__codelineno-0-288"></a>    <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
-<a id="__codelineno-0-289" name="__codelineno-0-289"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-<a id="__codelineno-0-290" name="__codelineno-0-290"></a>            <span class="sa">f</span><span class="s2">"target must be one of </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">TARGETS</span><span class="p">)</span><span class="si">}</span><span class="s2">; got </span><span class="si">{</span><span class="n">target</span><span class="si">!r}</span><span class="s2">"</span>
-<a id="__codelineno-0-291" name="__codelineno-0-291"></a>        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
-<a id="__codelineno-0-292" name="__codelineno-0-292"></a>    <span class="k">return</span> <span class="n">writer</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+<span class="normal"><a href="#__codelineno-0-292">292</a></span>
+<span class="normal"><a href="#__codelineno-0-293">293</a></span>
+<span class="normal"><a href="#__codelineno-0-294">294</a></span>
+<span class="normal"><a href="#__codelineno-0-295">295</a></span>
+<span class="normal"><a href="#__codelineno-0-296">296</a></span>
+<span class="normal"><a href="#__codelineno-0-297">297</a></span>
+<span class="normal"><a href="#__codelineno-0-298">298</a></span>
+<span class="normal"><a href="#__codelineno-0-299">299</a></span>
+<span class="normal"><a href="#__codelineno-0-300">300</a></span>
+<span class="normal"><a href="#__codelineno-0-301">301</a></span>
+<span class="normal"><a href="#__codelineno-0-302">302</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-281" name="__codelineno-0-281"></a><span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">grid</span><span class="p">:</span> <span class="n">ExportGrid</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<a id="__codelineno-0-282" name="__codelineno-0-282"></a><span class="w">    </span><span class="sd">"""Dispatch to the writer for `target`.</span>
+<a id="__codelineno-0-283" name="__codelineno-0-283"></a>
+<a id="__codelineno-0-284" name="__codelineno-0-284"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-285" name="__codelineno-0-285"></a><span class="sd">        target: One of the keys of :data:`TARGETS`.</span>
+<a id="__codelineno-0-286" name="__codelineno-0-286"></a><span class="sd">        grid: The surface to write.</span>
+<a id="__codelineno-0-287" name="__codelineno-0-287"></a><span class="sd">        path: Output path; each writer appends its own extension when missing.</span>
+<a id="__codelineno-0-288" name="__codelineno-0-288"></a><span class="sd">        **kwargs: Passed through to the writer.</span>
+<a id="__codelineno-0-289" name="__codelineno-0-289"></a>
+<a id="__codelineno-0-290" name="__codelineno-0-290"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-291" name="__codelineno-0-291"></a><span class="sd">        `dict` mapping artefact label to the path written.</span>
+<a id="__codelineno-0-292" name="__codelineno-0-292"></a>
+<a id="__codelineno-0-293" name="__codelineno-0-293"></a><span class="sd">    Raises:</span>
+<a id="__codelineno-0-294" name="__codelineno-0-294"></a><span class="sd">        ValueError: For an unknown `target`.</span>
+<a id="__codelineno-0-295" name="__codelineno-0-295"></a><span class="sd">    """</span>
+<a id="__codelineno-0-296" name="__codelineno-0-296"></a>    <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-0-297" name="__codelineno-0-297"></a>        <span class="n">writer</span> <span class="o">=</span> <span class="n">TARGETS</span><span class="p">[</span><span class="n">target</span><span class="p">]</span>
+<a id="__codelineno-0-298" name="__codelineno-0-298"></a>    <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
+<a id="__codelineno-0-299" name="__codelineno-0-299"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+<a id="__codelineno-0-300" name="__codelineno-0-300"></a>            <span class="sa">f</span><span class="s2">"target must be one of </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">TARGETS</span><span class="p">)</span><span class="si">}</span><span class="s2">; got </span><span class="si">{</span><span class="n">target</span><span class="si">!r}</span><span class="s2">"</span>
+<a id="__codelineno-0-301" name="__codelineno-0-301"></a>        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+<a id="__codelineno-0-302" name="__codelineno-0-302"></a>    <span class="k">return</span> <span class="n">writer</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2995,7 +2965,17 @@ footprint. It carries no elevations; the surface itself is not exported here.</p
 <span class="normal"><a href="#__codelineno-0-228">228</a></span>
 <span class="normal"><a href="#__codelineno-0-229">229</a></span>
 <span class="normal"><a href="#__codelineno-0-230">230</a></span>
-<span class="normal"><a href="#__codelineno-0-231">231</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-196" name="__codelineno-0-196"></a><span class="k">def</span><span class="w"> </span><span class="nf">write_gmsh</span><span class="p">(</span><span class="n">grid</span><span class="p">:</span> <span class="n">ExportGrid</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="normal"><a href="#__codelineno-0-231">231</a></span>
+<span class="normal"><a href="#__codelineno-0-232">232</a></span>
+<span class="normal"><a href="#__codelineno-0-233">233</a></span>
+<span class="normal"><a href="#__codelineno-0-234">234</a></span>
+<span class="normal"><a href="#__codelineno-0-235">235</a></span>
+<span class="normal"><a href="#__codelineno-0-236">236</a></span>
+<span class="normal"><a href="#__codelineno-0-237">237</a></span>
+<span class="normal"><a href="#__codelineno-0-238">238</a></span>
+<span class="normal"><a href="#__codelineno-0-239">239</a></span>
+<span class="normal"><a href="#__codelineno-0-240">240</a></span>
+<span class="normal"><a href="#__codelineno-0-241">241</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-196" name="__codelineno-0-196"></a><span class="k">def</span><span class="w"> </span><span class="nf">write_gmsh</span><span class="p">(</span><span class="n">grid</span><span class="p">:</span> <span class="n">ExportGrid</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <a id="__codelineno-0-197" name="__codelineno-0-197"></a><span class="w">    </span><span class="sd">"""Write a minimal Gmsh `.geo` script describing the DEM's bounds.</span>
 <a id="__codelineno-0-198" name="__codelineno-0-198"></a>
 <a id="__codelineno-0-199" name="__codelineno-0-199"></a><span class="sd">    The script is the grid extent as a rectangle with a uniform characteristic length</span>
@@ -3010,27 +2990,37 @@ footprint. It carries no elevations; the surface itself is not exported here.</p
 <a id="__codelineno-0-208" name="__codelineno-0-208"></a><span class="sd">    Returns:</span>
 <a id="__codelineno-0-209" name="__codelineno-0-209"></a><span class="sd">        `{"geo": path}`.</span>
 <a id="__codelineno-0-210" name="__codelineno-0-210"></a><span class="sd">    """</span>
-<a id="__codelineno-0-211" name="__codelineno-0-211"></a>    <span class="n">geo_path</span> <span class="o">=</span> <span class="n">_suffixed</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">".geo"</span><span class="p">)</span>
-<a id="__codelineno-0-212" name="__codelineno-0-212"></a>    <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">shape</span>
-<a id="__codelineno-0-213" name="__codelineno-0-213"></a>    <span class="n">x0</span><span class="p">,</span> <span class="n">dx</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">dy</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">geotransform</span>
-<a id="__codelineno-0-214" name="__codelineno-0-214"></a>    <span class="n">ext_x_lo</span> <span class="o">=</span> <span class="n">x0</span>
-<a id="__codelineno-0-215" name="__codelineno-0-215"></a>    <span class="n">ext_x_hi</span> <span class="o">=</span> <span class="n">x0</span> <span class="o">+</span> <span class="n">cols</span> <span class="o">*</span> <span class="n">dx</span>
-<a id="__codelineno-0-216" name="__codelineno-0-216"></a>    <span class="n">ext_y_hi</span> <span class="o">=</span> <span class="n">y0</span>
-<a id="__codelineno-0-217" name="__codelineno-0-217"></a>    <span class="n">ext_y_lo</span> <span class="o">=</span> <span class="n">y0</span> <span class="o">+</span> <span class="n">rows</span> <span class="o">*</span> <span class="n">dy</span>
-<a id="__codelineno-0-218" name="__codelineno-0-218"></a>    <span class="n">cl</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">cell_size</span>
-<a id="__codelineno-0-219" name="__codelineno-0-219"></a>    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">geo_path</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>
-<a id="__codelineno-0-220" name="__codelineno-0-220"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cl = </span><span class="si">{</span><span class="n">cl</span><span class="si">}</span><span class="s2">;</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-221" name="__codelineno-0-221"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Point(1) = </span><span class="se">{{</span><span class="si">{</span><span class="n">ext_x_lo</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">ext_y_lo</span><span class="si">}</span><span class="s2">, 0, cl</span><span class="se">}}</span><span class="s2">;</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-222" name="__codelineno-0-222"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Point(2) = </span><span class="se">{{</span><span class="si">{</span><span class="n">ext_x_hi</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">ext_y_lo</span><span class="si">}</span><span class="s2">, 0, cl</span><span class="se">}}</span><span class="s2">;</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-223" name="__codelineno-0-223"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Point(3) = </span><span class="se">{{</span><span class="si">{</span><span class="n">ext_x_hi</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">ext_y_hi</span><span class="si">}</span><span class="s2">, 0, cl</span><span class="se">}}</span><span class="s2">;</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-224" name="__codelineno-0-224"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Point(4) = </span><span class="se">{{</span><span class="si">{</span><span class="n">ext_x_lo</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">ext_y_hi</span><span class="si">}</span><span class="s2">, 0, cl</span><span class="se">}}</span><span class="s2">;</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-225" name="__codelineno-0-225"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"Line(1) = {1, 2};</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-226" name="__codelineno-0-226"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"Line(2) = {2, 3};</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-227" name="__codelineno-0-227"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"Line(3) = {3, 4};</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-228" name="__codelineno-0-228"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"Line(4) = {4, 1};</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-229" name="__codelineno-0-229"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"Line Loop(1) = {1, 2, 3, 4};</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-230" name="__codelineno-0-230"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"Plane Surface(1) = </span><span class="si">{1}</span><span class="s2">;</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-231" name="__codelineno-0-231"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"geo"</span><span class="p">:</span> <span class="n">geo_path</span><span class="p">}</span>
+<a id="__codelineno-0-211" name="__codelineno-0-211"></a>    <span class="c1"># Lazy, optional import: pyramids-mesh owns the Gmsh `.geo` writer and is the `mesh` extra,</span>
+<a id="__codelineno-0-212" name="__codelineno-0-212"></a>    <span class="c1"># not a base dependency (#113), so importing this module and using the other writers never</span>
+<a id="__codelineno-0-213" name="__codelineno-0-213"></a>    <span class="c1"># requires it — only calling write_gmsh does.</span>
+<a id="__codelineno-0-214" name="__codelineno-0-214"></a>    <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-0-215" name="__codelineno-0-215"></a>        <span class="kn">from</span><span class="w"> </span><span class="nn">pyramids_mesh.generator</span><span class="w"> </span><span class="kn">import</span> <span class="n">GeometryDomain</span>
+<a id="__codelineno-0-216" name="__codelineno-0-216"></a>    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+<a id="__codelineno-0-217" name="__codelineno-0-217"></a>        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+<a id="__codelineno-0-218" name="__codelineno-0-218"></a>            <span class="s2">"write_gmsh needs pyramids-mesh for the Gmsh `.geo` writer. Install the optional "</span>
+<a id="__codelineno-0-219" name="__codelineno-0-219"></a>            <span class="s2">"extra: pip install 'digital-rivers[mesh]'."</span>
+<a id="__codelineno-0-220" name="__codelineno-0-220"></a>        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+<a id="__codelineno-0-221" name="__codelineno-0-221"></a>
+<a id="__codelineno-0-222" name="__codelineno-0-222"></a>    <span class="n">geo_path</span> <span class="o">=</span> <span class="n">_suffixed</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">".geo"</span><span class="p">)</span>
+<a id="__codelineno-0-223" name="__codelineno-0-223"></a>    <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">shape</span>
+<a id="__codelineno-0-224" name="__codelineno-0-224"></a>    <span class="n">x0</span><span class="p">,</span> <span class="n">dx</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">dy</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">geotransform</span>
+<a id="__codelineno-0-225" name="__codelineno-0-225"></a>    <span class="n">ext_x_lo</span> <span class="o">=</span> <span class="n">x0</span>
+<a id="__codelineno-0-226" name="__codelineno-0-226"></a>    <span class="n">ext_x_hi</span> <span class="o">=</span> <span class="n">x0</span> <span class="o">+</span> <span class="n">cols</span> <span class="o">*</span> <span class="n">dx</span>
+<a id="__codelineno-0-227" name="__codelineno-0-227"></a>    <span class="n">ext_y_hi</span> <span class="o">=</span> <span class="n">y0</span>
+<a id="__codelineno-0-228" name="__codelineno-0-228"></a>    <span class="n">ext_y_lo</span> <span class="o">=</span> <span class="n">y0</span> <span class="o">+</span> <span class="n">rows</span> <span class="o">*</span> <span class="n">dy</span>
+<a id="__codelineno-0-229" name="__codelineno-0-229"></a>    <span class="n">cl</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">cell_size</span>
+<a id="__codelineno-0-230" name="__codelineno-0-230"></a>    <span class="c1"># The DEM footprint as a counter-clockwise rectangle ring, in the corner order the previous</span>
+<a id="__codelineno-0-231" name="__codelineno-0-231"></a>    <span class="c1"># hand-written writer used (lower-left, lower-right, upper-right, upper-left), so the emitted</span>
+<a id="__codelineno-0-232" name="__codelineno-0-232"></a>    <span class="c1"># `Point` order is unchanged. pyramids-mesh renders the `.geo` (domain + characteristic length</span>
+<a id="__codelineno-0-233" name="__codelineno-0-233"></a>    <span class="c1"># -&gt; geometry script); digital-rivers supplies only the DEM-derived domain and `cl`.</span>
+<a id="__codelineno-0-234" name="__codelineno-0-234"></a>    <span class="n">boundary</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-0-235" name="__codelineno-0-235"></a>        <span class="p">(</span><span class="n">ext_x_lo</span><span class="p">,</span> <span class="n">ext_y_lo</span><span class="p">),</span>
+<a id="__codelineno-0-236" name="__codelineno-0-236"></a>        <span class="p">(</span><span class="n">ext_x_hi</span><span class="p">,</span> <span class="n">ext_y_lo</span><span class="p">),</span>
+<a id="__codelineno-0-237" name="__codelineno-0-237"></a>        <span class="p">(</span><span class="n">ext_x_hi</span><span class="p">,</span> <span class="n">ext_y_hi</span><span class="p">),</span>
+<a id="__codelineno-0-238" name="__codelineno-0-238"></a>        <span class="p">(</span><span class="n">ext_x_lo</span><span class="p">,</span> <span class="n">ext_y_hi</span><span class="p">),</span>
+<a id="__codelineno-0-239" name="__codelineno-0-239"></a>    <span class="p">]</span>
+<a id="__codelineno-0-240" name="__codelineno-0-240"></a>    <span class="n">GeometryDomain</span><span class="p">(</span><span class="n">boundary</span><span class="o">=</span><span class="n">boundary</span><span class="p">,</span> <span class="n">characteristic_length</span><span class="o">=</span><span class="n">cl</span><span class="p">)</span><span class="o">.</span><span class="n">write_geo</span><span class="p">(</span><span class="n">geo_path</span><span class="p">)</span>
+<a id="__codelineno-0-241" name="__codelineno-0-241"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"geo"</span><span class="p">:</span> <span class="n">geo_path</span><span class="p">}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3311,17 +3301,7 @@ the grid as an uppercase-header ASCII file the pre-processor can import and refi
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/digitalrivers/interop/export.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-234">234</a></span>
-<span class="normal"><a href="#__codelineno-0-235">235</a></span>
-<span class="normal"><a href="#__codelineno-0-236">236</a></span>
-<span class="normal"><a href="#__codelineno-0-237">237</a></span>
-<span class="normal"><a href="#__codelineno-0-238">238</a></span>
-<span class="normal"><a href="#__codelineno-0-239">239</a></span>
-<span class="normal"><a href="#__codelineno-0-240">240</a></span>
-<span class="normal"><a href="#__codelineno-0-241">241</a></span>
-<span class="normal"><a href="#__codelineno-0-242">242</a></span>
-<span class="normal"><a href="#__codelineno-0-243">243</a></span>
-<span class="normal"><a href="#__codelineno-0-244">244</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-244">244</a></span>
 <span class="normal"><a href="#__codelineno-0-245">245</a></span>
 <span class="normal"><a href="#__codelineno-0-246">246</a></span>
 <span class="normal"><a href="#__codelineno-0-247">247</a></span>
@@ -3333,29 +3313,39 @@ the grid as an uppercase-header ASCII file the pre-processor can import and refi
 <span class="normal"><a href="#__codelineno-0-253">253</a></span>
 <span class="normal"><a href="#__codelineno-0-254">254</a></span>
 <span class="normal"><a href="#__codelineno-0-255">255</a></span>
-<span class="normal"><a href="#__codelineno-0-256">256</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-234" name="__codelineno-0-234"></a><span class="k">def</span><span class="w"> </span><span class="nf">write_iber</span><span class="p">(</span><span class="n">grid</span><span class="p">:</span> <span class="n">ExportGrid</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<a id="__codelineno-0-235" name="__codelineno-0-235"></a><span class="w">    </span><span class="sd">"""Write an ASCII boundary file for Iber's pre-processor.</span>
-<a id="__codelineno-0-236" name="__codelineno-0-236"></a>
-<a id="__codelineno-0-237" name="__codelineno-0-237"></a><span class="sd">    Iber ultimately wants a `.dat` mesh. Until mesh generation lands (P33) this writes</span>
-<a id="__codelineno-0-238" name="__codelineno-0-238"></a><span class="sd">    the grid as an uppercase-header ASCII file the pre-processor can import and refine.</span>
-<a id="__codelineno-0-239" name="__codelineno-0-239"></a>
-<a id="__codelineno-0-240" name="__codelineno-0-240"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-241" name="__codelineno-0-241"></a><span class="sd">        grid: The surface to write.</span>
-<a id="__codelineno-0-242" name="__codelineno-0-242"></a><span class="sd">        path: Output path; `.dat` is appended when missing.</span>
-<a id="__codelineno-0-243" name="__codelineno-0-243"></a><span class="sd">        **kwargs: Ignored; accepted so every writer shares one signature.</span>
-<a id="__codelineno-0-244" name="__codelineno-0-244"></a>
-<a id="__codelineno-0-245" name="__codelineno-0-245"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-246" name="__codelineno-0-246"></a><span class="sd">        `{"dem_dat": ...}`.</span>
-<a id="__codelineno-0-247" name="__codelineno-0-247"></a><span class="sd">    """</span>
-<a id="__codelineno-0-248" name="__codelineno-0-248"></a>    <span class="n">dat_path</span> <span class="o">=</span> <span class="n">_suffixed</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">".dat"</span><span class="p">)</span>
-<a id="__codelineno-0-249" name="__codelineno-0-249"></a>    <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">shape</span>
-<a id="__codelineno-0-250" name="__codelineno-0-250"></a>    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">dat_path</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>
-<a id="__codelineno-0-251" name="__codelineno-0-251"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"# Iber mesh boundary (auto-generated)</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-252" name="__codelineno-0-252"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"NCOLS </span><span class="si">{</span><span class="n">cols</span><span class="si">}</span><span class="se">\n</span><span class="s2">NROWS </span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-253" name="__codelineno-0-253"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"XLLCORNER </span><span class="si">{</span><span class="n">grid</span><span class="o">.</span><span class="n">xllcorner</span><span class="si">}</span><span class="se">\n</span><span class="s2">YLLCORNER </span><span class="si">{</span><span class="n">grid</span><span class="o">.</span><span class="n">yllcorner</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-254" name="__codelineno-0-254"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"CELLSIZE </span><span class="si">{</span><span class="n">grid</span><span class="o">.</span><span class="n">cell_size</span><span class="si">}</span><span class="se">\n</span><span class="s2">NODATA </span><span class="si">{</span><span class="n">grid</span><span class="o">.</span><span class="n">no_data</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-255" name="__codelineno-0-255"></a>        <span class="n">_write_rows</span><span class="p">(</span><span class="n">fh</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
-<a id="__codelineno-0-256" name="__codelineno-0-256"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"dem_dat"</span><span class="p">:</span> <span class="n">dat_path</span><span class="p">}</span>
+<span class="normal"><a href="#__codelineno-0-256">256</a></span>
+<span class="normal"><a href="#__codelineno-0-257">257</a></span>
+<span class="normal"><a href="#__codelineno-0-258">258</a></span>
+<span class="normal"><a href="#__codelineno-0-259">259</a></span>
+<span class="normal"><a href="#__codelineno-0-260">260</a></span>
+<span class="normal"><a href="#__codelineno-0-261">261</a></span>
+<span class="normal"><a href="#__codelineno-0-262">262</a></span>
+<span class="normal"><a href="#__codelineno-0-263">263</a></span>
+<span class="normal"><a href="#__codelineno-0-264">264</a></span>
+<span class="normal"><a href="#__codelineno-0-265">265</a></span>
+<span class="normal"><a href="#__codelineno-0-266">266</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-244" name="__codelineno-0-244"></a><span class="k">def</span><span class="w"> </span><span class="nf">write_iber</span><span class="p">(</span><span class="n">grid</span><span class="p">:</span> <span class="n">ExportGrid</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<a id="__codelineno-0-245" name="__codelineno-0-245"></a><span class="w">    </span><span class="sd">"""Write an ASCII boundary file for Iber's pre-processor.</span>
+<a id="__codelineno-0-246" name="__codelineno-0-246"></a>
+<a id="__codelineno-0-247" name="__codelineno-0-247"></a><span class="sd">    Iber ultimately wants a `.dat` mesh. Until mesh generation lands (P33) this writes</span>
+<a id="__codelineno-0-248" name="__codelineno-0-248"></a><span class="sd">    the grid as an uppercase-header ASCII file the pre-processor can import and refine.</span>
+<a id="__codelineno-0-249" name="__codelineno-0-249"></a>
+<a id="__codelineno-0-250" name="__codelineno-0-250"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-251" name="__codelineno-0-251"></a><span class="sd">        grid: The surface to write.</span>
+<a id="__codelineno-0-252" name="__codelineno-0-252"></a><span class="sd">        path: Output path; `.dat` is appended when missing.</span>
+<a id="__codelineno-0-253" name="__codelineno-0-253"></a><span class="sd">        **kwargs: Ignored; accepted so every writer shares one signature.</span>
+<a id="__codelineno-0-254" name="__codelineno-0-254"></a>
+<a id="__codelineno-0-255" name="__codelineno-0-255"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-256" name="__codelineno-0-256"></a><span class="sd">        `{"dem_dat": ...}`.</span>
+<a id="__codelineno-0-257" name="__codelineno-0-257"></a><span class="sd">    """</span>
+<a id="__codelineno-0-258" name="__codelineno-0-258"></a>    <span class="n">dat_path</span> <span class="o">=</span> <span class="n">_suffixed</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">".dat"</span><span class="p">)</span>
+<a id="__codelineno-0-259" name="__codelineno-0-259"></a>    <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">shape</span>
+<a id="__codelineno-0-260" name="__codelineno-0-260"></a>    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">dat_path</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>
+<a id="__codelineno-0-261" name="__codelineno-0-261"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"# Iber mesh boundary (auto-generated)</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-0-262" name="__codelineno-0-262"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"NCOLS </span><span class="si">{</span><span class="n">cols</span><span class="si">}</span><span class="se">\n</span><span class="s2">NROWS </span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-0-263" name="__codelineno-0-263"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"XLLCORNER </span><span class="si">{</span><span class="n">grid</span><span class="o">.</span><span class="n">xllcorner</span><span class="si">}</span><span class="se">\n</span><span class="s2">YLLCORNER </span><span class="si">{</span><span class="n">grid</span><span class="o">.</span><span class="n">yllcorner</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-0-264" name="__codelineno-0-264"></a>        <span class="n">fh</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"CELLSIZE </span><span class="si">{</span><span class="n">grid</span><span class="o">.</span><span class="n">cell_size</span><span class="si">}</span><span class="se">\n</span><span class="s2">NODATA </span><span class="si">{</span><span class="n">grid</span><span class="o">.</span><span class="n">no_data</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-0-265" name="__codelineno-0-265"></a>        <span class="n">_write_rows</span><span class="p">(</span><span class="n">fh</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+<a id="__codelineno-0-266" name="__codelineno-0-266"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"dem_dat"</span><span class="p">:</span> <span class="n">dat_path</span><span class="p">}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

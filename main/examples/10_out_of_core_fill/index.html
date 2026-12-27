@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -1166,8 +1166,6 @@
       
         
       
-        
-      
     
     
     
@@ -1370,34 +1368,6 @@
     
   
     Terrain
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/mesh/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Mesh
   
 
     
@@ -2872,16 +2842,16 @@ print(f"DEM: {dem.rows} x {dem.columns} cells, elevation {crop.min():.0f}-{crop.
 <span class="n">tiled</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">fill_depressions</span><span class="p">(</span>
     <span class="n">engine</span><span class="o">=</span><span class="s2">"tiled"</span><span class="p">,</span> <span class="n">out_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">WORK</span> <span class="o">/</span> <span class="s2">"filled_tiled.tif"</span><span class="p">),</span> <span class="n">tile_size</span><span class="o">=</span><span class="mi">128</span>
 <span class="p">)</span>
-<span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">in_mem</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
-<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">tiled</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">in_mem</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">tiled</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"tiled fill == in-memory fill (bit-for-bit):"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-3">in_mem = dem.fill_depressions(engine="in_memory")
 tiled = dem.fill_depressions(
     engine="tiled", out_path=str(WORK / "filled_tiled.tif"), tile_size=128
 )
-a = np.asarray(in_mem.read_array())
-b = np.asarray(tiled.read_array())
+a = np.asarray(in_mem.io.read_array())
+b = np.asarray(tiled.io.read_array())
 print("tiled fill == in-memory fill (bit-for-bit):", np.array_equal(a, b))</div>
 </div>
 </div>
@@ -2925,7 +2895,7 @@ print("tiled fill == in-memory fill (bit-for-bit):", np.array_equal(a, b))</div>
 <span class="n">g1</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([])</span>
 <span class="n">g1</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([])</span>
 
-<span class="n">fill_depth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">in_mem</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dem</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>  <span class="c1"># how much each cell was raised</span>
+<span class="n">fill_depth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">in_mem</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dem</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>  <span class="c1"># how much each cell was raised</span>
 <span class="n">g2</span> <span class="o">=</span> <span class="n">Dataset</span><span class="o">.</span><span class="n">dataset_like</span><span class="p">(</span><span class="n">dem</span><span class="p">,</span> <span class="n">fill_depth</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
     <span class="n">band</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"fill depth (m)"</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"Blues"</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
 <span class="p">)</span>
@@ -2937,7 +2907,7 @@ g1 = dem.plot(band=0, title="DEM (m)", cmap="terrain", figsize=(5, 4))
 g1.ax.set_xticks([])
 g1.ax.set_yticks([])
 
-fill_depth = np.asarray(in_mem.read_array()) - np.asarray(dem.read_array())  # how much each cell was raised
+fill_depth = np.asarray(in_mem.io.read_array()) - np.asarray(dem.io.read_array())  # how much each cell was raised
 g2 = Dataset.dataset_like(dem, fill_depth.astype(np.float32)).plot(
     band=0, title="fill depth (m)", cmap="Blues", figsize=(5, 4)
 )
@@ -3066,12 +3036,12 @@ the <strong>Epsilon-fill modes</strong> example for the full comparison.</p>
     <span class="n">engine</span><span class="o">=</span><span class="s2">"tiled"</span><span class="p">,</span> <span class="n">out_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">WORK</span> <span class="o">/</span> <span class="s2">"filled_eps.tif"</span><span class="p">),</span> <span class="n">tile_size</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="mf">1e-3</span>
 <span class="p">)</span>
 <span class="n">in_mem_eps</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">fill_depressions</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="s2">"in_memory"</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
-<span class="n">surf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ramp</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
+<span class="n">surf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ramp</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
 
 <span class="c1"># eps_fill="exact" (default): the tiled epsilon ramp is byte-for-byte identical to the in-memory fill.</span>
 <span class="nb">print</span><span class="p">(</span>
     <span class="s2">"tiled epsilon fill == in-memory (bit-for-bit):"</span><span class="p">,</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">surf</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">in_mem_eps</span><span class="o">.</span><span class="n">read_array</span><span class="p">())),</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">surf</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">in_mem_eps</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())),</span>
 <span class="p">)</span>
 
 
@@ -3091,12 +3061,12 @@ the <strong>Epsilon-fill modes</strong> example for the full comparison.</p>
     engine="tiled", out_path=str(WORK / "filled_eps.tif"), tile_size=128, epsilon=1e-3
 )
 in_mem_eps = dem.fill_depressions(engine="in_memory", epsilon=1e-3)
-surf = np.asarray(ramp.read_array())
+surf = np.asarray(ramp.io.read_array())
 
 # eps_fill="exact" (default): the tiled epsilon ramp is byte-for-byte identical to the in-memory fill.
 print(
     "tiled epsilon fill == in-memory (bit-for-bit):",
-    np.array_equal(surf, np.asarray(in_mem_eps.read_array())),
+    np.array_equal(surf, np.asarray(in_mem_eps.io.read_array())),
 )
 
 

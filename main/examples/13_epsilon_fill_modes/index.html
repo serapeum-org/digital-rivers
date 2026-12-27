@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -1177,8 +1177,6 @@
       
         
       
-        
-      
     
     
     
@@ -1381,34 +1379,6 @@
     
   
     Terrain
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/mesh/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Mesh
   
 
     
@@ -2808,7 +2778,7 @@ the whole-array in-memory fill. The ramp is reconstructed exactly across seams, 
 </clipboard-copy>
 </div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="n">in_mem</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">fill_depressions</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"priority_flood"</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s2">"in_memory"</span><span class="p">)</span>
-<span class="n">ref</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">in_mem</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
+<span class="n">ref</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">in_mem</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
 
 <span class="n">ok</span> <span class="o">=</span> <span class="kc">True</span>
 <span class="k">for</span> <span class="n">ts</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">12</span><span class="p">)):</span>
@@ -2816,13 +2786,13 @@ the whole-array in-memory fill. The ramp is reconstructed exactly across seams, 
         <span class="n">method</span><span class="o">=</span><span class="s2">"priority_flood"</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s2">"tiled"</span><span class="p">,</span>
         <span class="n">out_path</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">WORK</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"t_</span><span class="si">{</span><span class="n">ts</span><span class="si">}</span><span class="s2">.tif"</span><span class="p">),</span> <span class="n">tile_size</span><span class="o">=</span><span class="n">ts</span><span class="p">,</span> <span class="n">eps_fill</span><span class="o">=</span><span class="s2">"exact"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">ok</span> <span class="o">&amp;=</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">read_array</span><span class="p">()),</span> <span class="n">ref</span><span class="p">)</span>
+    <span class="n">ok</span> <span class="o">&amp;=</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()),</span> <span class="n">ref</span><span class="p">)</span>
     <span class="n">t</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"eps_fill='exact': tiled == in_memory (bit-for-bit, all tile sizes):"</span><span class="p">,</span> <span class="n">ok</span><span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-2">in_mem = dem.fill_depressions(method="priority_flood", epsilon=1e-3, engine="in_memory")
-ref = np.asarray(in_mem.read_array())
+ref = np.asarray(in_mem.io.read_array())
 
 ok = True
 for ts in (8, 16, (10, 12)):
@@ -2830,7 +2800,7 @@ for ts in (8, 16, (10, 12)):
         method="priority_flood", epsilon=1e-3, engine="tiled",
         out_path=os.path.join(WORK, f"t_{ts}.tif"), tile_size=ts, eps_fill="exact",
     )
-    ok &amp;= np.array_equal(np.asarray(t.read_array()), ref)
+    ok &amp;= np.array_equal(np.asarray(t.io.read_array()), ref)
     t.close()
 
 print("eps_fill='exact': tiled == in_memory (bit-for-bit, all tile sizes):", ok)</div>
@@ -2893,7 +2863,7 @@ exits, giving every flat cell a downhill path.</p>
 <span class="n">g1</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">([])</span>
 
 <span class="n">f0</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">fill_depressions</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"priority_flood"</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s2">"in_memory"</span><span class="p">)</span>
-<span class="n">ramp</span> <span class="o">=</span> <span class="n">ref</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">f0</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
+<span class="n">ramp</span> <span class="o">=</span> <span class="n">ref</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">f0</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
 
 <span class="c1"># Wrap the derived ramp array in a Dataset so it plots through the same pyramids machinery.</span>
 <span class="n">g2</span> <span class="o">=</span> <span class="n">Dataset</span><span class="o">.</span><span class="n">dataset_like</span><span class="p">(</span><span class="n">dem</span><span class="p">,</span> <span class="n">ramp</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
@@ -2913,7 +2883,7 @@ g1.ax.set_xticks([])
 g1.ax.set_yticks([])
 
 f0 = dem.fill_depressions(method="priority_flood", epsilon=0.0, engine="in_memory")
-ramp = ref - np.asarray(f0.read_array())
+ramp = ref - np.asarray(f0.io.read_array())
 
 # Wrap the derived ramp array in a Dataset so it plots through the same pyramids machinery.
 g2 = Dataset.dataset_like(dem, ramp.astype(np.float32)).plot(
@@ -2990,9 +2960,9 @@ is not tileable — <code>engine="tiled"</code> rejects it.</p>
 <span class="n">barnes_big</span> <span class="o">=</span> <span class="n">dem</span><span class="o">.</span><span class="n">fill_depressions</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"priority_flood"</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="n">big</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s2">"in_memory"</span><span class="p">,</span> <span class="n">eps_fill</span><span class="o">=</span><span class="s2">"barnes"</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"barnes differs from exact:"</span><span class="p">,</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">exact_big</span><span class="o">.</span><span class="n">read_array</span><span class="p">()),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">barnes_big</span><span class="o">.</span><span class="n">read_array</span><span class="p">())))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"interior flats @ eps=0.1, exact :"</span><span class="p">,</span> <span class="n">interior_flats</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">exact_big</span><span class="o">.</span><span class="n">read_array</span><span class="p">())))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"interior flats @ eps=0.1, barnes:"</span><span class="p">,</span> <span class="n">interior_flats</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">barnes_big</span><span class="o">.</span><span class="n">read_array</span><span class="p">())))</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">exact_big</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">barnes_big</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"interior flats @ eps=0.1, exact :"</span><span class="p">,</span> <span class="n">interior_flats</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">exact_big</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"interior flats @ eps=0.1, barnes:"</span><span class="p">,</span> <span class="n">interior_flats</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">barnes_big</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())))</span>
 <span class="n">exact_big</span><span class="o">.</span><span class="n">close</span><span class="p">();</span> <span class="n">barnes_big</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-4">def interior_flats(s):
@@ -3008,9 +2978,9 @@ exact_big = dem.fill_depressions(method="priority_flood", epsilon=big, engine="i
 barnes_big = dem.fill_depressions(method="priority_flood", epsilon=big, engine="in_memory", eps_fill="barnes")
 
 print("barnes differs from exact:", not np.array_equal(
-    np.asarray(exact_big.read_array()), np.asarray(barnes_big.read_array())))
-print("interior flats @ eps=0.1, exact :", interior_flats(np.asarray(exact_big.read_array())))
-print("interior flats @ eps=0.1, barnes:", interior_flats(np.asarray(barnes_big.read_array())))
+    np.asarray(exact_big.io.read_array()), np.asarray(barnes_big.io.read_array())))
+print("interior flats @ eps=0.1, exact :", interior_flats(np.asarray(exact_big.io.read_array())))
+print("interior flats @ eps=0.1, barnes:", interior_flats(np.asarray(barnes_big.io.read_array())))
 exact_big.close(); barnes_big.close()</div>
 </div>
 </div>
@@ -3137,7 +3107,7 @@ gradient would truncate away). Both engines do this identically, so they stay by
     <span class="n">method</span><span class="o">=</span><span class="s2">"priority_flood"</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s2">"tiled"</span><span class="p">,</span>
     <span class="n">out_path</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">WORK</span><span class="p">,</span> <span class="s2">"int_t.tif"</span><span class="p">),</span> <span class="n">tile_size</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">eps_fill</span><span class="o">=</span><span class="s2">"exact"</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">ia</span><span class="p">,</span> <span class="n">ib</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ii</span><span class="o">.</span><span class="n">read_array</span><span class="p">()),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">it</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
+<span class="n">ia</span><span class="p">,</span> <span class="n">ib</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ii</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">()),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">it</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_array</span><span class="p">())</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"int16 source -&gt; filled dtype:"</span><span class="p">,</span> <span class="n">ia</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="s2">"(promoted; ramp preserved)"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"distinct values in the filled pit:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">ia</span><span class="p">[</span><span class="mi">8</span><span class="p">:</span><span class="mi">22</span><span class="p">,</span> <span class="mi">8</span><span class="p">:</span><span class="mi">22</span><span class="p">])</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="s2">"(&gt;1 = real gradient)"</span><span class="p">)</span>
@@ -3161,7 +3131,7 @@ it = idem.fill_depressions(
     method="priority_flood", epsilon=1e-3, engine="tiled",
     out_path=os.path.join(WORK, "int_t.tif"), tile_size=8, eps_fill="exact",
 )
-ia, ib = np.asarray(ii.read_array()), np.asarray(it.read_array())
+ia, ib = np.asarray(ii.io.read_array()), np.asarray(it.io.read_array())
 
 print("int16 source -&gt; filled dtype:", ia.dtype, "(promoted; ramp preserved)")
 print("distinct values in the filled pit:", np.unique(ia[8:22, 8:22]).size, "(&gt;1 = real gradient)")
