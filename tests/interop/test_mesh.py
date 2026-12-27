@@ -243,12 +243,12 @@ def test_smooth_with_isolated_interior_vertex_short_circuits():
 
 def test_construction_warns_deprecated():
     """Constructing a Mesh warns it is deprecated, naming the pyramids-core replacement
-    (`Mesh2d`) and the removal version (0.7.0) — #112."""
+    (`Mesh2d`) and the removal version (0.8.0) — #112."""
     verts = np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]], dtype=np.float64)
     tris = np.array([[0, 1, 2]], dtype=np.int64)
     with pytest.warns(DeprecationWarning, match="Mesh2d"):
         Mesh(verts, tris)
-    with pytest.warns(DeprecationWarning, match=r"0\.7\.0"):
+    with pytest.warns(DeprecationWarning, match=r"0\.8\.0"):
         Mesh(verts, tris)
 
 

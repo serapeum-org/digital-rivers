@@ -18,7 +18,7 @@ on the mesh upstream instead:
     [0.0, 2.0, 2.0, 0.0, 1.0]
 
 `Mesh` is kept for one release as a thin adapter that delegates every operation to `Mesh2d` and
-emits a `DeprecationWarning` on construction. It will be removed in digital-rivers 0.7.0.
+emits a `DeprecationWarning` on construction. It will be removed in digital-rivers 0.8.0.
 
 Note on Z. `Mesh2d` is a 2-D (x/y) topology; a node's elevation is a data value, not a smoothed
 coordinate. The old `Mesh` moved a 3-D vertex array's Z column through `laplacian_smooth`,
@@ -32,7 +32,7 @@ import warnings
 
 import numpy as np
 
-_REMOVAL_VERSION = "0.7.0"
+_REMOVAL_VERSION = "0.8.0"
 _REPLACEMENT = (
     "pyramids.netcdf.ugrid.Mesh2d (build one with "
     "MeshDataset.from_arrays(node_x, node_y, face_node_connectivity).mesh); it provides "
@@ -45,7 +45,7 @@ class Mesh:
 
     Retained for one release so existing callers keep working; every operation delegates to the
     upstream `Mesh2d`, and constructing a `Mesh` emits a `DeprecationWarning`. Removal is slated
-    for digital-rivers 0.7.0 (serapeum-org/digital-rivers#112). Prefer
+    for digital-rivers 0.8.0 (serapeum-org/digital-rivers#112). Prefer
     `pyramids.netcdf.ugrid.Mesh2d` (via `MeshDataset.from_arrays`) directly.
 
     Args:
