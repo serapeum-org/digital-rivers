@@ -215,7 +215,7 @@ def write_gmsh(grid: ExportGrid, path: str, **kwargs) -> dict:
         from pyramids_mesh.generator import GeometryDomain
     except (
         ImportError
-    ) as exc:  # pragma: no cover - exercised via the `mesh` extra in CI
+    ) as exc:  # pragma: no cover - only hit on a bare install lacking the mesh extra
         raise ImportError(
             "write_gmsh needs pyramids-mesh for the Gmsh `.geo` writer. Install the optional "
             "extra: pip install 'digital-rivers[mesh]'."
