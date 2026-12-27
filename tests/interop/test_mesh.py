@@ -292,7 +292,9 @@ def test_laplacian_smooth_carries_z_unchanged():
         dtype=np.float64,
     )
     triangles = np.array([[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], dtype=np.int64)
-    smoothed = Mesh(vertices, triangles).laplacian_smooth(n_iterations=20, relaxation=1.0)
+    smoothed = Mesh(vertices, triangles).laplacian_smooth(
+        n_iterations=20, relaxation=1.0
+    )
     # x/y of the interior vertex converge to the centroid of its neighbours (1.0, 1.0).
     np.testing.assert_allclose(smoothed.vertices[4, :2], [1.0, 1.0], atol=1e-6)
     # Z is untouched on every node — not flattened toward the neighbourhood mean.

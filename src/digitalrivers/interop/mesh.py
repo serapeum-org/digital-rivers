@@ -90,7 +90,9 @@ class Mesh:
         pyramids.netcdf.ugrid.Mesh2d: the upstream mesh model and operations this delegates to.
     """
 
-    def __init__(self, vertices: np.ndarray, triangles: np.ndarray, *, _warn: bool = True):
+    def __init__(
+        self, vertices: np.ndarray, triangles: np.ndarray, *, _warn: bool = True
+    ):
         """Build a mesh from vertex coordinates and triangle indices.
 
         Vertices become `float64` and triangles `int64`. The shape rules are unchanged from the
@@ -137,7 +139,9 @@ class Mesh:
             raise ValueError(f"triangles must be (M, 3); got {self.triangles.shape}")
         self.n_vertices = int(self.vertices.shape[0])
         self.n_triangles = int(self.triangles.shape[0])
-        self._mesh2d = None  # the backing pyramids-core Mesh2d, built lazily on first operation
+        self._mesh2d = (
+            None  # the backing pyramids-core Mesh2d, built lazily on first operation
+        )
 
     def _as_mesh2d(self):
         """Build (once) and return the backing pyramids-core `Mesh2d`.
@@ -269,7 +273,10 @@ class Mesh:
             hold_boundary=hold_boundary,
         )
         xy = np.column_stack(
-            [np.asarray(smoothed.node_x, dtype=np.float64), np.asarray(smoothed.node_y, dtype=np.float64)]
+            [
+                np.asarray(smoothed.node_x, dtype=np.float64),
+                np.asarray(smoothed.node_y, dtype=np.float64),
+            ]
         )
         if self.vertices.shape[1] == 3:
             # Z is a per-node data value, not a smoothed coordinate: carry it through unchanged.
