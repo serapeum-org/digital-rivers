@@ -239,3 +239,36 @@ def test_smooth_with_isolated_interior_vertex_short_circuits():
         hold_boundary=False,
     )
     np.testing.assert_array_equal(smoothed.vertices[3], verts[3])
+
+
+def test_construction_warns_deprecated():
+    """Constructing a Mesh warns it is deprecated, naming the pyramids-core replacement
+    (`Mesh2d`) and the removal version (0.7.0) — #112."""
+    verts = np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]], dtype=np.float64)
+    tris = np.array([[0, 1, 2]], dtype=np.int64)
+    with pytest.warns(DeprecationWarning, match="Mesh2d"):
+        Mesh(verts, tris)
+    with pytest.warns(DeprecationWarning, match=r"0\.7\.0"):
+        Mesh(verts, tris)
+
+
+def test_smoothing_result_does_not_rewarn():
+    """A single `laplacian_smooth` call emits exactly one Mesh deprecation warning — the input's.
+
+    The result mesh is built internally with the warning suppressed, so the user is not warned a
+    second time for a mesh they did not construct.
+    """
+    verts = np.array(
+        [[0.0, 0.0], [2.0, 0.0], [2.0, 2.0], [0.0, 2.0], [1.5, 1.5]], dtype=np.float64
+    )
+    tris = np.array([[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], dtype=np.int64)
+    with pytest.warns(DeprecationWarning) as record:
+        mesh = Mesh(verts, tris)
+        mesh.laplacian_smooth(n_iterations=3)
+    mine = [
+        w
+        for w in record
+        if issubclass(w.category, DeprecationWarning)
+        and "digitalrivers.interop.Mesh is deprecated" in str(w.message)
+    ]
+    assert len(mine) == 1, [str(w.message) for w in mine]
