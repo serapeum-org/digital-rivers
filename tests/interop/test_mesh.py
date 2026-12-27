@@ -272,3 +272,29 @@ def test_smoothing_result_does_not_rewarn():
         and "digitalrivers.interop.Mesh is deprecated" in str(w.message)
     ]
     assert len(mine) == 1, [str(w.message) for w in mine]
+
+
+def test_laplacian_smooth_carries_z_unchanged():
+    """3-D smoothing moves only x/y; the Z column is carried through unchanged (#112).
+
+    The retired local kernel flattened Z toward the neighbourhood mean. `Mesh2d` is a 2-D
+    topology, so Z is a per-node data value smoothing must not touch — the adapter carries it
+    through verbatim.
+    """
+    vertices = np.array(
+        [
+            [0.0, 0.0, 10.0],
+            [2.0, 0.0, 20.0],
+            [2.0, 2.0, 30.0],
+            [0.0, 2.0, 40.0],
+            [1.5, 1.5, 999.0],  # interior, off-centre, with a wildly different Z
+        ],
+        dtype=np.float64,
+    )
+    triangles = np.array([[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], dtype=np.int64)
+    smoothed = Mesh(vertices, triangles).laplacian_smooth(n_iterations=20, relaxation=1.0)
+    # x/y of the interior vertex converge to the centroid of its neighbours (1.0, 1.0).
+    np.testing.assert_allclose(smoothed.vertices[4, :2], [1.0, 1.0], atol=1e-6)
+    # Z is untouched on every node — not flattened toward the neighbourhood mean.
+    np.testing.assert_array_equal(smoothed.vertices[:, 2], vertices[:, 2])
+    assert smoothed.vertices.shape == (5, 3)
