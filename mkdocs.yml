@@ -139,7 +139,6 @@ nav:
     - StreamRaster: reference/stream_raster.md
     - WatershedRaster: reference/watershed_raster.md
     - Terrain: reference/terrain.md
-    - Mesh: reference/mesh.md
     - Cloud I/O: reference/cloud_io.md
     - Topobathy fusion: reference/fusion.md
     - Interop (export, sub-grid, ANUDEM): reference/interop.md

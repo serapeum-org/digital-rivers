@@ -9,8 +9,6 @@ Public surface exposed at the package root:
 * `FlowDirection` / `Accumulation` / `StreamRaster` /
   `WatershedRaster` — typed result classes with routing-scheme
   provenance tagging.
-* `Mesh` — triangle-mesh container with Laplacian smoothing and
-  aspect-ratio quality metrics (Phase 4 P33).
 """
 
 # Import pyramids FIRST — before anything else. pyramids-gis >=0.20.0
@@ -43,7 +41,6 @@ except PackageNotFoundError:  # pragma: no cover
 
 from digitalrivers.dem import DEM
 from digitalrivers.flow import Accumulation, FlowDirection
-from digitalrivers.interop import Mesh
 from digitalrivers.streams import StreamRaster
 from digitalrivers.terrain import Terrain
 from digitalrivers.watershed import WatershedRaster
@@ -52,7 +49,6 @@ __all__ = [
     "Accumulation",
     "DEM",
     "FlowDirection",
-    "Mesh",
     "StreamRaster",
     "Terrain",
     "WatershedRaster",

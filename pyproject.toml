@@ -34,9 +34,9 @@ requires-python = ">= 3.11, <4"
 # uses landed earlier: `plot(color=ColorScaling...)` in 0.51.0, the x-first
 # `Window` and the grouped `to_cog(compression=...)` options before that.
 # The pin is >=0.91.0: the current PyPI release and the one this package is
-# verified against. 0.91.0 also carries the `Mesh2d` topology operations from
+# verified against. It also carries the `Mesh2d` topology operations from
 # serapeum-org/pyramids-core#1829 (laplacian_smooth / aspect_ratios /
-# boundary_vertex_mask / neighbour_lists) that `interop.Mesh` now delegates to.
+# boundary_vertex_mask / neighbour_lists) that replaced this package's own `Mesh`.
 # It stays above the two hard requirements above (>=0.59/0.60 for `from_array`,
 # >=0.29.0 for the bundled GDAL that exposes gdal.ViewshedGenerate + the GVM_*
 # viewshed enums used by Terrain.viewshed).

@@ -34,7 +34,6 @@ on GDAL and the [`pyramids`](https://github.com/serapeum-org/pyramids) raster wr
 - **`DEM.full_hydro_pipeline(...)`** — one-call fill → flow_direction → accumulate (+ optional
   streams).
 - **`topobathy_fusion`** — blend a topographic DEM with a bathymetric DEM (4 modes).
-- **`Mesh`** — triangle-mesh container with Laplacian smoothing and aspect-ratio QC.
 - **`cloud_io`** — `tile_windows` iterator and Cloud-Optimized GeoTIFF (COG) writer.
 
 Every typed class subclasses `pyramids.dataset.Dataset`, so all pyramids methods (`crop`, `to_crs`,
@@ -92,8 +91,8 @@ hill_shade = terrain.hill_shade()
 - [DEM](reference/dem.md), [FlowDirection](reference/flow_direction.md),
   [Accumulation](reference/accumulation.md), [StreamRaster](reference/stream_raster.md),
   [WatershedRaster](reference/watershed_raster.md).
-- [Terrain](reference/terrain.md), [Mesh](reference/mesh.md),
-  [Cloud I/O](reference/cloud_io.md), [Topobathy fusion](reference/fusion.md).
+- [Terrain](reference/terrain.md), [Cloud I/O](reference/cloud_io.md),
+  [Topobathy fusion](reference/fusion.md).
 
 **Other**:
 

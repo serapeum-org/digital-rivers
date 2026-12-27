@@ -172,24 +172,6 @@ def test_topobathy_fusion_min_blend_picks_lower():
     np.testing.assert_allclose(arr, expected, atol=1e-3)
 
 
-# --- Bonus: I5 Mesh re-export -----------------------------------------------
-
-
-def test_mesh_is_re_exported_at_package_root():
-    """`from digitalrivers import Mesh` works after the I5 fix."""
-    import digitalrivers
-
-    assert "Mesh" in digitalrivers.__all__
-    from digitalrivers import Mesh
-
-    # Smoke check: construct a minimal Mesh.
-    verts = np.array([[0, 0], [1, 0], [0, 1]], dtype=np.float64)
-    tris = np.array([[0, 1, 2]], dtype=np.int64)
-    mesh = Mesh(verts, tris)
-    assert mesh.n_vertices == 3
-    assert mesh.n_triangles == 1
-
-
 # --- (1) IHU metrics: outlets + swaps_per_iteration --------------------------
 
 
@@ -292,32 +274,20 @@ def test_topobathy_invalid_blend_now_mentions_min():
     assert "min" in str(exc_info.value)
 
 
-# --- (5) Mesh re-export ordering -------------------------------------------
+# --- (5) Package-root exports ----------------------------------------------
 
 
-def test_package_all_carries_mesh_in_sorted_order():
-    """`Mesh` is sorted alphabetically alongside the other exports."""
+def test_package_all_is_sorted_and_carries_no_mesh():
+    """The root exports are sorted, and `Mesh` is gone: pyramids-core's `Mesh2d` replaces it."""
     import digitalrivers
 
     expected = [
         "Accumulation",
         "DEM",
         "FlowDirection",
-        "Mesh",
         "StreamRaster",
         "Terrain",
         "WatershedRaster",
     ]
     assert digitalrivers.__all__ == expected
-
-
-def test_mesh_importable_from_package_root_without_submodule_path():
-    """The short import works (no `digitalrivers.interop.mesh` required)."""
-    import digitalrivers
-
-    assert hasattr(digitalrivers, "Mesh")
-    # Pre-Phase-4 backfill, this was only reachable via `digitalrivers.interop.mesh`.
-    from digitalrivers import Mesh as MeshA
-    from digitalrivers.interop.mesh import Mesh as MeshB
-
-    assert MeshA is MeshB
+    assert not hasattr(digitalrivers, "Mesh")
