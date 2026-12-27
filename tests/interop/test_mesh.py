@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pytest
 
@@ -253,25 +255,12 @@ def test_construction_warns_deprecated():
 
 
 def test_smoothing_result_does_not_rewarn():
-    """A single `laplacian_smooth` call emits exactly one Mesh deprecation warning — the input's.
-
-    The result mesh is built internally with the warning suppressed, so the user is not warned a
-    second time for a mesh they did not construct.
-    """
-    verts = np.array(
-        [[0.0, 0.0], [2.0, 0.0], [2.0, 2.0], [0.0, 2.0], [1.5, 1.5]], dtype=np.float64
-    )
-    tris = np.array([[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], dtype=np.int64)
-    with pytest.warns(DeprecationWarning) as record:
-        mesh = Mesh(verts, tris)
+    """The mesh `laplacian_smooth` returns is built without a second deprecation warning."""
+    with pytest.warns(DeprecationWarning, match="interop.Mesh is deprecated"):
+        mesh = _fan_mesh()
+    with warnings.catch_warnings():
+        warnings.filterwarnings("error", message=".*interop.Mesh is deprecated")
         mesh.laplacian_smooth(n_iterations=3)
-    mine = [
-        w
-        for w in record
-        if issubclass(w.category, DeprecationWarning)
-        and "digitalrivers.interop.Mesh is deprecated" in str(w.message)
-    ]
-    assert len(mine) == 1, [str(w.message) for w in mine]
 
 
 def test_laplacian_smooth_carries_z_unchanged():
