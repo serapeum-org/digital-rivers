@@ -358,7 +358,7 @@ class Terrain(Dataset):
                 ```
                 ![hill-shade](./../_images/dataset/hill-shade.png)
                 ```python
-                >>> hill_shade.stats() # doctest: +SKIP
+                >>> hill_shade.analysis.stats() # doctest: +SKIP
                         min    max       mean        std
                 Band_1  1.0  223.0  58.880951  71.079056
 

@@ -33,10 +33,13 @@ requires-python = ">= 3.11, <4"
 # every raster this package builds goes through that call. The other APIs it
 # uses landed earlier: `plot(color=ColorScaling...)` in 0.51.0, the x-first
 # `Window` and the grouped `to_cog(compression=...)` options before that.
-# The pin is >=0.88.0: the current PyPI release and the one this package is
-# verified against. It stays above the two hard requirements above (>=0.59/0.60
-# for `from_array`, >=0.29.0 for the bundled GDAL that exposes
-# gdal.ViewshedGenerate + the GVM_* viewshed enums used by Terrain.viewshed).
+# The pin is >=0.91.0: the current PyPI release and the one this package is
+# verified against. It also carries the `Mesh2d` topology operations from
+# serapeum-org/pyramids-core#1829 (laplacian_smooth / aspect_ratios /
+# boundary_vertex_mask / neighbour_lists) that replaced this package's own `Mesh`.
+# It stays above the two hard requirements above (>=0.59/0.60 for `from_array`,
+# >=0.29.0 for the bundled GDAL that exposes gdal.ViewshedGenerate + the GVM_*
+# viewshed enums used by Terrain.viewshed).
 # pyramids-lazy registers the `pyramids.compute_backend` entry point, and the tiled
 # engine is reached through it: `_outofcore/distributed.py` fans out via
 # `backend.delayed` / `backend.compute`, and `_outofcore/fill.py` parks its stage-1
@@ -61,7 +64,7 @@ requires-python = ">= 3.11, <4"
 # tiled path would raise OptionalPackageDoesNotExist, which is the failure this declaration
 # exists to prevent.
 dependencies = [
-    "pyramids-core >=0.88.0",
+    "pyramids-core >=0.91.0",
     "pyramids-lazy >=0.6.0",
     "geopandas >=1.0.0",
     "numba >=0.60.0,<1",
@@ -72,7 +75,7 @@ dependencies = [
 # cleopatra is pulled by pyramids-core[viz], which floors it at >=0.31.0. Pin it
 # explicitly at the release this package is written against: the typed render
 # groups (`plot(color=ColorScaling...)`) are 0.31+, and 0.37 is current.
-viz = ["pyramids-core[viz] >=0.88.0", "cleopatra[tiles] >=0.37.0"]
+viz = ["pyramids-core[viz] >=0.91.0", "cleopatra[tiles] >=0.37.0"]
 # The compute backend the tiled path runs on. `_outofcore/distributed.py` reaches dask
 # through the `pyramids.compute_backend` seam — `backend.delayed` / `backend.compute` —
 # rather than importing dask itself, so the plugin registering that entry point is the
@@ -105,7 +108,15 @@ viz = ["pyramids-core[viz] >=0.88.0", "cleopatra[tiles] >=0.37.0"]
 # keeps resolving for anyone who already writes it; it restates the same floor rather than
 # naming a second one that could drift.
 distributed = ["pyramids-lazy >=0.6.0"]
-all = ["digital-rivers[viz,distributed]"]
+# pyramids-mesh owns the Gmsh `.geo` geometry-script writer (serapeum-org/pyramids-mesh#244):
+# `write_gmsh` (interop/export.py) delegates its `.geo` emission to
+# `pyramids_mesh.generator.GeometryDomain`. An OPTIONAL extra, not a base dependency — write_gmsh
+# is one entry in the `interop/export.py` `TARGETS` model-writer registry, so a bare install must
+# not pull it, and the import is deferred into `write_gmsh` so importing the package never requires
+# pyramids-mesh. Floored at 0.14.0, the release carrying the `.geo` writer (#244). Revisit later:
+# if mesh functionality proves essential across the package, promote it into [project.dependencies].
+mesh = ["pyramids-mesh >=0.14.0"]
+all = ["digital-rivers[viz,distributed,mesh]"]
 
 [dependency-groups]
 dev = [
@@ -307,12 +318,12 @@ publish-pypi = { cmd = "twine upload --non-interactive --repository pypi dist/*"
 
 [tool.pixi.environments]
 default = { features = ["py314"], solve-group = "default" }
-dev = { features = ["py314", "dev", "viz", "tiled"], solve-group = "default" }
+dev = { features = ["py314", "dev", "viz", "tiled", "mesh"], solve-group = "default" }
 docs = { features = ["py314", "docs"], solve-group = "default" }
-py311 = { features = ["py311", "dev", "viz", "tiled"], solve-group = "py311" }
-py312 = { features = ["py312", "dev", "viz", "tiled"], solve-group = "py312" }
-py313 = { features = ["py313", "dev", "viz", "tiled"], solve-group = "py313" }
-py314 = { features = ["py314", "dev", "viz", "tiled"], solve-group = "py314" }
+py311 = { features = ["py311", "dev", "viz", "tiled", "mesh"], solve-group = "py311" }
+py312 = { features = ["py312", "dev", "viz", "tiled", "mesh"], solve-group = "py312" }
+py313 = { features = ["py313", "dev", "viz", "tiled", "mesh"], solve-group = "py313" }
+py314 = { features = ["py314", "dev", "viz", "tiled", "mesh"], solve-group = "py314" }
 
 
 # Interpreter pins, one feature per environment in the matrix. `default`,

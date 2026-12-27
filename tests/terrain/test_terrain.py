@@ -506,6 +506,6 @@ class TestColorRelief:
             2: "blue",
             3: "alpha",
         }
-        df = color_relief.stats()
+        df = color_relief.analysis.stats()
         assert all((0 < df["min"]) & (df["min"] <= 255))
         assert all((0 < df["max"]) & (df["max"] <= 255))

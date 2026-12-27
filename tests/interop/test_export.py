@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import dataclasses
 import os
+import sys
 
 import numpy as np
 import pytest
@@ -319,6 +320,14 @@ class TestWriteGmsh:
         write_gmsh(grid, str(tmp_path / "dem.geo"))
         text = (tmp_path / "dem.geo").read_text()
         assert "1.000000" not in text, "Elevations leaked into the geometry script"
+
+    def test_names_the_extra_when_pyramids_mesh_is_missing(
+        self, grid, tmp_path, monkeypatch
+    ):
+        """Without pyramids-mesh the error says which extra to install."""
+        monkeypatch.setitem(sys.modules, "pyramids_mesh.generator", None)
+        with pytest.raises(ImportError, match=r"digital-rivers\[mesh\]"):
+            write_gmsh(grid, str(tmp_path / "dem.geo"))
 
 
 class TestWriteIber:

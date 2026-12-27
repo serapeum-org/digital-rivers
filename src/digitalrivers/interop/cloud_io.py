@@ -7,7 +7,7 @@ features:
   `pyramids.dataset.Window` tiles for streaming a continental DEM through
   any per-tile algorithm without materialising the full raster in memory.
 * :func:`write_cog` — Cloud-Optimised GeoTIFF writer; a thin convenience
-  wrapper that delegates to pyramids' `Dataset.to_cog`.
+  wrapper that delegates to pyramids' `Dataset.cog.to_cog`.
 
 Deferred (umbrella raises `NotImplementedError` with a deferral note):
 
@@ -164,7 +164,7 @@ def dask_backend(*args, **kwargs):
 def write_cog(dataset, path: str, compress: str = "deflate") -> str:
     """Cloud-Optimised GeoTIFF writer.
 
-    Thin convenience wrapper that delegates to pyramids' `Dataset.to_cog`,
+    Thin convenience wrapper that delegates to pyramids' `Dataset.cog.to_cog`,
     the canonical COG writer. COG is the standard cloud-native format for
     raster data: internally tiled, internally overviewed, and indexable by
     HTTP range requests — the foundation of every modern STAC-based pipeline.

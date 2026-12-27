@@ -17,7 +17,7 @@ color_relief = max_dataset.color_relief(band=0, color_table=df)
 color_relief.plot(rgb_options={"rgb": [0, 1, 2, 3]})
 # %%
 dataset = Dataset.read_file(f"{path}/CHELSA_tas_09_1981-2010_V.2.1.tif")
-dataset.create_overviews()
+dataset.io.create_overviews()
 dataset.plot(overview_index=0)
 # %%
 min_dataset = Dataset.read_file(f"{path}/daymet_v4_tmin_annavg_na_2022.tif")

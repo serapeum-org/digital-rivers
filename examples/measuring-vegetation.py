@@ -44,15 +44,15 @@ ndvi = Dataset(ndvi)
 print(ndvi)
 # For a classed ramp instead of a linear one, pass a boundary ColorScaling.
 ndvi.plot(vmin=0, vmax=1, color=ColorScaling.linear())
-ndvi.stats()
-ndvi = ndvi.change_no_data_value(-9999, ndvi.no_data_value[0])
+ndvi.analysis.stats()
+ndvi = ndvi.bands.change_no_data_value(-9999, ndvi.no_data_value[0])
 
-ndvi.to_file(rf"{path}\tahoe_LC08_20210922_SR_NDVI.tif")
+ndvi.io.to_file(rf"{path}\tahoe_LC08_20210922_SR_NDVI.tif")
 color_relief = ndvi.color_relief(band=0, color_table=color_palette)
-color_relief.to_file(f"{path}/tahoe_LC08_20210922_SR_NDVI_color_relief.tif")
+color_relief.io.to_file(f"{path}/tahoe_LC08_20210922_SR_NDVI_color_relief.tif")
 # %%
 # ndvi = Dataset.read_file(r"examples\data\landsat\lake-taho\tahoe_LC08_20210922_SR_NDVI.tif", read_only=False)
 
 color_relief.no_data_value = 0
 color_relief.plot(rgb_options={"rgb": [0, 1, 2, 3]})
-color_relief.read_array(band=0, window=[0, 0, 5, 5])
+color_relief.io.read_array(band=0, window=[0, 0, 5, 5])
