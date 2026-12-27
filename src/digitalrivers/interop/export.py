@@ -208,6 +208,17 @@ def write_gmsh(grid: ExportGrid, path: str, **kwargs) -> dict:
     Returns:
         `{"geo": path}`.
     """
+    # Lazy, optional import: pyramids-mesh owns the Gmsh `.geo` writer and is the `mesh` extra,
+    # not a base dependency (#113), so importing this module and using the other writers never
+    # requires it — only calling write_gmsh does.
+    try:
+        from pyramids_mesh.generator import GeometryDomain
+    except ImportError as exc:  # pragma: no cover - exercised via the `mesh` extra in CI
+        raise ImportError(
+            "write_gmsh needs pyramids-mesh for the Gmsh `.geo` writer. Install the optional "
+            "extra: pip install 'digital-rivers[mesh]'."
+        ) from exc
+
     geo_path = _suffixed(path, ".geo")
     rows, cols = grid.shape
     x0, dx, _, y0, _, dy = grid.geotransform
@@ -216,18 +227,17 @@ def write_gmsh(grid: ExportGrid, path: str, **kwargs) -> dict:
     ext_y_hi = y0
     ext_y_lo = y0 + rows * dy
     cl = grid.cell_size
-    with open(geo_path, "w") as fh:
-        fh.write(f"cl = {cl};\n")
-        fh.write(f"Point(1) = {{{ext_x_lo}, {ext_y_lo}, 0, cl}};\n")
-        fh.write(f"Point(2) = {{{ext_x_hi}, {ext_y_lo}, 0, cl}};\n")
-        fh.write(f"Point(3) = {{{ext_x_hi}, {ext_y_hi}, 0, cl}};\n")
-        fh.write(f"Point(4) = {{{ext_x_lo}, {ext_y_hi}, 0, cl}};\n")
-        fh.write("Line(1) = {1, 2};\n")
-        fh.write("Line(2) = {2, 3};\n")
-        fh.write("Line(3) = {3, 4};\n")
-        fh.write("Line(4) = {4, 1};\n")
-        fh.write("Line Loop(1) = {1, 2, 3, 4};\n")
-        fh.write("Plane Surface(1) = {1};\n")
+    # The DEM footprint as a counter-clockwise rectangle ring, in the corner order the previous
+    # hand-written writer used (lower-left, lower-right, upper-right, upper-left), so the emitted
+    # `Point` order is unchanged. pyramids-mesh renders the `.geo` (domain + characteristic length
+    # -> geometry script); digital-rivers supplies only the DEM-derived domain and `cl`.
+    boundary = [
+        (ext_x_lo, ext_y_lo),
+        (ext_x_hi, ext_y_lo),
+        (ext_x_hi, ext_y_hi),
+        (ext_x_lo, ext_y_hi),
+    ]
+    GeometryDomain(boundary=boundary, characteristic_length=cl).write_geo(geo_path)
     return {"geo": geo_path}
 
 
