@@ -300,3 +300,12 @@ def test_laplacian_smooth_carries_z_unchanged():
     # Z is untouched on every node — not flattened toward the neighbourhood mean.
     np.testing.assert_array_equal(smoothed.vertices[:, 2], vertices[:, 2])
     assert smoothed.vertices.shape == (5, 3)
+
+
+def test_operations_follow_reassigned_vertices():
+    """Replacing `vertices` after an operation is seen by the next one, not a cached mesh."""
+    triangles = np.array([[0, 1, 2]], dtype=np.int64)
+    mesh = Mesh(np.array([[0.0, 0.0], [1.0, 0.0], [0.5, np.sqrt(0.75)]]), triangles)
+    np.testing.assert_allclose(mesh.aspect_ratios(), [1.0])
+    mesh.vertices = np.array([[0.0, 0.0], [3.0, 0.0], [0.0, 4.0]])
+    np.testing.assert_allclose(mesh.aspect_ratios(), [1.25])

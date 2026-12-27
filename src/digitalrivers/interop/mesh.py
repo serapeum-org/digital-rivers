@@ -139,12 +139,11 @@ class Mesh:
             raise ValueError(f"triangles must be (M, 3); got {self.triangles.shape}")
         self.n_vertices = int(self.vertices.shape[0])
         self.n_triangles = int(self.triangles.shape[0])
-        self._mesh2d = (
-            None  # the backing pyramids-core Mesh2d, built lazily on first operation
-        )
 
     def _as_mesh2d(self):
-        """Build (once) and return the backing pyramids-core `Mesh2d`.
+        """Build the pyramids-core `Mesh2d` for the current vertices and triangles.
+
+        Built per call rather than cached, so reassigning `vertices` or `triangles` is honoured.
 
         The 2-D topology is `(node_x, node_y)` = the x/y columns of `vertices`, with the triangle
         index array as the face-node connectivity. Any Z column is deliberately not passed —
@@ -153,17 +152,14 @@ class Mesh:
         Returns:
             pyramids.netcdf.ugrid.Mesh2d: The upstream mesh the operations delegate to.
         """
-        if self._mesh2d is None:
-            # Lazy, optional import: the mesh model lives in a pyramids-core submodule only needed
-            # when a mesh operation is actually called, so importing this module stays cheap.
-            from pyramids.netcdf.ugrid import MeshDataset
+        # Deferred: `import digitalrivers` does not otherwise load the UGRID stack.
+        from pyramids.netcdf.ugrid import MeshDataset
 
-            self._mesh2d = MeshDataset.from_arrays(
-                node_x=self.vertices[:, 0],
-                node_y=self.vertices[:, 1],
-                face_node_connectivity=self.triangles,
-            ).mesh
-        return self._mesh2d
+        return MeshDataset.from_arrays(
+            node_x=self.vertices[:, 0],
+            node_y=self.vertices[:, 1],
+            face_node_connectivity=self.triangles,
+        ).mesh
 
     def boundary_vertex_mask(self) -> np.ndarray:
         """Boolean `(n_vertices,)` mask of boundary vertices.
