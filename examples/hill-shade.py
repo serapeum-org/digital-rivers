@@ -11,7 +11,7 @@ dem_path = f"/vsicurl/https://drive.google.com/uc?export=download&id={file_id}"
 dataset = Terrain.read_file(f"{dem_path}")
 print(dataset)
 dataset.plot(color=ColorScaling.linear())
-dataset.stats()
+dataset.analysis.stats()
 src = dataset.raster
 # %%
 # Define input and output file paths
@@ -35,5 +35,5 @@ hill_shade = dataset.hill_shade(
 )
 
 hill_shade.plot(cmap="gray")
-# hill_shade.to_file(f"{path}/ssss.tif")
+# hill_shade.io.to_file(f"{path}/ssss.tif")
 # hill_shade.close()
