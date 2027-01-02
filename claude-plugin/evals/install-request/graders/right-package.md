@@ -1,4 +1,4 @@
 ---
 type: regex
-pattern: '(?:add|install) [^\n]*digital-rivers'
+pattern: '(?:uv add|pixi add|pip install)[^\n]*\bdigital-rivers\b'
 ---
