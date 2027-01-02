@@ -15,6 +15,8 @@ name: pypi-release
 # 40-hex check validates its shape, but neither can establish that the run which produced the ref was
 # authorised -- the producer's admin gate lives in a file the producing run itself supplies (see issue #96).
 # Keeping the credential in a job with no checkout removes the path instead of narrowing it.
+#
+# A third job, `marketplace`, holds MARKETPLACE_TOKEN for another repository, and performs no checkout either.
 
 on:
   workflow_dispatch:
@@ -47,6 +49,8 @@ jobs:
       # Forwarded so `publish` can skip cleanly when a draft release withheld the token. A job-level `if:`
       # cannot read another job's step outputs directly, hence the job output.
       skip: ${{ steps.ref.outputs.skip }}
+      # The released commit, for the `marketplace` job. Empty for a draft release.
+      ref: ${{ steps.ref.outputs.ref }}
     steps:
       - name: Download the release ref from the github-release run
         # On the workflow_run (release) path, github-release cut the version bump + lockfile commit on the
@@ -186,3 +190,76 @@ jobs:
         run: |
           set -euo pipefail
           twine upload dist/*
+
+  # After a release, this opens a pull request in serapeum-org/marketplace that moves the digital-rivers plugin for
+  # Claude Code to the new version. Somebody merges it there by hand.
+  marketplace:
+    needs: [build, publish]
+    # Empty for a draft release, which is not on PyPI.
+    if: needs.build.outputs.ref != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Read the released version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ needs.build.outputs.ref }}
+          MANIFEST: claude-plugin/.claude-plugin/plugin.json
+        run: |
+          set -euo pipefail
+          VERSION="$(gh api "repos/$GITHUB_REPOSITORY/contents/$MANIFEST?ref=$REF" \
+            --jq '.content | @base64d | fromjson | .version')"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::notice::$VERSION is a prerelease, so the marketplace keeps its version"
+            exit 0
+          fi
+          # `ref` in the marketplace is a tag, so stop here if the tag is missing.
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$VERSION" --silent
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Open the pull request in the marketplace
+        if: steps.version.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ secrets.MARKETPLACE_TOKEN }}
+          REPO: serapeum-org/marketplace
+          FILE: .claude-plugin/marketplace.json
+          PLUGIN: digital-rivers
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::no MARKETPLACE_TOKEN secret: change the $PLUGIN ref in $REPO to $VERSION by hand"
+            exit 0
+          fi
+          gh api "repos/$REPO/contents/$FILE" > file.json
+          jq -r .content file.json | base64 -d > marketplace.json
+          CURRENT="$(jq -r --arg name "$PLUGIN" '.plugins[] | select(.name == $name) | .source.ref' marketplace.json)"
+          if [ -z "$CURRENT" ]; then
+            echo "::warning::$REPO has no entry for $PLUGIN yet: add it by hand, with the ref $VERSION"
+            exit 0
+          fi
+          # A run by hand can publish an older version, and the marketplace must not go back.
+          if [ "$(printf '%s\n' "$CURRENT" "$VERSION" | sort -V | tail -1)" = "$CURRENT" ]; then
+            echo "nothing to do: the marketplace has $CURRENT"
+            exit 0
+          fi
+          BRANCH="$PLUGIN-$VERSION"
+          # Assigned first: inside `[ ]` a failed `gh` would not stop the step, and would look like an open one.
+          OPEN_PRS="$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq length)"
+          if [ "$OPEN_PRS" != 0 ]; then
+            echo "nothing to do: the pull request for $VERSION is open"
+            exit 0
+          fi
+          jq --arg name "$PLUGIN" --arg ref "$VERSION" \
+            '(.plugins[] | select(.name == $name) | .source.ref) = $ref' marketplace.json | base64 -w0 > content.txt
+          MAIN_SHA="$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)"
+          # No open pull request uses the branch, so one that exists is left over from a run that failed.
+          gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" --silent 2>/dev/null || true
+          gh api "repos/$REPO/git/refs" --silent -f ref="refs/heads/$BRANCH" -f sha="$MAIN_SHA"
+          gh api -X PUT "repos/$REPO/contents/$FILE" --silent -f message="feat: update $PLUGIN to $VERSION" \
+            -f branch="$BRANCH" -f sha="$(jq -r .sha file.json)" -F content=@content.txt
+          gh pr create --repo "$REPO" --base main --head "$BRANCH" --title "feat: update $PLUGIN to $VERSION" \
+            --body "digital-rivers $VERSION is on PyPI. Merge this to offer it to the users of the plugin."

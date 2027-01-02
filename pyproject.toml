@@ -239,6 +239,8 @@ name = "cz_conventional_commits"
 version_provider = "pep621"
 tag_format = "$version"
 changelog_file = "docs/change-log.md"
+# The Claude Code plugin carries the same version, so its users are offered an update with each release.
+version_files = ["claude-plugin/.claude-plugin/plugin.json:\"version\""]
 # `cz bump` writes the change log itself, in CI, during a release -- it renames the
 # pending section to `## <version> (<date>)` from the Conventional Commit subjects and
 # any `BREAKING CHANGE:` footers. With this false it moved the version and cut the tag

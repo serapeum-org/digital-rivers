@@ -19,15 +19,23 @@ The package exposes two classes: `DEM` and `Terrain`. Both subclass `pyramids.da
 
 ## Installation
 
-`digital-rivers` is published on **[conda-forge](https://anaconda.org/conda-forge/digital-rivers)**
-(feedstock: [`conda-forge/digital-rivers-feedstock`](https://github.com/conda-forge/digital-rivers-feedstock)).
-conda-forge also provides GDAL, so this is the recommended route.
+### With pip or uv (recommended)
 
-### With conda / mamba (recommended — pulls GDAL automatically)
+[PyPI](https://pypi.org/project/digital-rivers/) has the current release. GDAL comes with it, inside the wheel of
+`pyramids-core`, so there is nothing else to install:
 
 ```bash
-conda install -c conda-forge digital-rivers
-# or, faster:
+pip install digital-rivers
+# or, in a uv project:
+uv add digital-rivers
+```
+
+### With conda / mamba (an older version)
+
+[conda-forge](https://anaconda.org/conda-forge/digital-rivers) stops at `0.4.0`, and cannot get a newer one yet, see
+below (feedstock: [`conda-forge/digital-rivers-feedstock`](https://github.com/conda-forge/digital-rivers-feedstock)):
+
+```bash
 mamba install -c conda-forge digital-rivers
 ```
 
@@ -48,14 +56,9 @@ s3fs, kerchunk, h5py), is a base dependency rather than an extra — see below. 
 `distributed` extra is still published and still resolves, but a base install already
 satisfies it.
 
-Select them on the conda-forge install, which carries the current release:
-
 ```bash
-mamba install -c conda-forge digital-rivers
+pip install "digital-rivers[viz]"
 ```
-
-PyPI has the same distribution name but lags at `0.1.0`, so `pip install "digital-rivers[viz]"`
-will not get you this version.
 
 > **The next conda-forge release is blocked.** `pyramids-lazy` has no conda-forge package — there
 > is no feedstock for it, and the `0.72.0`–`0.79.0` builds on that channel are the old outputs of
@@ -116,6 +119,10 @@ relief = terrain.color_relief(band=0, color_table=palette)
 slope = terrain.slope(slope_format="degree", algorithm="Horn")
 aspect = terrain.aspect(zero_flat_surface=True)
 ```
+
+## Claude Code plugin
+
+With the [plugin for Claude Code](docs/claude-code-plugin.md), you can ask for slopes, rivers and basins in plain words.
 
 ## Project layout
 

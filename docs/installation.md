@@ -6,12 +6,12 @@ This page covers installation of **digital-rivers** and its native dependencies.
 |---|---|
 | Distribution name (PyPI / conda-forge) | `digital-rivers` |
 | Python import name | `digitalrivers` |
-| Current version | `0.4.0` |
+| Current version | see [PyPI](https://pypi.org/project/digital-rivers/) |
 | Supported Python | **3.11 – 3.14** |
 | License | GPL v3 |
 
-> **conda-forge carries the current release; PyPI lags.** conda-forge has `0.4.0`, PyPI's newest is
-> `0.1.0`. Install from conda-forge, or from source for anything newer than what PyPI offers.
+> **PyPI has the current release; conda-forge lags.** Install with `pip install digital-rivers`, or with
+> `uv add digital-rivers` in a uv project. conda-forge stops at `0.4.0`.
 
 > **The next conda-forge release is blocked.** `pyramids-lazy`, which registers the compute backend
 > the tiled engine runs on, is a base dependency from this release on, and it has **no conda-forge
@@ -133,7 +133,7 @@ editable-install step.
 ```python
 >>> import digitalrivers
 >>> digitalrivers.__version__
-'0.4.0'
+'0.6.0'
 >>> from digitalrivers import DEM, Terrain
 ```
 
