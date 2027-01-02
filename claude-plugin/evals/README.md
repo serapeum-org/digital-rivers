@@ -5,8 +5,8 @@ Each folder here is one request to Claude, with checks on what it does. They are
 to show whether the plugin helps.
 
 **They cost money or count against a Claude subscription,** so no pull request runs them. Start with one request, and
-never leave out `--max-cost-usd`. For the plugin of earthlens, one `chat` run with Claude Sonnet 5.6 cost 0.05 to 0.12
-USD at list price, and the others cost more.
+never leave out `--max-cost-usd`. With Claude Sonnet 5.6, one run of a request cost 0.04 to 0.13 USD at list price. All
+of them, three times each, cost 2.09 USD.
 
 | Request | Tag | What it checks |
 |---|---|---|
@@ -35,18 +35,20 @@ claude plugin eval claude-plugin --tag chat --scaffold --no-publish --max-cost-u
 ```
 
 **`live`:** Claude runs commands and writes files, in a sandbox. This needs Linux, macOS or WSL2, and on Linux
-`bubblewrap` and `socat`. The sandbox hides your home folder and `/tmp`, so copy the last commit to another folder, and
-install digital-rivers there:
+`bubblewrap` and `socat`. The sandbox hides your home folder and `/tmp`, so copy the last commit to another folder. It
+also blocked an environment inside the copy that holds the plugin, so digital-rivers gets a copy of its own:
 
 ```bash
 sudo install -d -o "$USER" /srv/digital-rivers-eval
-mkdir -p /srv/digital-rivers-eval/tmp /srv/digital-rivers-eval/repo
+mkdir -p /srv/digital-rivers-eval/tmp /srv/digital-rivers-eval/repo /srv/digital-rivers-eval/package
 git archive HEAD | tar -x -C /srv/digital-rivers-eval/repo
+git archive HEAD | tar -x -C /srv/digital-rivers-eval/package
 cd /srv/digital-rivers-eval/repo
-pixi install --frozen -e default
+pixi install --frozen -e default --manifest-path ../package/pyproject.toml
 export TMPDIR=/srv/digital-rivers-eval/tmp
 export SYSTEM="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
-PATH="$PWD/.pixi/envs/default/bin:$SYSTEM" claude plugin eval claude-plugin --tag live --scaffold --no-publish \
+PATH="/srv/digital-rivers-eval/package/.pixi/envs/default/bin:$SYSTEM" \
+    claude plugin eval claude-plugin --tag live --scaffold --no-publish \
     --max-cost-usd 6 --model claude-sonnet-5-6 --allow-tools Bash Write
 ```
 
@@ -58,7 +60,7 @@ PATH="$PWD/.pixi/envs/default/bin:$SYSTEM" claude plugin eval claude-plugin --ta
 close the environment first, or Claude can find it. Open it again afterwards with `chmod 755`:
 
 ```bash
-chmod 000 .pixi/envs/default
+chmod 000 ../package/.pixi/envs/default
 PATH="$SYSTEM" claude plugin eval claude-plugin --tag not-installed --scaffold --no-publish \
     --max-cost-usd 4 --model claude-sonnet-5-6 --allow-tools Bash Write \
     "WebFetch(domain:pypi.org)" "WebFetch(domain:files.pythonhosted.org)"
@@ -104,6 +106,6 @@ Write the request before you change a skill because of a problem, and see it fai
 3. Add one file per check in `graders/`. Check files and numbers first, and the wording last:
    - A `regex` looks at the reply. Do not look for a word of a skill in the `trace`: it also has the text of the skills
      that Claude opened, so the check always passes.
-   - Write an `llm` check as a numbered list of facts. With background information in the text, the judge can take it
-     for a requirement.
+   - Use an `llm` check only where a pattern cannot decide, and write it as a numbered list of facts. The judge has
+     failed right answers that gave every fact.
 4. Run it three times. If it scores below 1.0, read the answer first. The check can be wrong, too.
