@@ -19,8 +19,8 @@ if dem.no_data_value != (None,):
     print((~np.isnan(dem.values)).sum(), "cells with data")
 ```
 
-- **If `no_data_value` is `(None,)`,** the model does not say which cells have no data. Rivers and basins then stop with a
-  `TypeError`, and `to_crs` adds cells with the height 0, which look like cliffs. Look at the lowest height,
+- **If `no_data_value` is `(None,)`,** the model does not say which cells have no data. Rivers and basins then stop with
+  a `TypeError`, and `to_crs` adds cells with the height 0, which look like cliffs. Look at the lowest height,
   `dem.io.read_array().min()`. If it is 0 or far below the others, ask the user whether it means that there is no data.
   Then declare it, each time after you open the file and before anything else:
   `dem = dem.bands.change_no_data_value(-9999.0, 0.0)`, where `0.0` is the height of the missing cells. If no cell is
