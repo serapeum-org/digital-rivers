@@ -64,7 +64,7 @@
     
     
   <meta name="panzoom-theme" content="material">
-<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
   
   
     
@@ -3495,7 +3495,7 @@ when it is reopened. Default <code>None</code>.</p>
 <a id="__codelineno-0-239" name="__codelineno-0-239"></a>            <span class="n">path</span> <span class="o">=</span> <span class="s2">""</span>
 <a id="__codelineno-0-240" name="__codelineno-0-240"></a>        <span class="k">else</span><span class="p">:</span>
 <a id="__codelineno-0-241" name="__codelineno-0-241"></a>            <span class="n">driver</span> <span class="o">=</span> <span class="s2">"GTiff"</span>
-<a id="__codelineno-0-242" name="__codelineno-0-242"></a>        <span class="n">color_df</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">_process_color_table</span><span class="p">(</span><span class="n">color_table</span><span class="p">)</span>
+<a id="__codelineno-0-242" name="__codelineno-0-242"></a>        <span class="n">color_df</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">glyph</span><span class="o">.</span><span class="n">_process_color_table</span><span class="p">(</span><span class="n">color_table</span><span class="p">)</span>
 <a id="__codelineno-0-243" name="__codelineno-0-243"></a>
 <a id="__codelineno-0-244" name="__codelineno-0-244"></a>        <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">temp_dir</span><span class="p">:</span>
 <a id="__codelineno-0-245" name="__codelineno-0-245"></a>            <span class="n">color_table_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">temp_dir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid1</span><span class="p">()</span><span class="si">}</span><span class="s2">.txt"</span><span class="p">)</span>
@@ -4974,7 +4974,7 @@ or DataFrame with columns: values, red, green, blue, alpha, (the alpha column is
 <a id="__codelineno-0-239" name="__codelineno-0-239"></a>        <span class="n">path</span> <span class="o">=</span> <span class="s2">""</span>
 <a id="__codelineno-0-240" name="__codelineno-0-240"></a>    <span class="k">else</span><span class="p">:</span>
 <a id="__codelineno-0-241" name="__codelineno-0-241"></a>        <span class="n">driver</span> <span class="o">=</span> <span class="s2">"GTiff"</span>
-<a id="__codelineno-0-242" name="__codelineno-0-242"></a>    <span class="n">color_df</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">_process_color_table</span><span class="p">(</span><span class="n">color_table</span><span class="p">)</span>
+<a id="__codelineno-0-242" name="__codelineno-0-242"></a>    <span class="n">color_df</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">glyph</span><span class="o">.</span><span class="n">_process_color_table</span><span class="p">(</span><span class="n">color_table</span><span class="p">)</span>
 <a id="__codelineno-0-243" name="__codelineno-0-243"></a>
 <a id="__codelineno-0-244" name="__codelineno-0-244"></a>    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">temp_dir</span><span class="p">:</span>
 <a id="__codelineno-0-245" name="__codelineno-0-245"></a>        <span class="n">color_table_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">temp_dir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid1</span><span class="p">()</span><span class="si">}</span><span class="s2">.txt"</span><span class="p">)</span>
