@@ -81,6 +81,7 @@ def test_sfincs_msk_marks_nodata(tmp_path):
 # ----- Gmsh .geo ------------------------------------------------------------
 
 
+@pytest.mark.mesh
 def test_gmsh_export_writes_geo_script(tmp_path):
     z = np.zeros((4, 4), dtype=np.float32)
     dem = _make_dem(z)

@@ -234,4 +234,7 @@ jobs:
         # plotting tier is an optional `viz` extra on purpose, so a bare `pip install digital-rivers`
         # has no cleopatra and those tests cannot run here; `tests.yml`'s `plot` task covers them in the
         # pixi env, which does install the extra.
-        run: pytest -vvv -o "pythonpath=" -m 'not plot' tests/
+        #
+        # `not mesh` is the same arrangement for the optional `mesh` extra: `write_gmsh` needs
+        # `pyramids-mesh`, which a bare install does not have. `tests.yml`'s `main` task runs those tests.
+        run: pytest -vvv -o "pythonpath=" -m 'not plot and not mesh' tests/
