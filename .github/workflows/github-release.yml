@@ -281,9 +281,10 @@ jobs:
         # docs-deploy gate on this run's success -- so failing here would block an already-earned publish.
         # Hence continue-on-error. But a dropped PR must still be LOUD: the create is retried and, if it
         # still fails, the step emits an `::error::` annotation and a job-summary note and exits non-zero
-        # (the job stays green via continue-on-error, yet the failure is unmissable). A BARE `gh pr create`
-        # under `set -e` aborts the step with no annotation and reports it as SUCCESS -- which is how
-        # earthlens shipped 0.38.0 to PyPI with main unbumped and no PR (serapeum-org/earthlens#1533).
+        # (the job stays green via continue-on-error, yet the annotation names the problem). A BARE
+        # `gh pr create` under `set -e` leaves only a generic "Process completed with exit code 1." on a
+        # green run -- which is how earthlens shipped 0.38.0 to PyPI with main unbumped and no PR
+        # (serapeum-org/earthlens#1533).
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -298,8 +299,8 @@ jobs:
           # operator-supplied branch that carried an earlier (merged) PR would be reported as already having
           # one and the release PR would never be opened -- the release would finish with nothing to merge.
           # `if !`-guarded: under `set -e` a bare assignment would abort this step on a transient `gh` error
-          # and, with continue-on-error, take the job green with no annotation; capture-and-test keeps the
-          # failure visible.
+          # and, with continue-on-error, take the job green with only a generic exit-code annotation;
+          # capture-and-test says what actually failed.
           if ! OPEN_PRS="$(gh pr list --repo "$REPOSITORY" --head "$HEAD_BRANCH" \
                              --state open --json number --jq 'length')"; then
             echo "::warning::could not list open PRs for ${HEAD_BRANCH}; open the release PR by hand."
@@ -330,8 +331,9 @@ jobs:
           done
           # All attempts failed. Surface it unmissably; stay non-blocking to the publish via continue-on-error.
           MSG="Release PR for ${HEAD_BRANCH} could not be opened after ${ATTEMPTS} attempts. The version"
-          MSG="${MSG} bump, tag and PyPI publish have already happened -- open the PR by hand (base main,"
-          MSG="${MSG} head ${HEAD_BRANCH}) and merge it with a MERGE COMMIT so main is bumped."
+          MSG="${MSG} bump and tag are already pushed, and a non-draft run publishes to PyPI once it ends --"
+          MSG="${MSG} open the PR by hand (base main, head ${HEAD_BRANCH}) and merge it with a MERGE COMMIT"
+          MSG="${MSG} so main is bumped."
           echo "::error::${MSG}"
           printf '## :warning: Release PR was NOT opened\n\n%s\n' "${MSG}" >> "$GITHUB_STEP_SUMMARY"
           exit 1
