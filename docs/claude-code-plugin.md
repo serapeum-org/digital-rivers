@@ -1,8 +1,8 @@
 # Claude Code plugin
 
 The digital-rivers plugin for [Claude Code](https://code.claude.com/docs) lets you describe what you want to know about
-an elevation model. Claude calculates slopes, or finds rivers and basins, with digital-rivers. It then checks the result,
-and tells you where the files are.
+an elevation model. Claude calculates slopes, or finds rivers and basins, with digital-rivers. It then checks the
+result, and tells you where the files are.
 
 !!! note "Needs a release after 0.6.0"
     The plugin is not part of digital-rivers 0.6.0 or older, so the commands below only work with a later release.
@@ -63,8 +63,8 @@ A wrong result can look right. Before you use it, look at these points in the re
 - **The unit of the cells.** If they are in degrees, Claude has to reproject the model to metres first. The report says
   so.
 - **The size of the cells.** On large cells, slopes are much smaller than in the field.
-- **The area of a basin.** Compare it with the published one of the gauge. If they differ a lot, the point is probably on
-  the wrong river.
+- **The area of a basin.** Compare it with the published one of the gauge. If they differ a lot, the point is probably
+  on the wrong river.
 - **The edge of the model.** If a basin touches it, a part can be missing.
 
 ## Update

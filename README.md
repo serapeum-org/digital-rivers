@@ -21,7 +21,7 @@ The package exposes two classes: `DEM` and `Terrain`. Both subclass `pyramids.da
 
 ### With pip or uv (recommended)
 
-[PyPI](https://pypi.org/project/digital-rivers/) has every release. GDAL comes with it, inside the wheel of
+[PyPI](https://pypi.org/project/digital-rivers/) has the current release. GDAL comes with it, inside the wheel of
 `pyramids-core`, so there is nothing else to install:
 
 ```bash
@@ -32,8 +32,8 @@ uv add digital-rivers
 
 ### With conda / mamba (an older version)
 
-[conda-forge](https://anaconda.org/conda-forge/digital-rivers) has `0.4.0`, and cannot get a newer one yet, see below
-(feedstock: [`conda-forge/digital-rivers-feedstock`](https://github.com/conda-forge/digital-rivers-feedstock)):
+[conda-forge](https://anaconda.org/conda-forge/digital-rivers) stops at `0.4.0`, and cannot get a newer one yet, see
+below (feedstock: [`conda-forge/digital-rivers-feedstock`](https://github.com/conda-forge/digital-rivers-feedstock)):
 
 ```bash
 mamba install -c conda-forge digital-rivers

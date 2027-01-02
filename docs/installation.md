@@ -10,8 +10,8 @@ This page covers installation of **digital-rivers** and its native dependencies.
 | Supported Python | **3.11 – 3.14** |
 | License | GPL v3 |
 
-> **PyPI has every release; conda-forge lags.** Install with `pip install digital-rivers`, or `uv add digital-rivers`
-> in a uv project. conda-forge has only `0.4.0`.
+> **PyPI has the current release; conda-forge lags.** Install with `pip install digital-rivers`, or with
+> `uv add digital-rivers` in a uv project. conda-forge stops at `0.4.0`.
 
 > **The next conda-forge release is blocked.** `pyramids-lazy`, which registers the compute backend
 > the tiled engine runs on, is a base dependency from this release on, and it has **no conda-forge

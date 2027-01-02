@@ -103,7 +103,7 @@ hill_shade = terrain.hill_shade()
 
 ## Status
 
-Every release is on [PyPI](https://pypi.org/project/digital-rivers/). conda-forge has only `0.4.0`. Supported Python:
-**3.11–3.14**.
+The current release is on [PyPI](https://pypi.org/project/digital-rivers/). conda-forge stops at `0.4.0`.
+Supported Python: **3.11–3.14**.
 
 Source: <https://github.com/serapeum-org/digital-rivers>
