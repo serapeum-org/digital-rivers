@@ -9,12 +9,15 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import numpy as np
 import pytest
 import yaml
+from pyramids.dataset import Dataset, GeoReference
 
 _PLUGIN = Path(__file__).resolve().parents[1]
 _SKILLS = sorted(_PLUGIN.glob("skills/*/SKILL.md"))
 _PAGES = sorted(_PLUGIN.glob("skills/**/*.md"))
+_RIVERS = _PLUGIN / "skills" / "find-rivers" / "SKILL.md"
 _BLOCK = re.compile(r"(?ms)^```python\n(.*?)^```$")
 
 
@@ -23,9 +26,23 @@ def _examples(page: Path) -> list[str]:
     return _BLOCK.findall(page.read_text(encoding="utf-8"))
 
 
-def _run(page: Path, folder: Path) -> list[subprocess.CompletedProcess[str]]:
-    """Run the examples of a page in order, in one folder with the sample files, up to the first that fails."""
+def _run(
+    page: Path, folder: Path, rough: bool = False
+) -> list[subprocess.CompletedProcess[str]]:
+    """Run the examples of a page in order, in one folder with the sample files, up to the first that fails.
+
+    With `rough`, the sample model is replaced by a larger one with many steep pits.
+    """
     shutil.copytree(_PLUGIN / "evals" / "files", folder, dirs_exist_ok=True)
+    if rough:
+        heights = np.random.default_rng(0).uniform(0, 50, (100, 100))
+        model = Dataset.from_array(
+            heights.astype("float32"),
+            geo_ref=GeoReference(top_left_corner=(0, 0), cell_size=30.0, epsg=32618),
+            no_data_value=-9999.0,
+        )
+        (folder / "coello-dem-4000.tif").unlink()
+        model.io.to_file(str(folder / "coello-dem-4000.tif"))
     done = []
     for code in _examples(page):
         command = [sys.executable, "-c", code]
@@ -36,11 +53,16 @@ def _run(page: Path, folder: Path) -> list[subprocess.CompletedProcess[str]]:
 
 
 @pytest.fixture(scope="session")
-def results(tmp_path_factory) -> dict[Path, list[subprocess.CompletedProcess[str]]]:
-    """Run every page once, and the pages side by side, because each example starts a slow import."""
-    folders = [tmp_path_factory.mktemp(page.parent.name) for page in _PAGES]
+def results(tmp_path_factory) -> dict[Path | str, list]:
+    """Run every page once, and the pages side by side, because each example starts a slow import.
+
+    The key `rough` has the run of `find-rivers` on a model with many steep pits.
+    """
+    runs = {page: (page, tmp_path_factory.mktemp("page")) for page in _PAGES}
+    runs["rough"] = (_RIVERS, tmp_path_factory.mktemp("rough"), True)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        return dict(zip(_PAGES, pool.map(_run, _PAGES, folders), strict=True))
+        started = {key: pool.submit(_run, *run) for key, run in runs.items()}
+        return {key: run.result() for key, run in started.items()}
 
 
 def test_there_are_examples():
@@ -65,6 +87,13 @@ def test_the_basin_is_complete(results):
     printed = results[_PLUGIN / "skills" / "find-basin" / "SKILL.md"][-1].stdout
     assert "1424.0 km2" in printed
     assert "\n0 cells inside the model where the water stops" in printed
+
+
+def test_no_pit_stops_the_water(results):
+    """The sample is smooth, so this runs on a rough model. There, `epsilon` alone leaves cells that stop the water."""
+    done = results["rough"][-1]
+    assert done.returncode == 0, done.stderr
+    assert "\n0 cells inside the model where the water stops" in done.stdout
 
 
 def test_every_skill_is_documented():

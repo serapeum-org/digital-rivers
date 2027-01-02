@@ -38,7 +38,7 @@ from pyramids.dataset import Dataset
 dem = DEM.read_file("coello-dem-4000.tif")
 point = gpd.read_file("coello-outfall.geojson")
 
-filled = dem.fill_depressions(epsilon=0.01)
+filled = dem.fill_depressions(epsilon=0.01, eps_fill="barnes")
 flow = filled.flow_direction()
 cells = flow.accumulate()
 snapped = cells.snap_pour_points(point, radius_cells=2)
@@ -57,9 +57,11 @@ stops = whole & (flow.io.read_array() == flow.no_data_value[0])
 print(stops.sum(), "cells inside the model where the water stops")
 ```
 
-- **Always fill the model first, and always with `epsilon`.** It is a small slope, in the unit of the heights. Without
-  it, flat cells stay flat, the water stops there without a warning, and everything upstream is lost.
-  `resolve_flats()` and `full_hydro_pipeline()` do not solve this.
+- **Always fill the model first, and always with both options.** `epsilon` is a small slope, in the unit of the heights.
+  Without it, flat cells stay flat, the water stops there without a warning, and everything upstream is lost. Without
+  `eps_fill="barnes"`, that still happens in steep terrain, and a larger `epsilon` makes it worse. `resolve_flats()` and
+  `full_hydro_pipeline()` do not solve this.
+- **`barnes` needs the whole model in memory.** If the model is too large for that, cut it to the area first.
 - **The point is moved to the cell with the most water within `radius_cells`,** because a point beside the river has
   almost no basin. Keep this small: a large radius moves a point on a side river to the main river.
 - `snap_distance_m` is empty if the point was not moved. `snap_acc` is the number of cells upstream.
@@ -74,7 +76,8 @@ print(stops.sum(), "cells inside the model where the water stops")
 
 ## 3. Check and report
 
-- **No cell inside the model may stop the water.** If the last line is not 0, use a larger `epsilon`, such as 0.1.
+- **No cell inside the model may stop the water.** If the last line is not 0, say so, and do not call the result
+  complete.
 - **The area in km².** Ask for the published drainage area of the gauge, or compare with it. If they differ by more
   than about 10%, say so: the point is probably on the wrong river.
 - **Whether the basin touches the edge of the model.** Its outlet may. If more of it does, a part can lie outside, and a

@@ -55,6 +55,7 @@ def test_shared_rules_are_the_same():
         "- **The cells have to be in metres.**",
         "- **If `no_data_value` is `None`,**",
         "- **Always fill the model first,",
+        "- **`barnes` needs the whole model in memory.**",
         "- **`cannot cache function ... no locator available`:**",
         "- **No cell inside the model may stop the water.**",
     ):
@@ -65,6 +66,11 @@ def test_shared_rules_are_the_same():
             for name in ("find-rivers", "find-basin")
         ]
         assert rules[0] == rules[1]
+    fills = [
+        re.findall(r"(?m)^filled = .*$", _text(_SKILLS[name]))
+        for name in ("find-rivers", "find-basin")
+    ]
+    assert fills[0] == fills[1] != []
 
 
 def test_the_requests_are_complete():
