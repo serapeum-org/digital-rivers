@@ -281,8 +281,9 @@ class TestWriteSfincs:
         assert (mask == 1).all(), f"Expected every cell valid, got {mask}"
 
 
+@pytest.mark.mesh
 class TestWriteGmsh:
-    """Tests for write_gmsh."""
+    """Tests for write_gmsh, which needs the optional `mesh` extra."""
 
     def test_returns_the_path_under_its_label(self, grid, tmp_path):
         """The writer reports the `.geo` script under the `geo` label."""
@@ -320,6 +321,10 @@ class TestWriteGmsh:
         write_gmsh(grid, str(tmp_path / "dem.geo"))
         text = (tmp_path / "dem.geo").read_text()
         assert "1.000000" not in text, "Elevations leaked into the geometry script"
+
+
+class TestWriteGmshWithoutTheExtra:
+    """Tests for write_gmsh on an install without `mesh`; unmarked so a bare install runs them."""
 
     def test_names_the_extra_when_pyramids_mesh_is_missing(
         self, grid, tmp_path, monkeypatch
@@ -367,7 +372,13 @@ class TestWriteIber:
 class TestWrite:
     """Tests for the `write` dispatcher."""
 
-    @pytest.mark.parametrize("target", sorted(TARGETS))
+    @pytest.mark.parametrize(
+        "target",
+        [
+            pytest.param(target, marks=pytest.mark.mesh) if target == "gmsh" else target
+            for target in sorted(TARGETS)
+        ],
+    )
     def test_every_registered_target_writes_something(self, grid, tmp_path, target):
         """Each registry entry dispatches to a writer that produces real files.
 
@@ -387,8 +398,24 @@ class TestWrite:
         for label, path in written.items():
             assert os.path.exists(path), f"{target}::{label} claims {path}, missing"
 
-    def test_every_writer_but_lisflood_appends_its_own_extension(self, grid, tmp_path):
+    @pytest.mark.parametrize(
+        "target, expected",
+        [
+            ("hec_ras", ".tif"),
+            ("tuflow", ".flt"),
+            ("sfincs", ".dep"),
+            pytest.param("gmsh", ".geo", marks=pytest.mark.mesh),
+            ("iber", ".dat"),
+        ],
+    )
+    def test_every_writer_but_lisflood_appends_its_own_extension(
+        self, grid, tmp_path, target, expected
+    ):
         """A bare path gains the right suffix, and the returned path says so.
+
+        Args:
+            target: The registry key under test.
+            expected: The suffix its writer supplies.
 
         Test scenario:
             `lisflood_fp` is the deliberate exception: an Arc grid has no single
@@ -398,20 +425,15 @@ class TestWrite:
             died inside pyramids with a driver error naming neither the writer nor the
             target. It now appends like the rest.
         """
-        for target, expected in (
-            ("hec_ras", ".tif"),
-            ("tuflow", ".flt"),
-            ("sfincs", ".dep"),
-            ("gmsh", ".geo"),
-            ("iber", ".dat"),
-        ):
-            written = write(target, grid, str(tmp_path / ("bare_" + target)))
-            assert any(
-                p.endswith(expected) for p in written.values()
-            ), f"{target} did not append {expected}: {sorted(written.values())}"
-            for p in written.values():
-                assert os.path.exists(p), f"{target} reported {p}, which is not there"
+        written = write(target, grid, str(tmp_path / ("bare_" + target)))
+        assert any(
+            p.endswith(expected) for p in written.values()
+        ), f"{target} did not append {expected}: {sorted(written.values())}"
+        for p in written.values():
+            assert os.path.exists(p), f"{target} reported {p}, which is not there"
 
+    def test_lisflood_uses_the_path_verbatim(self, grid, tmp_path):
+        """An Arc grid has no conventional suffix, so a bare path stays bare."""
         written = write_lisflood_fp(grid, str(tmp_path / "bare_lisflood"))
         assert written["dem_asc"].endswith(
             "bare_lisflood"
