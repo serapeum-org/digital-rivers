@@ -52,7 +52,7 @@ print(slope.io.read_array(masked=True).max(), "degrees")
 | `slope()` | Degrees, or percent with `slope_format="percent"` |
 | `aspect()` | The direction it faces, in degrees clockwise from north. Flat cells have no value |
 | `hill_shade(azimuth=315, altitude=45)` | Brightness from 0 to 255, for a map |
-| `roughness()` | The largest height difference to a neighbour, in the unit of the heights |
+| `roughness()` | The highest minus the lowest height of a cell and its eight neighbours |
 
 - **There are two slopes.** `DEM.slope()` is another one: the drop to the steepest neighbour as a ratio, for flow
   calculations. For questions about steepness, use `Terrain.slope()`.
