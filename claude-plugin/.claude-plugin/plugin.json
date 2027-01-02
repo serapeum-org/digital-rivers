@@ -1,0 +1,20 @@
+{
+    "name": "digital-rivers",
+    "displayName": "digital-rivers",
+    "version": "0.6.0",
+    "description": "Process elevation models and find rivers, basins and slopes by describing what you need.",
+    "author": {
+        "name": "Mostafa Farrag",
+        "url": "https://github.com/serapeum-org"
+    },
+    "homepage": "https://serapeum-org.github.io/digital-rivers/",
+    "repository": "https://github.com/serapeum-org/digital-rivers",
+    "license": "GPL-3.0-only",
+    "keywords": [
+        "dem",
+        "hydrology",
+        "flow-direction",
+        "watershed",
+        "terrain"
+    ]
+}

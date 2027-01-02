@@ -153,6 +153,9 @@ tests/mo/*
 *.pptx
 *.xml
 
+# Results of the test requests of the Claude Code plugin
+claude-plugin/evals/results/
+
 # Local-only project instructions (not shared on remote)
 CLAUDE.md
 .claude/
