@@ -47,7 +47,7 @@ jobs:
       # The sandbox of a case hides the home folder, which holds the checkout, and `/tmp`. So everything
       # that a case needs is installed in a folder in `/srv`.
       FOLDER: /srv/digital-rivers-eval
-      ENVIRONMENT: /srv/digital-rivers-eval/repo/.pixi/envs/default
+      ENVIRONMENT: /srv/digital-rivers-eval/package/.pixi/envs/default
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -76,9 +76,10 @@ jobs:
         # A conda environment cannot be moved, so it is installed a second time, from the cache of the first.
         run: |
           sudo install -d -o "$(id -un)" "$FOLDER"
-          mkdir "$FOLDER/tmp" "$FOLDER/repo"
+          mkdir "$FOLDER/tmp" "$FOLDER/repo" "$FOLDER/package"
           git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C "$FOLDER/repo"
-          pixi install --frozen -e default --manifest-path "$FOLDER/repo/pyproject.toml"
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C "$FOLDER/package"
+          pixi install --frozen -e default --manifest-path "$FOLDER/package/pyproject.toml"
 
       - name: Set up the sandbox
         # Ubuntu does not let bubblewrap start without this profile. It is the one from Claude Code's docs.
