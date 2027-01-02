@@ -33,8 +33,9 @@ requires-python = ">= 3.11, <4"
 # every raster this package builds goes through that call. The other APIs it
 # uses landed earlier: `plot(color=ColorScaling...)` in 0.51.0, the x-first
 # `Window` and the grouped `to_cog(compression=...)` options before that.
-# The pin is >=0.91.0: the current PyPI release and the one this package is
-# verified against. It also carries the `Mesh2d` topology operations from
+# The pin is >=0.92.0: the current PyPI release and the one this package is
+# verified against, and the first where `Terrain.color_relief` finds the color-table
+# parser it uses on `ds.glyph`. It also carries the `Mesh2d` topology operations from
 # serapeum-org/pyramids-core#1829 (laplacian_smooth / aspect_ratios /
 # boundary_vertex_mask / neighbour_lists) that replaced this package's own `Mesh`.
 # It stays above the two hard requirements above (>=0.59/0.60 for `from_array`,
@@ -49,8 +50,12 @@ requires-python = ">= 3.11, <4"
 # exceeds half of available RAM (`_outofcore/engine.resolve_engine`, or 50M cells when
 # psutil is absent), and that serial path (`workers=1`) uses the block store too. Behind
 # an extra, a large DEM on a bare install would fail with OptionalPackageDoesNotExist on
-# a dependency the caller never chose. The floor is 0.6.0: 0.5.0 added `block_store`,
-# 0.6.0 added `scheduler=` / `client=` on `compute` (serapeum-org/pyramids-lazy#102).
+# a dependency the caller never chose. The engine needs 0.5.0's `block_store` and 0.6.0's
+# `scheduler=` / `client=` on `compute` (serapeum-org/pyramids-lazy#102). The floor is 0.7.6,
+# the version pyramids-core 0.92 is tested with. Below 0.7.0 `io.to_zarr` raises on that core
+# (serapeum-org/pyramids-lazy#108). The plugin's bundled Arrow also clashed with `pyarrow`:
+# `pyarrow.dataset` failed on Windows below 0.7.2 (serapeum-org/pyramids-lazy#125), and on macOS
+# importing it failed below 0.7.4 (#137 there) and opening files below 0.7.6 (#147 there).
 # The cost is that every install pulls the plugin's zarr / s3fs / h5py / kerchunk stack,
 # including in-memory-only users — accepted in #88 as the price of the seam.
 #
@@ -64,29 +69,30 @@ requires-python = ">= 3.11, <4"
 # tiled path would raise OptionalPackageDoesNotExist, which is the failure this declaration
 # exists to prevent.
 dependencies = [
-    "pyramids-core >=0.91.0",
-    "pyramids-lazy >=0.6.0",
+    "pyramids-core >=0.92.0",
+    "pyramids-lazy >=0.7.6",
     "geopandas >=1.0.0",
     "numba >=0.60.0,<1",
     "numpy >=2.0.0",
 ]
 
 [project.optional-dependencies]
-# cleopatra is pulled by pyramids-core[viz], which floors it at >=0.31.0. Pin it
-# explicitly at the release this package is written against: the typed render
-# groups (`plot(color=ColorScaling...)`) are 0.31+, and 0.37 is current.
-viz = ["pyramids-core[viz] >=0.91.0", "cleopatra[tiles] >=0.37.0"]
+# cleopatra is pulled by pyramids-core[viz], which floors it at >=0.46.1, so an install gets
+# at least that. The lower pin here covers what this package itself needs: the typed render
+# groups (`plot(color=ColorScaling...)`) are 0.31+.
+viz = ["pyramids-core[viz] >=0.92.0", "cleopatra[tiles] >=0.37.0"]
 # The compute backend the tiled path runs on. `_outofcore/distributed.py` reaches dask
 # through the `pyramids.compute_backend` seam — `backend.delayed` / `backend.compute` —
 # rather than importing dask itself, so the plugin registering that entry point is the
 # dependency and dask arrives through it (pyramids-lazy declares dask, distributed, zarr,
 # fsspec, s3fs, kerchunk and h5py as its own).
 #
-# `>=0.6.0` is the floor and both halves of it are load-bearing: 0.5.0 added
+# The engine needs two features of it: 0.5.0 added
 # `backend.block_store`, the per-block intermediate store `_outofcore/fill.py` parks its
 # stage-1 arrays in, and 0.6.0 added `scheduler=` / `client=` on `backend.compute`
 # (serapeum-org/pyramids-lazy#102), without which the fan-out cannot keep its per-tile
 # passes on a threaded scheduler — the numba kernels release the GIL, so that matters.
+# The floor is higher than both, for the reasons given at `[project.dependencies]`.
 #
 # Not `pyramids-core[lazy]`, which 0.80.0 removed — the dask/zarr backend became its own
 # distribution behind the `pyramids.compute_backend` entry point. The old spelling still
@@ -107,7 +113,7 @@ viz = ["pyramids-core[viz] >=0.91.0", "cleopatra[tiles] >=0.37.0"]
 # nothing to a base install and is retained only so `pip install digital-rivers[distributed]`
 # keeps resolving for anyone who already writes it; it restates the same floor rather than
 # naming a second one that could drift.
-distributed = ["pyramids-lazy >=0.6.0"]
+distributed = ["pyramids-lazy >=0.7.6"]
 # pyramids-mesh owns the Gmsh `.geo` geometry-script writer (serapeum-org/pyramids-mesh#244):
 # `write_gmsh` (interop/export.py) delegates its `.geo` emission to
 # `pyramids_mesh.generator.GeometryDomain`. An OPTIONAL extra, not a base dependency — write_gmsh
@@ -182,7 +188,7 @@ docs = [
 # environments below reference this feature by name, so dropping it would mean editing each
 # of them to say nothing had changed. It restates the base floor rather than a second one.
 tiled = [
-    "pyramids-lazy >=0.6.0",
+    "pyramids-lazy >=0.7.6",
 ]
 notebook = [
     "pip",

@@ -433,9 +433,9 @@ class TestColorRelief:
         Test scenario:
             A numeric RGBA color table produces a 4-band RGBA raster tagged with
             the standard `band_color` mapping. Marked `plot`: pyramids routes every
-            table through `_process_color_table`, which calls `require_cleopatra`
-            before it inspects the table, so the numeric form needs the `viz` extra
-            just as the hex form does.
+            table through `_process_color_table`, which loads cleopatra before it
+            inspects the table, so the numeric form needs the `viz` extra just as
+            the hex form does.
         """
         table = pd.DataFrame(
             {
@@ -482,6 +482,22 @@ class TestColorRelief:
         out = dem.color_relief(band=0, color_table=table, path=str(out_path))
         assert out_path.exists(), f"Color-relief GeoTIFF not written to {out_path}"
         assert out.band_count == 4, f"Expected 4 bands, got {out.band_count}"
+
+    @pytest.mark.plot
+    def test_color_table_is_parsed_by_the_glyph_engine(self, monkeypatch):
+        """`color_relief` works once pyramids drops the parser from `ds.analysis`.
+
+        Test scenario:
+            pyramids-core 0.92 moved the color-table parser to `ds.glyph`, and keeps
+            the `ds.analysis` spelling only for digital-rivers 0.6.0 and older.
+        """
+        dem = _terrain(np.array([[1, 1], [9, 9]], dtype=np.float32))
+        monkeypatch.delattr(type(dem.analysis), "_process_color_table", raising=False)
+        table = pd.DataFrame({"values": [1, 9], "color": ["#709959", "#C28C7C"]})
+        out = dem.color_relief(band=0, color_table=table)
+        rgba = out.io.read_array()
+        assert rgba[:, 0, 0].tolist() == [112, 153, 89, 255]
+        assert rgba[:, 1, 0].tolist() == [194, 140, 124, 255]
 
     @pytest.mark.plot
     def test_create_color_relief(self):
