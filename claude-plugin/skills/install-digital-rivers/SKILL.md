@@ -33,12 +33,12 @@ import digitalrivers
 print(digitalrivers.__version__, digitalrivers.__file__)
 ```
 
-| Message | Meaning | What to do |
-|---|---|---|
-| `No module named 'digitalrivers'` | Not installed in this environment | Install it |
-| `No module named 'digitalrivers.flow_direction'`, `.accumulation` or `.stream_raster` | An old import | Import the classes from `digitalrivers`, such as `from digitalrivers import FlowDirection` |
-| A version older than the one in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` | The skills of this plugin may not fit | Tell the user, and offer to upgrade |
-| A plot needs `cleopatra` or `pyramids-viz` | The extra for plots is missing | Install `"digital-rivers[viz]"` |
+- **`No module named 'digitalrivers'`:** it is not installed in this environment. Install it.
+- **`No module named 'digitalrivers.flow_direction'`,** `.accumulation` or `.stream_raster`: an old import. Import the
+  classes from `digitalrivers`, such as `from digitalrivers import FlowDirection`.
+- **A version older than the one in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`:** the skills of this plugin may
+  not fit. Tell the user, and offer to upgrade.
+- **A plot needs `cleopatra` or `pyramids-viz`:** the extra for plots is missing. Install `"digital-rivers[viz]"`.
 
 ## 3. Check Python
 
@@ -48,15 +48,15 @@ digital-rivers needs Python 3.11 to 3.14: `python --version`. If there is none, 
 
 ## 4. Ask, then install
 
-Take the first row that fits:
+Take the first one that the project has:
 
-| The project has | Command |
-|---|---|
-| `uv.lock` | `uv add digital-rivers` |
-| `pixi.toml`, or `[tool.pixi]` in `pyproject.toml` | `pixi add --pypi digital-rivers`. If it has no Python yet, `pixi add "python=3.13"` first |
-| `.venv`, `venv` or an active environment, with uv on this computer | `uv pip install --python .venv --upgrade digital-rivers` |
-| The same, without uv | `.venv/bin/python -m pip install --upgrade digital-rivers` |
-| No environment, or only conda's `base` | `uv venv --python 3.13`, or `python3 -m venv .venv`, and then as for `.venv` |
+1. **`uv.lock`:** `uv add digital-rivers`.
+2. **`pixi.toml`, or `[tool.pixi]` in `pyproject.toml`:** `pixi add --pypi digital-rivers`. If it has no Python yet,
+   `pixi add "python=3.13"` first.
+3. **`.venv`, `venv` or an active environment:** `uv pip install --python .venv --upgrade digital-rivers`. Without uv on
+   this computer, `.venv/bin/python -m pip install --upgrade digital-rivers`.
+4. **No environment, or only conda's `base`:** `uv venv --python 3.13`, or `python3 -m venv .venv`, and then as for
+   `.venv`.
 
 `.venv` stands for the folder of the environment: write `venv` or the path in `VIRTUAL_ENV` or `CONDA_PREFIX` where it
 has another name.
