@@ -28,8 +28,8 @@ _PYPROJECT = Path(__file__).resolve().parents[2] / "pyproject.toml"
 
 #: The pyramids-lazy floor the manifest assertions below check for. One constant so raising the
 #: floor is a one-line edit whose failure message names the version actually expected, rather than
-#: three assertions reporting "not floored at 0.6.0" when 0.6.0 is no longer the answer.
-_LAZY_FLOOR = ">=0.6.0"
+#: three assertions reporting a stale version when the floor has moved on.
+_LAZY_FLOOR = ">=0.7.6"
 
 
 class TestComputeBackendDeclared:
@@ -55,14 +55,15 @@ class TestComputeBackendDeclared:
         reason="pyproject.toml is not shipped in an installed package",
     )
     def test_the_distribution_requires_the_backend_unconditionally(self):
-        """The plugin is a base dependency, not an extra, and is floored at 0.6.0.
+        """The plugin is a base dependency, not an extra, and is floored at 0.7.6.
 
         It has to be unconditional because the tiled path is reachable without opting in:
         `engine="auto"` is the default and switches to tiled on a large DEM, and that serial
         path uses `backend.block_store` too. Behind an extra, a bare install would fail there
-        with `OptionalPackageDoesNotExist`. The floor is 0.6.0 because 0.5.0 added
-        `block_store` and 0.6.0 added `scheduler=` / `client=` on `compute`
-        (serapeum-org/pyramids-lazy#102) — the fan-out needs both.
+        with `OptionalPackageDoesNotExist`. The fan-out needs 0.5.0's `block_store` and
+        0.6.0's `scheduler=` / `client=` on `compute` (serapeum-org/pyramids-lazy#102).
+        0.7.6 is the version pyramids-core 0.92 is tested with, and 0.6.0 cannot write
+        Zarr on that core.
         """
         cfg = tomllib.loads(_PYPROJECT.read_text(encoding="utf-8"))
         base = cfg["project"]["dependencies"]

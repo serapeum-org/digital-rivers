@@ -93,3 +93,21 @@ def test_dem_from_array_preserves_subclass():
         no_data_value=-9999,
     )
     assert type(out) is DEM
+
+
+def test_dem_round_trips_through_zarr(tmp_path):
+    """The pinned `pyramids-lazy` can write a `DEM` to Zarr with the pinned pyramids-core.
+
+    `pyramids-lazy` 0.6.0 called the flat `Dataset.read_array` that pyramids-core 0.90 removed, so
+    `io.to_zarr` raised `AttributeError` while every other test stayed green.
+    """
+    arr = np.arange(16, dtype=np.float32).reshape(4, 4)
+    geo_ref = GeoReference(top_left_corner=(0.0, 4.0), cell_size=1.0, epsg=32636)
+    path = str(tmp_path / "dem.tif")
+    Dataset.from_array(arr, geo_ref=geo_ref, no_data_value=-9999.0).io.to_file(path)
+    dem = DEM.read_file(path)
+    store = str(tmp_path / "dem.zarr")
+    dem.io.to_zarr(store)
+    back = Dataset.from_zarr(store)
+    np.testing.assert_array_equal(back.io.read_array(band=0), arr)
+    assert (back.epsg, back.geotransform) == (dem.epsg, dem.geotransform)
