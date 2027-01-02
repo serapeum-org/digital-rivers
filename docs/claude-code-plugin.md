@@ -60,8 +60,8 @@ Claude picks the skill for your request. You can also start one yourself:
 
 A wrong result can look right. Before you use it, look at these points in the report:
 
-- **The unit of the cells.** If they are in degrees and the heights in metres, a slope needs a scale, and rivers and
-  basins need a model in metres.
+- **The unit of the cells.** If they are in degrees, Claude has to reproject the model to metres first. The report says
+  so.
 - **The size of the cells.** On large cells, slopes are much smaller than in the field.
 - **The area of a basin.** Compare it with the published one of the gauge. If they differ a lot, the point is probably on
   the wrong river.

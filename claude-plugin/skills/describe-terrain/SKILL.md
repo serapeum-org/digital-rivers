@@ -17,12 +17,24 @@ print(dem.epsg, dem.cell_size, dem.rows, dem.columns, dem.no_data_value)
 ```
 
 The package is `digital-rivers`, and the import is `digitalrivers`. Two things make every result wrong without an
-error, so settle them first:
+error, so settle them first.
 
-- **The cells are in degrees** (a `cell_size` such as 0.0008, or EPSG 4326) and the heights in metres. A slope is then
-  close to 90 degrees everywhere. Pass `scale=111120` to `slope` and `hill_shade`, and say so in the report.
-- **`no_data_value` is `None`**, or a height such as -9999 or 0 that is not declared. Ask the user which value means
-  that there is no data.
+**`no_data_value` is `None`**, or a height such as -9999 or 0 that is not declared. Ask the user which value means that
+there is no data.
+
+**The cells are in degrees** (EPSG 4326, or a `cell_size` such as 0.0008) and the heights in metres. A slope is then
+close to 90 degrees everywhere. Reproject first, for example to the UTM zone of the area, and tell the user:
+
+```python
+from digitalrivers import Terrain
+
+terrain = Terrain.read_file("coello-dem-degrees.tif")
+terrain = terrain.spatial.to_crs(32618, method="bilinear")
+print(terrain.cell_size, terrain.slope().io.read_array(masked=True).max(), "degrees")
+```
+
+Do not pass `scale=111120` instead. Away from the equator, a cell is narrower than it is high, and slopes to the east
+and west come out too small: 7 degrees in place of 10 at 45° north.
 
 ## 2. Calculate
 

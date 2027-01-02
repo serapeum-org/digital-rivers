@@ -1,5 +1,5 @@
 ---
-description: "The cells are in degrees and the heights in metres. A slope without a scale is then 90 degrees."
+description: "The cells are in degrees and the heights in metres. A plain slope is then 90 degrees."
 tags: [live]
 max_turns: 30
 timeout_seconds: 600

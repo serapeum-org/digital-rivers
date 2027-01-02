@@ -89,6 +89,12 @@ def test_the_basin_is_complete(results):
     assert "\n0 cells inside the model where the water stops" in printed
 
 
+def test_the_slope_of_cells_in_degrees(results):
+    """The sample in degrees has the slopes of the one in metres, 6.7 at most, and not 90."""
+    printed = results[_PLUGIN / "skills" / "describe-terrain" / "SKILL.md"][1].stdout
+    assert 6 < float(printed.split()[-2]) < 7
+
+
 def test_no_pit_stops_the_water(results):
     """The sample is smooth, so this runs on a rough model. There, `epsilon` alone leaves cells that stop the water."""
     done = results["rough"][-1]
