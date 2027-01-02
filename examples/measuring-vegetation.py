@@ -1,4 +1,5 @@
 from pyramids.dataset import Dataset
+from digitalrivers.terrain import Terrain
 from osgeo_utils import gdal_calc
 import pandas as pd
 from pyramids.plot import ColorScaling
@@ -40,7 +41,7 @@ ndvi = gdal_calc.Calc(
     creation_options=["COMPRESS=DEFLATE", "PREDICTOR=2"],
 )
 # %%
-ndvi = Dataset(ndvi)
+ndvi = Terrain(ndvi)
 print(ndvi)
 # For a classed ramp instead of a linear one, pass a boundary ColorScaling.
 ndvi.plot(vmin=0, vmax=1, color=ColorScaling.linear())
