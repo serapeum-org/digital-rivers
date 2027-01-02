@@ -58,6 +58,19 @@ They cannot say whether Claude picks the right skill and does the right thing. T
 The plugin is released together with digital-rivers and has the same version number. Commitizen writes it into
 `plugin.json`, see `version_files` in `pyproject.toml`. Never change it by hand.
 
+## Secrets
+
+Two workflows need a token that GitHub does not provide by itself. Both are secrets of the organization `serapeum-org`,
+and this repository can already use them.
+
+| Secret | Used by |
+|---|---|
+| `CLAUDE_CODE_OAUTH_TOKEN` | `claude-plugin-evals.yml`, to run the test requests with a Claude subscription |
+| `MARKETPLACE_TOKEN` | `pypi-release.yml`, to open the pull request in the marketplace |
+
+The [README of the earthlens plugin](https://github.com/serapeum-org/earthlens/blob/main/plugin/README.md#secrets)
+says which scopes they need, and how to create and renew them.
+
 ## License
 
 GPL-3.0-only, the same as digital-rivers.

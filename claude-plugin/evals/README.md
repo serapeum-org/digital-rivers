@@ -64,6 +64,34 @@ PATH="$SYSTEM" claude plugin eval claude-plugin --tag not-installed --scaffold -
     "WebFetch(domain:pypi.org)" "WebFetch(domain:files.pythonhosted.org)"
 ```
 
+## On GitHub
+
+The workflow [`Claude Plugin - Evals`](../../.github/workflows/claude-plugin-evals.yml) runs all three groups when you
+start it, in the Actions tab or in a terminal. Start with one request:
+
+```bash
+gh workflow run claude-plugin-evals.yml -f case='steepest-slope' -f runs=1
+gh workflow run claude-plugin-evals.yml -f branch='fix/my-change' -f model=claude-opus-5-6
+gh workflow run claude-plugin-evals.yml
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `branch` | `main` | The branch of this repository to test: its plugin, its requests and its digital-rivers |
+| `case` | `*` | One request, or a pattern such as `install*`. `*` is the only wildcard |
+| `model` | `claude-sonnet-5-6` | The model that does the work, also `claude-opus-5-6` or `claude-haiku-5-5` |
+| `runs` | 3 | Runs per request |
+
+- **The limits** are the ones of the commands above, so a full run costs 14 USD at most.
+- One run can wait for another. A third one cancels the waiting one.
+- Claude Haiku 5.5 always judges the checks of the wording.
+- The workflow leaves out the comparison without the plugin.
+- The job fails when a request scores below 1.0. The log then shows the answer that failed a check.
+- It needs the secret `CLAUDE_CODE_OAUTH_TOKEN`, see [Secrets](../README.md#secrets). The runs count against the limits
+  of that Claude subscription. At a limit, the requests score 0.
+
+A pull request that changes the workflow tests its setup only, without the token and without cost.
+
 ## Add a request
 
 Write the request before you change a skill because of a problem, and see it fail.

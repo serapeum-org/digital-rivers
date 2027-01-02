@@ -59,6 +59,8 @@ print(stops.sum(), "cells inside the model where the water stops")
   `TypeError`, and so do the other results of the flow.
 - For an area in place of a number of cells: `cells.streams(threshold=5, units="km2")`.
 - For the stream order: `rivers.order("strahler", flow_direction=flow)`.
+- **`cannot cache function ... no locator available`:** numba may not write to its folder, for example in a sandbox. Set
+  the variable `NUMBA_CACHE_DIR` to a folder in the project, and run the script again.
 - Saving overwrites without asking. Ask before you replace a file that you did not make.
 
 ## 4. Check and report

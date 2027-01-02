@@ -9,6 +9,7 @@ import yaml
 
 _PLUGIN = Path(__file__).resolve().parents[1]
 _EVALS = _PLUGIN / "evals"
+_WORKFLOWS = _PLUGIN.parent / ".github" / "workflows"
 _SKILLS = {page.parent.name: page for page in _PLUGIN.glob("skills/*/SKILL.md")}
 _CASES = {page.parent.name: page for page in _EVALS.glob("*/prompt.md")}
 _SKILL_CHECK = re.compile(r"\[\\w-\]\+:\)\?(?:\(\?:)?([\w|-]+)")
@@ -54,6 +55,7 @@ def test_shared_rules_are_the_same():
         "- **The cells have to be in metres.**",
         "- **If `no_data_value` is `None`,**",
         "- **Always fill the model first,",
+        "- **`cannot cache function ... no locator available`:**",
         "- **No cell inside the model may stop the water.**",
     ):
         rules = [
@@ -68,7 +70,10 @@ def test_shared_rules_are_the_same():
 def test_the_requests_are_complete():
     """Each request has checks, a tag of a group, a setup that finds its files, and a row in the README."""
     rows = dict(
-        re.findall(r"(?m)^\| `([\w-]+)` \| `([\w-]+)` \|", _text(_EVALS / "README.md"))
+        re.findall(
+            r"(?m)^\| `([\w-]+)` \| `(chat|live|not-installed)` \|",
+            _text(_EVALS / "README.md"),
+        )
     )
     assert rows == {case: _header(page)["tags"][0] for case, page in _CASES.items()}
     assert set(rows.values()) == {"chat", "live", "not-installed"}
@@ -81,3 +86,42 @@ def test_the_requests_are_complete():
         # Without a sandbox, a request with a shell is refused. So the group that runs everywhere has none.
         has_shell = "Bash" in _header(page)["allowed_tools"]
         assert has_shell == (rows[case] != "chat"), case
+
+
+def test_the_evals_workflow_is_documented():
+    """The README has the options, the cost limits and the web addresses of the workflow."""
+    readme = _text(_EVALS / "README.md")
+    workflow = _text(_WORKFLOWS / "claude-plugin-evals.yml")
+    documented = dict(re.findall(r"(?m)^\| `(\w+)` \| `?([^`|]+?)`? \|", readme))
+    # YAML reads the key `on` as `True`.
+    options = yaml.safe_load(workflow)[True]["workflow_dispatch"]["inputs"]
+    defaults = {
+        name: str(option.get("default", "main")) for name, option in options.items()
+    }
+    assert defaults == documented
+    assert all(f"`{model}`" in readme for model in options["model"]["options"])
+    limits = [re.findall(r"--max-cost-usd (\d+)", text) for text in (workflow, readme)]
+    assert limits[0] == limits[1] != []
+    assert f"{sum(map(int, limits[0]))} USD at most" in readme
+    addresses = [
+        re.findall(r"WebFetch\(domain:(.+?)\)", text) for text in (workflow, readme)
+    ]
+    assert addresses[0] == addresses[1] != []
+
+
+def test_the_secrets_are_safe_and_documented():
+    """The README names every secret of the plugin's workflows, and a pull request never gets the one for Claude."""
+    workflow = _text(_WORKFLOWS / "claude-plugin-evals.yml")
+    secrets = set(re.findall(r"secrets\.(\w+)", workflow))
+    assert secrets == {"CLAUDE_CODE_OAUTH_TOKEN"}
+    assert all(f"| `{name}` |" in _text(_PLUGIN / "README.md") for name in secrets)
+    steps = yaml.safe_load(workflow)["jobs"]["evals"]["steps"]
+    with_secret = [step for step in steps if "secrets." in str(step)]
+    assert [step["if"] for step in with_secret] == [
+        "github.event_name == 'workflow_dispatch'"
+    ]
+    # Only a branch of this repository, because its code runs with the token.
+    assert (
+        steps[0]["with"]["ref"]
+        == "${{ inputs.branch && format('refs/heads/{0}', inputs.branch) }}"
+    )

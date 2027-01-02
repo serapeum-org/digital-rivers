@@ -68,6 +68,8 @@ print(stops.sum(), "cells inside the model where the water stops")
 - **All basins of the model:** `flow.basins()`, which needs no point.
 - Save the raster, if it is wanted, with `Dataset(basin.raster).io.to_file("basin.tif")`. `basin.io.to_file` fails with
   a `TypeError`.
+- **`cannot cache function ... no locator available`:** numba may not write to its folder, for example in a sandbox. Set
+  the variable `NUMBA_CACHE_DIR` to a folder in the project, and run the script again.
 - Saving overwrites without asking. Ask before you replace a file that you did not make.
 
 ## 3. Check and report
