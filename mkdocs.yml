@@ -115,6 +115,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Installation: installation.md
+  - Claude Code plugin: claude-code-plugin.md
   - Guides:
     - Hydrology pipeline: guides/hydrology-pipeline.md
     - Watershed analytics: guides/watershed-analytics.md

@@ -77,7 +77,8 @@ hill_shade = terrain.hill_shade()
 
 ## Where to next
 
-- [Installation](installation.md) — Pixi/conda or pip-from-source instructions.
+- [Installation](installation.md) — pip, Pixi and conda instructions.
+- [Claude Code plugin](claude-code-plugin.md) — ask for slopes, rivers and basins in plain words.
 
 **Guides** (concept overviews):
 
@@ -102,7 +103,7 @@ hill_shade = terrain.hill_shade()
 
 ## Status
 
-Current release `0.4.0`, on conda-forge. PyPI still carries `0.1.0`. Supported Python:
-**3.11–3.13**.
+Every release is on [PyPI](https://pypi.org/project/digital-rivers/). conda-forge has only `0.4.0`. Supported Python:
+**3.11–3.14**.
 
 Source: <https://github.com/serapeum-org/digital-rivers>

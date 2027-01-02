@@ -4,6 +4,17 @@ Describe what you want to know about an elevation model, and get checked files b
 calculate slopes, and how to find rivers and basins, with
 [digital-rivers](https://github.com/serapeum-org/digital-rivers).
 
+## Install
+
+```
+/plugin marketplace add serapeum-org/marketplace
+/plugin install digital-rivers@serapeum
+```
+
+This works from the first digital-rivers release after 0.6.0. The
+[documentation page](https://github.com/serapeum-org/digital-rivers/blob/main/docs/claude-code-plugin.md) has more on
+using and updating it.
+
 ## Requirements
 
 - Claude Code
