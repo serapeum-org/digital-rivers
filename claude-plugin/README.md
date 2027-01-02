@@ -11,7 +11,7 @@ calculate slopes, and how to find rivers and basins, with
 /plugin install digital-rivers@serapeum
 ```
 
-This works from the first digital-rivers release after 0.6.0. The
+This works from the first digital-rivers release after 0.7.0. The
 [documentation page](https://github.com/serapeum-org/digital-rivers/blob/main/docs/claude-code-plugin.md) has more on
 using and updating it.
 

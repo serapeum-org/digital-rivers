@@ -4,8 +4,8 @@ The digital-rivers plugin for [Claude Code](https://code.claude.com/docs) lets y
 an elevation model. Claude calculates slopes, or finds rivers and basins, with digital-rivers. It then checks the
 result, and tells you where the files are.
 
-!!! note "Needs a release after 0.6.0"
-    The plugin is not part of digital-rivers 0.6.0 or older, so the commands below only work with a later release.
+!!! note "Needs a release after 0.7.0"
+    The plugin is not part of digital-rivers 0.7.0 or older, so the commands below only work with a later release.
 
 ## What you need
 
