@@ -25,6 +25,9 @@ Claude picks the skill for your request. You can also start one yourself:
 | Skill | What it does |
 |---|---|
 | `/digital-rivers:describe-terrain` | Slope, aspect, hill shade and roughness |
+| `/digital-rivers:find-rivers` | Fills the model, and finds the flow and the rivers |
+| `/digital-rivers:find-basin` | The area that drains to a point, such as a gauge |
+| `/digital-rivers:install-digital-rivers` | Finds, installs or upgrades digital-rivers |
 
 ## Layout
 
@@ -32,7 +35,8 @@ Claude picks the skill for your request. You can also start one yourself:
 claude-plugin/
   .claude-plugin/plugin.json      name, version (set by the release) and description
   skills/                         one folder per skill, each with the instructions in SKILL.md
-  tests/                          pytest: the version
+  evals/files/                    sample data: a model of the Coello basin and its gauge
+  tests/                          pytest: the version, and the examples of the skills
 ```
 
 The folder is not part of the Python package: neither the wheel nor the sdist has it.
