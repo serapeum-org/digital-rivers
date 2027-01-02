@@ -1,64 +1,53 @@
-## Unreleased
+## 0.7.0 (2027-01-02)
 
-### Removed
+### BREAKING CHANGE
 
-- **lidar**: the `digitalrivers.lidar` subpackage is removed entirely. Point-cloud reading, filtering,
-  decimation, gridding, ground classification and tree detection now live in the
-  [`pointclouds`](https://github.com/serapeum-org/pointclouds) package (>=0.3.0), which owns all
-  point-cloud I/O for the stack. digital-rivers no longer ships any point-cloud functionality and adds no
-  dependency on `pointclouds` — install it directly when you need LiDAR. Migration of the removed names:
-  - `read_las` / `write_las` → `pointclouds.PointCloud.read_file` / `.to_file`
-  - `LasPoints` → `pointclouds.PointCloud`
-  - `filter_classes` / `clip` / `merge` → `PointCloud.filter(...)` / `.clip(...)` / `PointCloud.merge([...])`
-  - `grid_lidar_points` → `PointCloud.to_grid(...)`, or `.to_dataset(...)` for a pyramids `Dataset`
-  - `classify_ground` → `pointclouds.classify_ground` / `PointCloud.classify_ground`
-  - `detect_trees` → `pointclouds.detect_trees` (now takes a CHM array + transform, returns `TreeTops`)
+- digitalrivers._outofcore.TileStore is removed; the
+package is internal and documents itself as not part of the public API,
+so no supported import is affected. digital-rivers now also requires
+pyramids-lazy >=0.6.0 at install time, so a bare install pulls the
+dask/zarr/s3fs stack it brings; previously that arrived only via the
+distributed extra.
+- the seven deprecated module paths left by the package
+restructure are removed. Import from the new locations instead:
+digitalrivers.flow.direction, digitalrivers.flow.accumulation,
+digitalrivers.streams.raster, digitalrivers.watershed.raster,
+digitalrivers.interop.mesh, digitalrivers.interop.cloud_io and
+digitalrivers.dem.fusion. The names re-exported from the package root
+are unchanged.
+- digitalrivers.lidar is removed. Install and import
+pointclouds (>=0.3.0) directly. Migration: read_las / write_las ->
+PointCloud.read_file / .to_file; LasPoints -> PointCloud;
+filter_classes / clip / merge -> PointCloud.filter / .clip / .merge;
+grid_lidar_points -> PointCloud.to_grid (or .to_dataset for a pyramids
+Dataset); classify_ground -> pointclouds.classify_ground;
+detect_trees -> pointclouds.detect_trees.
+- requires pyramids-gis >= 0.60.0 and conda gdal >=
+3.13.3, < 3.13.4. cloud_io.tile_windows yields a pyramids.dataset.Window
+instead of a 4-tuple, and the order is x-first — callers unpacking the
+four values must read them as col_off, row_off, cols, rows. Code that
+passed the old tuple to read_array was reading the wrong region and is
+fixed by the change.
+
+### Feat
+
+- **fill**: byte-identical tiled epsilon fill via shared exit-distance ramp (#71)
+- out-of-core (tiled, larger-than-RAM) DEM hydrology — fill, accumulation, local ops, dask, ε-fill (B0–B7) (#60)
+- **terrain**: add ruggedness and viewshed analysis, refactor imports, fix CI (#51)
+
+### Fix
+
+- **ci**: deselect the mesh-extra tests in the bare wheel job (#130)
+- **release**: surface a failed release-PR create instead of swallowing it (#129)
+- **release**: let cz bump write the change log (#111)
 
 ### Refactor
 
-- **structure**: move the package from thirteen flat root modules into domain subpackages
-  (`core/`, `dem/`, `flow/`, `streams/`, `watershed/`, `terrain/`, `interop/`).
-
-#### Moved import paths
-
-The seven names re-exported from the package root are **unchanged** — `from digitalrivers import DEM,
-FlowDirection, Accumulation, StreamRaster, WatershedRaster, Terrain, Mesh` works exactly as before, and is the
-import worth using.
-
-`digitalrivers.dem` and `digitalrivers.terrain` also keep their paths: each became a
-package of the same name.
-
-Seven module paths moved. Each keeps a shim at the old location that re-exports from the new one and raises
-`DeprecationWarning`; **the shims are removed in 0.6.0**.
-
-| Old path | New path |
-| --- | --- |
-| `digitalrivers.flow_direction` | `digitalrivers.flow.direction` |
-| `digitalrivers.accumulation` | `digitalrivers.flow.accumulation` |
-| `digitalrivers.stream_raster` | `digitalrivers.streams.raster` |
-| `digitalrivers.watershed_raster` | `digitalrivers.watershed.raster` |
-| `digitalrivers.mesh` | `digitalrivers.interop.mesh` |
-| `digitalrivers.cloud_io` | `digitalrivers.interop.cloud_io` |
-| `digitalrivers.fusion` | `digitalrivers.dem.fusion` |
-
-The shims carry the class (or, for `cloud_io`, its four functions) and nothing else. Names those modules exposed
-incidentally — none of them declared `__all__`, so anything they imported was reachable through them — are not
-carried over. The ones most likely to be in use:
-
-| Name | New home |
-| --- | --- |
-| `VALID_ROUTING`, `VALID_ENCODING` | `digitalrivers.core.metadata` |
-| `META_CLASS`, `META_ROUTING`, `META_ENCODING`, `META_THRESHOLD` | `digitalrivers.core.metadata` |
-| `strahler`, `horton`, `shreve`, `hack`, `topological` | `digitalrivers.streams._kernels.order` |
-| `kahn_max_upslope_length` | `digitalrivers.flow._kernels.accumulation` |
-| `ihu_upscale` | `digitalrivers.flow._kernels.ihu` |
-| `watershed_d8` | `digitalrivers.watershed._kernels.watershed` |
-| `local_minima_8` | `digitalrivers.dem._kernels.pitremoval` |
-| `hand_d8` | `digitalrivers.streams._kernels.hand` |
-
-The private `digitalrivers._numba` module is gone; its kernels now sit with the domain that uses them, in
-`digitalrivers.dem._kernels.numba`, `digitalrivers.dem._kernels.morphometry` and
-`digitalrivers.flow._kernels.numba`.
+- **interop**: drop Mesh and hand .geo output to pyramids-mesh (#116)
+- **_outofcore**: route the tiled engine through the backend seam (#114)
+- remove the seven restructure deprecation shims (#110)
+- remove the lidar subpackage, delegate point clouds to pointclouds (#102)
+- restructure the flat package root into domain subpackages (#82)
 
 ## 0.1.0 (2026-05-18)
 
