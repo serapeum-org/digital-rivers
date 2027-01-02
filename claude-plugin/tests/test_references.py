@@ -112,8 +112,10 @@ def test_the_evals_workflow_is_documented():
 def test_the_secrets_are_safe_and_documented():
     """The README names every secret of the plugin's workflows, and a pull request never gets the one for Claude."""
     workflow = _text(_WORKFLOWS / "claude-plugin-evals.yml")
-    secrets = set(re.findall(r"secrets\.(\w+)", workflow))
-    assert secrets == {"CLAUDE_CODE_OAUTH_TOKEN"}
+    release = yaml.safe_load(_text(_WORKFLOWS / "pypi-release.yml"))["jobs"]
+    used = workflow + str(release["marketplace"])
+    secrets = set(re.findall(r"secrets\.(\w+)", used))
+    assert secrets == {"CLAUDE_CODE_OAUTH_TOKEN", "MARKETPLACE_TOKEN"}
     assert all(f"| `{name}` |" in _text(_PLUGIN / "README.md") for name in secrets)
     steps = yaml.safe_load(workflow)["jobs"]["evals"]["steps"]
     with_secret = [step for step in steps if "secrets." in str(step)]

@@ -58,6 +58,14 @@ They cannot say whether Claude picks the right skill and does the right thing. T
 The plugin is released together with digital-rivers and has the same version number. Commitizen writes it into
 `plugin.json`, see `version_files` in `pyproject.toml`. Never change it by hand.
 
+When the release is on PyPI, the `marketplace` job in `.github/workflows/pypi-release.yml` opens a pull request in
+[serapeum-org/marketplace](https://github.com/serapeum-org/marketplace). Users get the new version once that is merged.
+GitHub counts the account of the token as its author, so somebody else has to approve it, or the owner merges it with a
+bypass. If the job fails, the release is not affected: solve the problem, and run the job again.
+
+**The first entry in the marketplace is added by hand,** after the first release that has this folder, because it needs
+the tag of that release. serapeum-org/digital-rivers#125 has the text.
+
 ## Secrets
 
 Two workflows need a token that GitHub does not provide by itself. Both are secrets of the organization `serapeum-org`,
