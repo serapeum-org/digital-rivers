@@ -151,7 +151,7 @@ jobs:
             # Both models are fixed, so that a new default of Claude Code does not change the scores.
             claude plugin eval claude-plugin --tag "$TAG" --case "$CASE" --runs "$RUNS" \
               --model "$MODEL" --judge-model claude-haiku-5-5 --ablation none --trust-plugin --scaffold \
-              --no-publish "${LIMITS[@]}" || RESULT=failed
+              --no-publish --keep-temp "${LIMITS[@]}" || RESULT=failed
           done
           if [ "$RESULT" = failed ]; then
             # The results are lost with the runner. `| ` keeps a line of an answer from being a command to GitHub.
@@ -159,5 +159,13 @@ jobs:
               | "\($case), \(.name):", (.evidence | split("\n")[] | "| " + .)' \
               claude-plugin/evals/results/*/aggregate-result.json || true
           fi
+          # TEMPORARY: what the commands of each run returned.
+          find "$FOLDER/tmp" -name 'trace*.jsonl' | while read -r TRACE; do
+            echo "trace $TRACE"
+            jq -r '(.message.content? // empty) | if type == "array" then .[] else empty end
+              | if .type == "tool_use" then "CALL " + (.input | tostring | .[0:900])
+                elif .type == "tool_result" then "BACK " + (.content | tostring | .[0:900]) else empty end' "$TRACE" \
+              | sed 's/^/| /' || true
+          done
           echo "$RESULT"
           [ "$RESULT" = passed ]
