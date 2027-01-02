@@ -14,6 +14,8 @@ import pytest
 import yaml
 from pyramids.dataset import Dataset, GeoReference
 
+from digitalrivers import DEM
+
 _PLUGIN = Path(__file__).resolve().parents[1]
 _SKILLS = sorted(_PLUGIN.glob("skills/*/SKILL.md"))
 _PAGES = sorted(_PLUGIN.glob("skills/**/*.md"))
@@ -100,6 +102,22 @@ def test_no_pit_stops_the_water(results):
     done = results["rough"][-1]
     assert done.returncode == 0, done.stderr
     assert "\n0 cells inside the model where the water stops" in done.stdout
+
+
+@pytest.mark.parametrize("name", ["describe-terrain", "find-rivers", "find-basin"])
+def test_missing_cells_can_be_declared(name, tmp_path):
+    """The rule for a model that declares no value for missing cells, here with the height 0, leaves them out."""
+    heights = np.full((10, 10), 5.0, dtype="float32")
+    heights[0, :3] = 0
+    path = str(tmp_path / "dem.tif")
+    geo = GeoReference(top_left_corner=(0, 0), cell_size=30.0, epsg=32618)
+    Dataset.from_array(heights, geo_ref=geo, no_data_value=None).io.to_file(path)
+    opened = {"dem": DEM.read_file(path)}
+    assert opened["dem"].no_data_value == (None,)
+    skill = (_PLUGIN / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+    rule = re.search(r"`(dem = dem\.bands\.change_no_data_value\(.+?\))`", skill)
+    exec(rule[1], opened)
+    assert np.isnan(opened["dem"].values).sum() == 3
 
 
 def test_every_skill_is_documented():

@@ -52,7 +52,7 @@ Claude picks the skill for your request. You can also start one yourself:
 ## When Claude asks first
 
 - **You did not say where a river starts.** The number of cells that make a river changes how many rivers you get.
-- **The model does not say which value means that there is no data.**
+- **The model does not say which cells have no data,** and its lowest height looks like a stand-in, such as 0 or -9999.
 - **digital-rivers is missing or too old.** Claude names the command, and waits.
 - **A file would be replaced** that Claude did not make.
 

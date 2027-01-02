@@ -15,12 +15,18 @@ from digitalrivers import DEM
 
 dem = DEM.read_file("coello-dem-4000.tif")
 print(dem.epsg, dem.cell_size, dem.no_data_value)
-print((~np.isnan(dem.values)).sum(), "cells with data")
+if dem.no_data_value != (None,):
+    print((~np.isnan(dem.values)).sum(), "cells with data")
 ```
 
+- **If `no_data_value` is `(None,)`,** the model does not say which cells have no data. Rivers and basins then stop with a
+  `TypeError`, and `to_crs` adds cells with the height 0, which look like cliffs. Look at the lowest height,
+  `dem.io.read_array().min()`. If it is 0 or far below the others, ask the user whether it means that there is no data.
+  Then declare it, each time after you open the file and before anything else:
+  `dem = dem.bands.change_no_data_value(-9999.0, 0.0)`, where `0.0` is the height of the missing cells. If no cell is
+  missing, leave out the second value.
 - **The cells have to be in metres.** If they are in degrees (EPSG 4326, or a `cell_size` such as 0.0008), reproject
   with `dem = dem.spatial.to_crs(EPSG, method="bilinear")`, for example to the UTM zone of the area, and tell the user.
-- **If `no_data_value` is `None`,** ask which value means that there is no data. Otherwise the water flows there.
 
 ## 2. Settle where a river starts
 

@@ -53,7 +53,7 @@ def test_shared_rules_are_the_same():
     """The two skills that route water give the same rules for the model, word for word."""
     for start in (
         "- **The cells have to be in metres.**",
-        "- **If `no_data_value` is `None`,**",
+        "- **If `no_data_value` is `(None,)`,**",
         "- **Always fill the model first,",
         "- **`barnes` needs the whole model in memory.**",
         "- **`cannot cache function ... no locator available`:**",
@@ -66,6 +66,8 @@ def test_shared_rules_are_the_same():
             for name in ("find-rivers", "find-basin")
         ]
         assert rules[0] == rules[1]
+        if "no_data_value" in start:
+            assert rules[0] in _text(_SKILLS["describe-terrain"])
     fills = [
         re.findall(r"(?m)^filled = .*$", _text(_SKILLS[name]))
         for name in ("find-rivers", "find-basin")
