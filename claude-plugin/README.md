@@ -48,6 +48,8 @@ claude plugin validate claude-plugin --strict
 pixi run -e dev pytest claude-plugin/tests
 ```
 
+The tests run in their own workflow, `.github/workflows/claude-plugin.yml`, on Ubuntu and on Windows.
+
 ## Release
 
 The plugin is released together with digital-rivers and has the same version number. Commitizen writes it into
