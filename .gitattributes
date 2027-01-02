@@ -1,0 +1,2 @@
+# Bash reads these on Windows too, where a carriage return breaks them.
+claude-plugin/evals/**/*.sh text eol=lf

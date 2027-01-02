@@ -35,8 +35,8 @@ Claude picks the skill for your request. You can also start one yourself:
 claude-plugin/
   .claude-plugin/plugin.json      name, version (set by the release) and description
   skills/                         one folder per skill, each with the instructions in SKILL.md
-  evals/files/                    sample data: a model of the Coello basin and its gauge
-  tests/                          pytest: the version, and the examples of the skills
+  evals/                          requests to Claude with checks, run by hand, and files/ with their sample data
+  tests/                          pytest: the version, the examples of the skills, and the names they use
 ```
 
 The folder is not part of the Python package: neither the wheel nor the sdist has it.
@@ -49,6 +49,9 @@ pixi run -e dev pytest claude-plugin/tests
 ```
 
 The tests run in their own workflow, `.github/workflows/claude-plugin.yml`, on Ubuntu and on Windows.
+
+They cannot say whether Claude picks the right skill and does the right thing. The test requests in
+[`evals/`](evals/README.md) do that. They cost money, so start them by hand.
 
 ## Release
 
