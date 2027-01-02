@@ -492,7 +492,7 @@ class TestColorRelief:
             the `ds.analysis` spelling only for digital-rivers 0.6.0 and older.
         """
         dem = _terrain(np.array([[1, 1], [9, 9]], dtype=np.float32))
-        monkeypatch.delattr(type(dem.analysis), "_process_color_table")
+        monkeypatch.delattr(type(dem.analysis), "_process_color_table", raising=False)
         table = pd.DataFrame({"values": [1, 9], "color": ["#709959", "#C28C7C"]})
         out = dem.color_relief(band=0, color_table=table)
         rgba = out.io.read_array()

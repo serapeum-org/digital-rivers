@@ -188,7 +188,7 @@ class TestComputeClientForwarding:
     `client` is a documented keyword on both entry points and is threaded down to `_compute`, but the
     branch that consumes it was rewritten from in-repo `client.gather(client.compute(...))` into
     `backend.compute(..., client=client)`. Its sibling `scheduler=` got a test; this is the same pin
-    for the keyword the 0.6.0 floor is newer for.
+    for the keyword 0.6.0 added.
 
     Driven through `_compute` directly rather than an orchestrator: the orchestrators also call
     `pyramids.configure(client=...)`, which is a real-cluster concern and not what is under test.

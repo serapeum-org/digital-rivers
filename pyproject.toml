@@ -53,8 +53,9 @@ requires-python = ">= 3.11, <4"
 # a dependency the caller never chose. The engine needs 0.5.0's `block_store` and 0.6.0's
 # `scheduler=` / `client=` on `compute` (serapeum-org/pyramids-lazy#102). The floor is 0.7.6,
 # the version pyramids-core 0.92 is tested with. Below 0.7.0 `io.to_zarr` raises on that core
-# (serapeum-org/pyramids-lazy#108), and below 0.7.6 the plugin's bundled Arrow can stop
-# `pyarrow` from loading on Windows or opening files on macOS (serapeum-org/pyramids-lazy#147).
+# (serapeum-org/pyramids-lazy#108). The plugin's bundled Arrow also clashed with `pyarrow`:
+# `pyarrow.dataset` failed on Windows below 0.7.2 (serapeum-org/pyramids-lazy#125), and on macOS
+# importing it failed below 0.7.4 (#137 there) and opening files below 0.7.6 (#147 there).
 # The cost is that every install pulls the plugin's zarr / s3fs / h5py / kerchunk stack,
 # including in-memory-only users — accepted in #88 as the price of the seam.
 #
@@ -76,9 +77,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# cleopatra is pulled by pyramids-core[viz], which floors it at >=0.31.0. Pin it
-# explicitly at the release this package is written against: the typed render
-# groups (`plot(color=ColorScaling...)`) are 0.31+, and 0.37 is current.
+# cleopatra is pulled by pyramids-core[viz], which floors it at >=0.46.1, so an install gets
+# at least that. The lower pin here covers what this package itself needs: the typed render
+# groups (`plot(color=ColorScaling...)`) are 0.31+.
 viz = ["pyramids-core[viz] >=0.92.0", "cleopatra[tiles] >=0.37.0"]
 # The compute backend the tiled path runs on. `_outofcore/distributed.py` reaches dask
 # through the `pyramids.compute_backend` seam — `backend.delayed` / `backend.compute` —
