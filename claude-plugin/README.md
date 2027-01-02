@@ -22,12 +22,15 @@ using and updating it.
 
 ## Try it from a local checkout
 
+Copy `claude-plugin/evals/files/coello-dem-4000.tif` to an empty folder, and start Claude Code there:
+
 ```bash
-pixi run -e dev claude --plugin-dir ./claude-plugin
+pixi run --manifest-path path/to/digital-rivers/pyproject.toml -e dev \
+    claude --plugin-dir path/to/digital-rivers/claude-plugin
 ```
 
 `pixi run` gives Claude the digital-rivers of the same checkout. The skills describe that one, and it can be ahead of
-the last release. Copy `tests/data/coello/coello-dem-4000.tif` to an empty folder, and ask there, for example:
+the last release. Then ask, for example:
 
 > How steep is the steepest place in coello-dem-4000.tif, in degrees?
 
