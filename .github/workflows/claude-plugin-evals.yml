@@ -110,13 +110,14 @@ jobs:
           PYTHON
 
       - name: Run the cases
-        if: github.event_name == 'workflow_dispatch'
+        # TEMPORARY, to be removed before the merge: this pull request runs the requests itself.
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number == 128
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           DISABLE_AUTOUPDATER: "1"
-          CASE: ${{ inputs.case }}
-          MODEL: ${{ inputs.model }}
-          RUNS: ${{ inputs.runs }}
+          CASE: ${{ inputs.case || 'steepest-slope' }}
+          MODEL: ${{ inputs.model || 'claude-sonnet-5-6' }}
+          RUNS: ${{ inputs.runs || 1 }}
         run: |
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo "::error::no CLAUDE_CODE_OAUTH_TOKEN secret: see 'On GitHub' in claude-plugin/evals/README.md"
@@ -135,7 +136,7 @@ jobs:
             export PATH="$ENVIRONMENT/bin:$SYSTEM"
             LIMITS=(--max-cost-usd 4)
             if [ "$TAG" = live ]; then
-              LIMITS=(--max-cost-usd 6 --allow-tools Bash Write)
+              LIMITS=(--max-cost-usd 1 --allow-tools Bash Write)
             elif [ "$TAG" = not-installed ]; then
               # This group is the last one, so the environment can be closed.
               export PATH="$SYSTEM"
